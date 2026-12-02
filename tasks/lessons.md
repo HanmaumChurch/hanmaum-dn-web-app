@@ -100,3 +100,11 @@
 - **Rule**: Zahlen, die der Server in einem anderen Endpunkt schon liefert (z. B. `absenceMonths`), nie aus Datumsfeldern nachrechnen. Beim Öffnen von Detailansichten den Wert aus der Quelle mitgeben; fehlt er, die Angabe weglassen.
 - **Mistake**: `ui`-Ticket ohne Figma-Zugriff aus dem Issue-Text gebaut.
 - **Rule**: Bei `ui`-Tickets vor dem PR Figma prüfen oder früh im Issue melden; bei Abweichung gilt Figma.
+
+### 2026-12-03 — ST-Abnahme an den neuen Merge-SHA binden (#285)
+- **Mistake**: Das Transfer-Runbook verlangte einen Test-PR und ST-Tests, aber keinen
+  freigegebenen Merge nach `dev` samt Nachweis des neuen ST-Deployments. So konnte
+  die Prüfung auf einem Deployment von vor dem Transfer bestehen.
+- **Rule**: Vor ST-Abnahme den Test-PR nach Jins ausdrücklichem OK mergen und das
+  Ready-Deployment mit exakt diesem Merge-SHA auf der ST-Domain belegen. Tests und
+  Production-Freigabe an diesen Nachweis binden; fehlt er, bleibt die Freigabe gesperrt.
