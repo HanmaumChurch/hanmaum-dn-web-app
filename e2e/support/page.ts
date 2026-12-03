@@ -48,8 +48,9 @@ export function nextGet(page: Page, path: string, query?: (params: URLSearchPara
     const url = new URL(response.url());
     if (!url.pathname.endsWith(`/api${path}`) || (query && !query(url.searchParams))) return false;
     captureApiResponse(response);
-    // Chromium may leave finished() pending for aborted responses. waitForResponse
-    // evaluates later responses independently; never use this wait in a collection loop.
+    // On abort Chromium may never resolve finished(). waitForResponse evaluates
+    // subsequent responses independently, so a replacement can still match.
+    // Do not copy this await into a sequential response-collection loop.
     await response.finished();
     await bodies.get(response);
     return response.request().failure() === null;
@@ -80,14 +81,18 @@ export async function successData<T>(api: string, response: Response): Promise<T
   return body.data as T;
 }
 
-/** Validate collected responses after UI loading settles. Only explicit client aborts
- * may be skipped; an empty/all-aborted collection cannot prove successful loading. */
-export async function successfulResponses<T>(api: string, responses: readonly Response[]): Promise<T[]> {
+/** Validate every collected response, except a request explicitly cancelled by
+ * the client. Await body capture instead of finished(), which can hang on abort.
+ * Empty/all-aborted collections fail because they prove no completed response.
+ * Other transport failures and every HTTP/JSON/API error remain failures. */
+export async function collectedApiData<T>(api: string, responses: readonly Response[]): Promise<T[]> {
+  responses.forEach(captureApiResponse);
   const data: T[] = [];
   for (const response of responses) {
-    captureApiResponse(response);
     await bodies.get(response)!;
-    if (response.request().failure()?.errorText === 'net::ERR_ABORTED') continue;
+    const failure = response.request().failure();
+    if (failure?.errorText === 'net::ERR_ABORTED') continue;
+    if (failure) throw new SafeError(`E2E_API_TRANSPORT:${api}`);
     data.push(await successData<T>(api, response));
   }
   if (data.length === 0) throw new SafeError(`E2E_API_TIMEOUT:${api}`);

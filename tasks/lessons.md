@@ -9,9 +9,9 @@
 ## Lessons
 <!-- Claude appends here after each correction -->
 
-### 2026-12-03 — Gesammelte E2E-Antworten nach Client-Abbruch (#291, Review #292)
-- **Mistake**: `nextGet` ignorierte abgebrochene Requests, die Sammelschleifen in Guide und Ministry prüften dieselben Antworten dennoch als Body-Fehler.
-- **Rule**: Einzelwartepfad und Sammelauswertung separat testen. Nach Body-Erfassung ausschließlich explizite Client-Abbrüche (`net::ERR_ABORTED`) überspringen, alle anderen Netzwerk-/HTTP-/JSON-/API-Fehler weiter ablehnen. Ohne vollständige Antwort fehlschlagen. In Sammelschleifen nicht auf `response.finished()` warten: Das kann bei Abbruch offen bleiben.
+### 2026-12-03 — Abgebrochene Antworten auch in Sammlungen prüfen (#291)
+- **Mistake**: Die Nachbesserung berücksichtigte ersetzte Requests beim einzelnen GET, aber nicht in den zusätzlichen Guide-/Ministry-Sammelschleifen.
+- **Rule**: Alle Auswertungspfade mit demselben Abbruch-/Ersatzszenario testen. In Sammlungen ausschließlich explizites `net::ERR_ABORTED` überspringen, andere Transport-/HTTP-/JSON-/API-Fehler beibehalten. Ohne vollständige Antwort fehlschlagen. Auf abgebrochenen Antworten kein sequentielles `response.finished()` verwenden.
 
 ### 2026-12-03 — E2E-Namen und Response-Lebensdauer (#291)
 - **Mistake**: Fehlende exakte Linknamen wurden zunächst als mögliche fehlende Rechte eingeordnet; dekorative Symbole und PrimeNG-Auswahlwerte können jedoch die zugänglichen Namen verändern.
