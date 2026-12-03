@@ -93,6 +93,19 @@ describe('Guide statistics presentation uses API aggregates', () => {
       changesFromSamePeriod: GUIDE_STATISTIC_KEYS.map(key => ({ key, absoluteChange: 10, absoluteReason: null, percentChange: null, percentReason: 'ZERO_BASELINE' })),
       changesFromFullYear: [], timeline: [point('2026-10-04', 0), point('2026-10-18', 7)] });
   });
+  it('names the statistics year combobox by its translated field label in English and Korean', () => {
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', { guide: { reports: { year: 'Year' } } });
+    translate.use('en');
+    const fixture = TestBed.createComponent(GuideStatisticsComponent);
+    fixture.detectChanges();
+    const year: HTMLElement = fixture.nativeElement.querySelector('#statistics-year[role="combobox"]');
+    expect(year.getAttribute('aria-label')).toBe('Year');
+    translate.setTranslation('ko', { guide: { reports: { year: '연도' } } });
+    translate.use('ko');
+    fixture.detectChanges();
+    expect(year.getAttribute('aria-label')).toBe('연도');
+  });
   it('keeps date filter inputs stable until their source changes', () => {
     component.state.asOf.set('2026-10-18');
     expect(component.cutoff()).toBe(component.cutoff());

@@ -2,7 +2,7 @@ import type { Response } from '@playwright/test';
 
 import { test } from '../fixtures/st';
 import { login } from '../support/login';
-import { apiData, captureApiResponse, count, loaded, nextGet, openFromNav, successData, visible } from '../support/page';
+import { apiData, captureApiResponse, count, loaded, nextGet, openFromNav, successfulResponses, visible } from '../support/page';
 
 const MEMBERS = /\/api\/v1\/ministries\/[^/]+\/members$/;
 
@@ -31,8 +31,7 @@ test('Ministry', async ({ page, st }) => {
     // Each card shows its count only after its own members request succeeded in the UI.
     await count('member-count', page.getByTestId('member-count'), ministries.length);
     let withMembers = 0;
-    for (const response of memberResponses) {
-      const members = await successData<unknown[]>('ministry-members', response);
+    for (const members of await successfulResponses<unknown[]>('ministry-members', memberResponses)) {
       if (members.length > 0) withMembers++;
     }
     await count('member-avatars', page.getByTestId('member-avatars'), withMembers);

@@ -48,6 +48,8 @@ export function nextGet(page: Page, path: string, query?: (params: URLSearchPara
     const url = new URL(response.url());
     if (!url.pathname.endsWith(`/api${path}`) || (query && !query(url.searchParams))) return false;
     captureApiResponse(response);
+    // Chromium may leave finished() pending for aborted responses. waitForResponse
+    // evaluates later responses independently; never use this wait in a collection loop.
     await response.finished();
     await bodies.get(response);
     return response.request().failure() === null;
@@ -76,6 +78,20 @@ export async function successData<T>(api: string, response: Response): Promise<T
   const body = captured.value as { success?: boolean; data?: T } | null;
   if (body?.success !== true) throw new SafeError(`E2E_API_FAILED:${api}`);
   return body.data as T;
+}
+
+/** Validate collected responses after UI loading settles. Only explicit client aborts
+ * may be skipped; an empty/all-aborted collection cannot prove successful loading. */
+export async function successfulResponses<T>(api: string, responses: readonly Response[]): Promise<T[]> {
+  const data: T[] = [];
+  for (const response of responses) {
+    captureApiResponse(response);
+    await bodies.get(response)!;
+    if (response.request().failure()?.errorText === 'net::ERR_ABORTED') continue;
+    data.push(await successData<T>(api, response));
+  }
+  if (data.length === 0) throw new SafeError(`E2E_API_TIMEOUT:${api}`);
+  return data;
 }
 
 /** Fails with `E2E_FORBIDDEN` on the 403 screen, `E2E_PATH:<path>` anywhere else unexpected. */

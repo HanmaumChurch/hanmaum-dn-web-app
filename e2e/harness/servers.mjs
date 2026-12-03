@@ -24,6 +24,12 @@ export async function startServers(password) {
         res.writeHead(200, { 'content-type': 'application/json' });
         return res.end('not-json');
       }
+      if (url.pathname === '/api/v1/network-failure') {
+        res.writeHead(200, { 'content-type': 'application/json', 'content-length': '1000' });
+        res.write('{"success":true,');
+        setTimeout(() => res.destroy(), 50);
+        return;
+      }
       if (url.pathname === '/api/v1/rejected') {
         res.writeHead(200, { 'content-type': 'application/json' });
         return res.end(JSON.stringify({ success: false, data: null }));
