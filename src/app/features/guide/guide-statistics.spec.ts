@@ -99,6 +99,19 @@ describe('Guide statistics presentation uses API aggregates', () => {
     expect(component.yearStart()).toBe(component.yearStart());
     expect(component.yearEnd()).toBe(component.yearEnd());
   });
+  it('names the year combobox by its translated field label in English and Korean', () => {
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', { guide: { reports: { year: 'Year' } } });
+    translate.use('en');
+    const fixture = TestBed.createComponent(GuideStatisticsComponent);
+    fixture.detectChanges();
+    const year: HTMLElement = fixture.nativeElement.querySelector('#statistics-year[role="combobox"]');
+    expect(year.getAttribute('aria-label')).toBe('Year');
+    translate.setTranslation('ko', { guide: { reports: { year: '연도' } } });
+    translate.use('ko');
+    fixture.detectChanges();
+    expect(year.getAttribute('aria-label')).toBe('연도');
+  });
   it('updates date filter values when changing year, selecting or clearing a cutoff', () => {
     component.state.load(2025, '');
     expect(component.cutoff()).toBeNull();

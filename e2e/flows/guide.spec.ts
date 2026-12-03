@@ -2,7 +2,7 @@ import type { Response } from '@playwright/test';
 
 import { test } from '../fixtures/st';
 import { login } from '../support/login';
-import { apiData, captureApiResponse, count, loaded, nextGet, openFromNav, successData, visible } from '../support/page';
+import { apiData, captureApiResponse, collectedApiData, count, loaded, nextGet, openFromNav, visible } from '../support/page';
 
 const PATH = '/api/v1/guide/worship-counts';
 const COLUMNS = ['Service date', 'Service 1', 'Service 2', 'Service 3', 'Total', 'Previous week', 'Notes'];
@@ -21,7 +21,7 @@ test('Guide', async ({ page, st }) => {
 
   const reports = await apiData<{ content: unknown[] }>('guide-reports', list);
   await loaded('guide', page);
-  for (const response of responses) await successData('guide-reports', response);
+  await collectedApiData('guide-reports', responses);
 
   await count('guide-error', page.getByRole('heading', { name: 'Could not load count history.', exact: true }), 0);
   await visible('guide-heading', page.getByRole('heading', { level: 1, name: 'Worship attendance', exact: true }));

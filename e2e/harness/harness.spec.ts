@@ -1,6 +1,8 @@
+import type { Response } from '@playwright/test';
+
 import { test as st } from '../fixtures/st';
 import { login } from '../support/login';
-import { apiData, nextGet, visible } from '../support/page';
+import { apiData, captureApiResponse, collectedApiData, nextGet, visible } from '../support/page';
 import { SafeError } from '../support/safe-error.mjs';
 import { startServers } from './servers.mjs';
 
@@ -50,6 +52,10 @@ test('Login', async ({ page, st, servers }) => {
   const data = await apiData<number[]>('harness-buffered', Promise.resolve(response));
   if (data.length !== 1 || data[0] !== 1) throw new SafeError('E2E_HARNESS_BODY');
 
+  const collected: Response[] = [];
+  page.on('response', response => {
+    if (new URL(response.url()).pathname === '/api/v1/replaced') collected.push(captureApiResponse(response));
+  });
   const replacement = nextGet(page, '/v1/replaced');
   await page.evaluate(async () => {
     const controller = new AbortController();
@@ -59,18 +65,35 @@ test('Login', async ({ page, st, servers }) => {
   });
   const replacementData = await apiData<number[]>('harness-replacement', replacement);
   if (replacementData[0] !== 2) throw new SafeError('E2E_HARNESS_REPLACEMENT');
+  if (collected.length !== 2) throw new SafeError('E2E_HARNESS_COLLECTION');
+  const collectionData = await collectedApiData<number[]>('harness-collected', collected);
+  if (collectionData.length !== 1 || collectionData[0][0] !== 2) throw new SafeError('E2E_HARNESS_COLLECTION');
 
   for (const [path, code] of [
+    ['/v1/broken', 'E2E_API_STATUS:harness-invalid'],
     ['/v1/invalid-json', 'E2E_API_BODY:harness-invalid'],
     ['/v1/rejected', 'E2E_API_FAILED:harness-invalid'],
   ]) {
     const pending = nextGet(page, path);
     await page.evaluate(endpoint => { void fetch(`/api${endpoint}`); }, path);
+    const invalid = await pending;
     let actual = '';
     try { await apiData('harness-invalid', pending); }
     catch (error) { actual = error instanceof SafeError ? error.message : 'UNEXPECTED'; }
     if (actual !== code) throw new SafeError('E2E_HARNESS_FALSE_PASS');
+    actual = '';
+    try { await collectedApiData('harness-invalid', [...collected, invalid]); }
+    catch (error) { actual = error instanceof SafeError ? error.message : 'UNEXPECTED'; }
+    if (actual !== code) throw new SafeError('E2E_HARNESS_COLLECTION_FALSE_PASS');
   }
+  const transportFailure = {
+    json: async () => ({ success: true, data: [] }),
+    request: () => ({ failure: () => ({ errorText: 'net::ERR_CONNECTION_RESET' }) }),
+  } as unknown as Response;
+  let transportCode = '';
+  try { await collectedApiData('harness-transport', [transportFailure]); }
+  catch (error) { transportCode = error instanceof SafeError ? error.message : 'UNEXPECTED'; }
+  if (transportCode !== 'E2E_API_TRANSPORT:harness-transport') throw new SafeError('E2E_HARNESS_COLLECTION_FALSE_PASS');
 });
 
 test('Home', async ({ page, st }) => {

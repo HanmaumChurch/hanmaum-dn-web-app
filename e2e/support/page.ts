@@ -48,6 +48,9 @@ export function nextGet(page: Page, path: string, query?: (params: URLSearchPara
     const url = new URL(response.url());
     if (!url.pathname.endsWith(`/api${path}`) || (query && !query(url.searchParams))) return false;
     captureApiResponse(response);
+    // On abort Chromium may never resolve finished(). waitForResponse evaluates
+    // subsequent responses independently, so a replacement can still match.
+    // Do not copy this await into a sequential response-collection loop.
     await response.finished();
     await bodies.get(response);
     return response.request().failure() === null;
@@ -76,6 +79,22 @@ export async function successData<T>(api: string, response: Response): Promise<T
   const body = captured.value as { success?: boolean; data?: T } | null;
   if (body?.success !== true) throw new SafeError(`E2E_API_FAILED:${api}`);
   return body.data as T;
+}
+
+/** Validate every collected response, except a request explicitly cancelled by
+ * the client. Await body capture instead of finished(), which can hang on abort.
+ * Other transport failures and every HTTP/JSON/API error remain failures. */
+export async function collectedApiData<T>(api: string, responses: readonly Response[]): Promise<T[]> {
+  responses.forEach(captureApiResponse);
+  const data: T[] = [];
+  for (const response of responses) {
+    await bodies.get(response)!;
+    const failure = response.request().failure();
+    if (failure?.errorText === 'net::ERR_ABORTED') continue;
+    if (failure) throw new SafeError(`E2E_API_TRANSPORT:${api}`);
+    data.push(await successData<T>(api, response));
+  }
+  return data;
 }
 
 /** Fails with `E2E_FORBIDDEN` on the 403 screen, `E2E_PATH:<path>` anywhere else unexpected. */
