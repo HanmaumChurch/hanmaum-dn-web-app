@@ -33,7 +33,7 @@
           [routerLinkActiveOptions]="item.linkActiveOptions"
           (click)="navigate.emit()"
           [attr.aria-current]="link.isActive ? 'page' : null"
-          [attr.aria-label]="showLabels() ? null : (item.labelKey | translate)"
+          [attr.aria-label]="item.labelKey | translate"
           [pTooltip]="isRail() ? (item.labelKey | translate) : ''"
           tooltipPosition="right"
           class="relative flex w-full shrink-0 items-center gap-[var(--space-10)] overflow-clip whitespace-nowrap px-[var(--space-20)] py-[var(--space-10)] hover:bg-surface-subtle focus-visible:[outline:2px_solid_var(--color-focus)] focus-visible:[outline-offset:-2px]"
@@ -41,6 +41,7 @@
           [class.bg-surface-subtle]="link.isActive"
         >
           <i
+            aria-hidden="true"
             class="shrink-0 text-[16px]"
             [class]="item.icon"
             [class.text-action-text]="link.isActive"

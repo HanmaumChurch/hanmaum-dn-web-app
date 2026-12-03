@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { provideTranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { AuthService } from '../../core/services/auth.service';
 import { SidebarComponent, SidebarMode } from './sidebar.component';
 
@@ -46,6 +46,23 @@ describe('SidebarComponent', () => {
   });
 
   describe('navigation', () => {
+    for (const mode of ['expanded', 'rail', 'drawer'] as const) {
+      it(`keeps the translated link name separate from decorative icons in ${mode}`, () => {
+        const fixture = createFixture(mode);
+        const translate = TestBed.inject(TranslateService);
+        translate.setTranslation('en', { nav: { items: { guide: 'Worship attendance' } } });
+        translate.use('en');
+        fixture.detectChanges();
+        const guide: HTMLAnchorElement = fixture.nativeElement.querySelector('a[href="/guide"]');
+        expect(guide.getAttribute('aria-label')).toBe('Worship attendance');
+        expect(guide.querySelector('i')?.getAttribute('aria-hidden')).toBe('true');
+        translate.setTranslation('ko', { nav: { items: { guide: '예배 인원' } } });
+        translate.use('ko');
+        fixture.detectChanges();
+        expect(guide.getAttribute('aria-label')).toBe('예배 인원');
+      });
+    }
+
     it('renders one link per configured item, no route in the template', () => {
       const fixture = createFixture();
       fixture.detectChanges();

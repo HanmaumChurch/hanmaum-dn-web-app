@@ -5,7 +5,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, CanActivateFn, CanDeactivateFn, RouterLink, convertToParamMap, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
-import { provideTranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { ConfirmationService } from 'primeng/api';
 import { RoleService } from '../../core/services/role.service';
 import { GuideSummaryEditorComponent } from './guide-summary-editor.component';
@@ -30,6 +30,22 @@ describe('Guide report UI and route protection', () => {
     http.expectOne(r => r.params.has('from')).flush({ success: true, data: reportPage([]) });
     f.detectChanges(); return f;
   }
+  it('names the year combobox by its translated field label, not its selected value', () => {
+    const state = TestBed.inject(GuideHistoryService); spyOn(state, 'load');
+    state.years.set([2026]);
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', { guide: { reports: { year: 'Year' } } });
+    translate.use('en');
+    const fixture = TestBed.createComponent(GuideHistoryComponent);
+    fixture.detectChanges();
+    const year: HTMLElement = fixture.nativeElement.querySelector('#guide-year[role="combobox"]');
+    expect(year.getAttribute('aria-label')).toBe('Year');
+    translate.setTranslation('ko', { guide: { reports: { year: '연도' } } });
+    translate.use('ko');
+    fixture.detectChanges();
+    expect(year.getAttribute('aria-label')).toBe('연도');
+    TestBed.inject(HttpTestingController).verify();
+  });
   it('uses numeric keyboards and blocks letters, exponent notation and mixed paste without coercing values', () => {
     const f = editor(), input = f.nativeElement.querySelector('#service1Count') as HTMLInputElement;
     expect(input.type).toBe('text'); expect(input.inputMode).toBe('numeric');

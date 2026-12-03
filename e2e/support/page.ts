@@ -2,6 +2,22 @@ import { expect, type Locator, type Page, type Response } from '@playwright/test
 
 import { SafeError } from './safe-error.mjs';
 
+type CapturedBody = { parsed: true; value: unknown } | { parsed: false };
+const bodies = new WeakMap<Response, Promise<CapturedBody>>();
+
+/** Read while the response belongs to the current document, before later navigation.
+ * Capture failures as values immediately: unused/aborted responses must not produce
+ * unhandled rejections, and raw response bodies/errors must never reach the reporter. */
+export function captureApiResponse(response: Response): Response {
+  if (!bodies.has(response)) {
+    bodies.set(response, response.json().then(
+      value => ({ parsed: true, value } as const),
+      () => ({ parsed: false } as const),
+    ));
+  }
+  return response;
+}
+
 /**
  * Helpers that turn every Playwright failure into a fixed code. The original error is
  * dropped on purpose: it can quote page content, and the summary must not.
@@ -27,10 +43,14 @@ export async function count(component: string, locator: Locator, expected: numbe
 
 /** Waits for the app's own GET to `/api<path>`. Register before the navigation that triggers it. */
 export function nextGet(page: Page, path: string, query?: (params: URLSearchParams) => boolean): Promise<Response> {
-  return page.waitForResponse(response => {
+  return page.waitForResponse(async response => {
     if (response.request().method() !== 'GET') return false;
     const url = new URL(response.url());
-    return url.pathname.endsWith(`/api${path}`) && (!query || query(url.searchParams));
+    if (!url.pathname.endsWith(`/api${path}`) || (query && !query(url.searchParams))) return false;
+    captureApiResponse(response);
+    await response.finished();
+    await bodies.get(response);
+    return response.request().failure() === null;
   });
 }
 
@@ -50,13 +70,11 @@ export async function apiData<T>(api: string, pending: Promise<Response>): Promi
 
 export async function successData<T>(api: string, response: Response): Promise<T> {
   if (!response.ok()) throw new SafeError(`E2E_API_STATUS:${api}`);
-  let body: { success?: boolean; data?: T };
-  try {
-    body = await response.json();
-  } catch {
-    throw new SafeError(`E2E_API_BODY:${api}`);
-  }
-  if (body.success !== true) throw new SafeError(`E2E_API_FAILED:${api}`);
+  captureApiResponse(response);
+  const captured = await bodies.get(response)!;
+  if (!captured.parsed) throw new SafeError(`E2E_API_BODY:${api}`);
+  const body = captured.value as { success?: boolean; data?: T } | null;
+  if (body?.success !== true) throw new SafeError(`E2E_API_FAILED:${api}`);
   return body.data as T;
 }
 

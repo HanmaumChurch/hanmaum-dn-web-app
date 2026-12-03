@@ -53,6 +53,8 @@ The output is a short summary, one line per flow with `bestanden`, `fehlgeschlag
 
 The suite does not change data on st. A guard aborts every `POST`, `PUT`, `PATCH` or `DELETE` to `/api/` and then fails the flow. Only the Keycloak login itself may post. No forms are submitted and nobody is logged out.
 
+API response bodies are captured in memory when their response arrives, before later navigation can discard the browser's network resource. The wait helper selects a completed GET; HTTP errors, invalid JSON and `success: false` still fail the flow. Exact accessible names remain part of the navigation and year-selector checks.
+
 `npm run e2e:harness` checks these rules locally against a fake login and app with a synthetic password: fixed codes, blocked writes, and no password in output or files. `npm run e2e:typecheck` typechecks `e2e/`.
 
 ### Adding acceptance criteria of a new story (DoD)

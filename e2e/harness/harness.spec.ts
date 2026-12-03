@@ -40,6 +40,37 @@ test('Login', async ({ page, st, servers }) => {
   const before = servers.seen.tokenPosts;
   await login(page, st);
   if (servers.seen.tokenPosts !== before + 1) throw new SafeError('E2E_HARNESS_TOKEN_POST');
+
+  // Capture the complete body before leaving the document. Reading only afterwards
+  // used to depend on Chromium retaining its network resource across navigation.
+  const delayed = nextGet(page, '/v1/delayed');
+  await page.evaluate(() => { void fetch('/api/v1/delayed'); });
+  const response = await delayed;
+  await page.goto('/');
+  const data = await apiData<number[]>('harness-buffered', Promise.resolve(response));
+  if (data.length !== 1 || data[0] !== 1) throw new SafeError('E2E_HARNESS_BODY');
+
+  const replacement = nextGet(page, '/v1/replaced');
+  await page.evaluate(async () => {
+    const controller = new AbortController();
+    await fetch('/api/v1/replaced?partial=1', { signal: controller.signal });
+    controller.abort();
+    await fetch('/api/v1/replaced');
+  });
+  const replacementData = await apiData<number[]>('harness-replacement', replacement);
+  if (replacementData[0] !== 2) throw new SafeError('E2E_HARNESS_REPLACEMENT');
+
+  for (const [path, code] of [
+    ['/v1/invalid-json', 'E2E_API_BODY:harness-invalid'],
+    ['/v1/rejected', 'E2E_API_FAILED:harness-invalid'],
+  ]) {
+    const pending = nextGet(page, path);
+    await page.evaluate(endpoint => { void fetch(`/api${endpoint}`); }, path);
+    let actual = '';
+    try { await apiData('harness-invalid', pending); }
+    catch (error) { actual = error instanceof SafeError ? error.message : 'UNEXPECTED'; }
+    if (actual !== code) throw new SafeError('E2E_HARNESS_FALSE_PASS');
+  }
 });
 
 test('Home', async ({ page, st }) => {

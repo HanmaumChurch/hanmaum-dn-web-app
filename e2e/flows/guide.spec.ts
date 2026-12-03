@@ -2,7 +2,7 @@ import type { Response } from '@playwright/test';
 
 import { test } from '../fixtures/st';
 import { login } from '../support/login';
-import { apiData, count, loaded, nextGet, openFromNav, successData, visible } from '../support/page';
+import { apiData, captureApiResponse, count, loaded, nextGet, openFromNav, successData, visible } from '../support/page';
 
 const PATH = '/api/v1/guide/worship-counts';
 const COLUMNS = ['Service date', 'Service 1', 'Service 2', 'Service 3', 'Total', 'Previous week', 'Notes'];
@@ -14,7 +14,7 @@ test('Guide', async ({ page, st }) => {
   // The screen asks several pages of the same endpoint (list, newest, first, last); all must succeed.
   const responses: Response[] = [];
   page.on('response', response => {
-    if (response.request().method() === 'GET' && new URL(response.url()).pathname.endsWith(PATH)) responses.push(response);
+    if (response.request().method() === 'GET' && new URL(response.url()).pathname.endsWith(PATH)) responses.push(captureApiResponse(response));
   });
   const list = nextGet(page, '/v1/guide/worship-counts', params => params.get('size') !== '1');
   await openFromNav(page, 'Worship attendance', '/guide');

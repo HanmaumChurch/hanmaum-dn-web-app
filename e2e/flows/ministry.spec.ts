@@ -2,7 +2,7 @@ import type { Response } from '@playwright/test';
 
 import { test } from '../fixtures/st';
 import { login } from '../support/login';
-import { apiData, count, loaded, nextGet, openFromNav, successData, visible } from '../support/page';
+import { apiData, captureApiResponse, count, loaded, nextGet, openFromNav, successData, visible } from '../support/page';
 
 const MEMBERS = /\/api\/v1\/ministries\/[^/]+\/members$/;
 
@@ -13,7 +13,7 @@ test('Ministry', async ({ page, st }) => {
   // One members request per card; a failed one leaves a skeleton and must not pass as loaded.
   const memberResponses: Response[] = [];
   page.on('response', response => {
-    if (response.request().method() === 'GET' && MEMBERS.test(new URL(response.url()).pathname)) memberResponses.push(response);
+    if (response.request().method() === 'GET' && MEMBERS.test(new URL(response.url()).pathname)) memberResponses.push(captureApiResponse(response));
   });
   const list = nextGet(page, '/v1/ministries');
   await openFromNav(page, 'Ministry', '/ministry');

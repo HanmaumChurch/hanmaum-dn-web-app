@@ -9,6 +9,10 @@
 ## Lessons
 <!-- Claude appends here after each correction -->
 
+### 2026-12-03 — E2E-Namen und Response-Lebensdauer (#291)
+- **Mistake**: Fehlende exakte Linknamen wurden zunächst als mögliche fehlende Rechte eingeordnet; dekorative Symbole und PrimeNG-Auswahlwerte können jedoch die zugänglichen Namen verändern.
+- **Rule**: Rollen, vorhandene Links und zugängliche Namen getrennt prüfen. Navigation ausdrücklich benennen, dekorative Symbole aus dem Accessibility-Baum ausblenden und Auswahlfelder nach ihrem Feldnamen benennen. API-Antworten bereits beim Empfang sicher erfassen; echte HTTP-/JSON-/API-Fehler weiterhin strikt prüfen.
+
 ### 2026-08-27 — Issues nicht löschen
 - **Mistake**: Test-Issue #25 sollte nach dem Smoke-Test per `gh issue delete` entfernt werden.
 - **Rule**: Issues nie löschen. Erledigtes wird `gh issue close` + Board-Status `Done` — das Board
