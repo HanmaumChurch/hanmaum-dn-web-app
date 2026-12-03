@@ -2,6 +2,8 @@
 
 Web admin dashboard for **Hanmaum D+N** church management.
 
+Repository: [HanmaumChurch/hanmaum-dn-web-app](https://github.com/HanmaumChurch/hanmaum-dn-web-app).
+
 Requires the backend (`../dn-app`) and Keycloak (`../dn-app/infrastructure/docker-compose.yml`) to be running.
 
 ## Workflow
