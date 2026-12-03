@@ -24,7 +24,7 @@
   }
   <div class="flex flex-wrap items-center gap-[var(--space-12)]">
     <label for="guide-year" class="type-caption text-ink-muted">{{ 'guide.reports.year' | translate }}</label>
-    <p-select inputId="guide-year" [options]="state.years()" [ngModel]="state.query().year" (ngModelChange)="changeYear($event)" [disabled]="state.deleting()" />
+    <p-select inputId="guide-year" [ariaLabel]="'guide.reports.year' | translate" [options]="state.years()" [ngModel]="state.query().year" (ngModelChange)="changeYear($event)" [disabled]="state.deleting()" />
     <span class="type-caption text-ink-muted">{{ state.query().year }}.01.01 – {{ state.query().year }}.12.31</span>
     @if (!state.loading() && !state.loadFailed()) { <span class="type-caption text-ink-muted tablet:ml-auto">{{ 'guide.reports.recordCount' | translate:{count:state.page().totalElements} }}</span> }
   </div>

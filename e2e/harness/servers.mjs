@@ -20,6 +20,35 @@ export async function startServers(password) {
     const url = new URL(req.url, appOrigin);
     if (url.pathname.startsWith('/api/')) {
       if (req.method !== 'GET') seen.apiWrites++;
+      if (url.pathname === '/api/v1/invalid-json') {
+        res.writeHead(200, { 'content-type': 'application/json' });
+        return res.end('not-json');
+      }
+      if (url.pathname === '/api/v1/network-failure') {
+        res.writeHead(200, { 'content-type': 'application/json', 'content-length': '1000' });
+        res.write('{"success":true,');
+        setTimeout(() => res.destroy(), 50);
+        return;
+      }
+      if (url.pathname === '/api/v1/rejected') {
+        res.writeHead(200, { 'content-type': 'application/json' });
+        return res.end(JSON.stringify({ success: false, data: null }));
+      }
+      if (url.pathname === '/api/v1/delayed') {
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.write('{"success":true,');
+        setTimeout(() => res.end('"data":[1]}'), 50);
+        return;
+      }
+      if (url.pathname === '/api/v1/replaced') {
+        res.writeHead(200, { 'content-type': 'application/json' });
+        if (url.searchParams.has('partial')) {
+          res.write('{"success":true,"data":[');
+          req.on('close', () => res.destroy());
+          return;
+        }
+        return res.end('{"success":true,"data":[2]}');
+      }
       const ok = url.pathname !== '/api/v1/broken';
       res.writeHead(ok ? 200 : 500, { 'content-type': 'application/json' });
       return res.end(JSON.stringify({ success: ok, data: ok ? [] : null }));

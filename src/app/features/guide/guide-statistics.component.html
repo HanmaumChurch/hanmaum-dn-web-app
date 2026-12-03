@@ -6,7 +6,7 @@
   </nav>
   <div class="flex flex-wrap items-end gap-[var(--space-12)]">
     <label class="flex flex-col gap-[var(--space-4)] type-caption text-ink-muted" for="statistics-year">{{ 'guide.reports.year' | translate }}
-      <p-select inputId="statistics-year" [options]="years" [ngModel]="state.year()" (ngModelChange)="state.load($event, '')" />
+      <p-select inputId="statistics-year" [ariaLabel]="'guide.reports.year' | translate" [options]="years" [ngModel]="state.year()" (ngModelChange)="state.load($event, '')" />
     </label>
     <label class="flex flex-col gap-[var(--space-4)] type-caption text-ink-muted" for="statistics-date">{{ 'guide.statistics.asOf' | translate }}
       <p-datepicker inputId="statistics-date" dateFormat="yy.mm.dd" [showIcon]="true" [readonlyInput]="true" [minDate]="yearStart()" [maxDate]="yearEnd()" [ngModel]="cutoff()" (ngModelChange)="cutoffChanged($event)" appendTo="body" />
