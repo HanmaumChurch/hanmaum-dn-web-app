@@ -9,7 +9,7 @@ Dieses Repo wird vom KI-Entwicklungsteam GraceOps bearbeitet (Builder, Bezalel, 
 
 - **Vor jeder Team-Aufgabe** den Skill `team-workflow` laden und `.team/config.yml` lesen.
 - Projekt-Key: `HDN` · Board: GitHub Project #7 (SJinKim) · Rolle dieses Repos: web
-- Verwandte Repos: `SJinKim/hanmaum-dn-server`, `SJinKim/hanmaum-dn-mobile-app`
+- Verwandte Repos: `HanmaumChurch/hanmaum-dn-server`, `HanmaumChurch/hanmaum-dn-mobile-app`
 - Architektur: `docs/architecture/` (overview, ADRs, patterns) – **vor jeder Implementierung lesen; Abweichungen nur per Entscheidungsvorlage.**
 - Produktentscheidungen: `docs/product/decisions.md` – gelten verbindlich.
 - Designs: Figma https://www.figma.com/design/KSEMYc00jcgvyQ6qWt1cm4/DN-Web · technische Feature-Designs in `docs/design/` bzw. im Issue.

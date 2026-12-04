@@ -19,9 +19,9 @@ language_code: en                # Code, Commits, Branches
 
 # Repos desselben Produkts (eine Zeile pro Repo)
 repos:
-  - SJinKim/hanmaum-dn-server
-  - SJinKim/hanmaum-dn-web-app
-  - SJinKim/hanmaum-dn-mobile-app
+  - HanmaumChurch/hanmaum-dn-server
+  - HanmaumChurch/hanmaum-dn-web-app
+  - HanmaumChurch/hanmaum-dn-mobile-app
 
 # Dieses Repo
 repo_role: web                   # backend | web | mobile | ops | fullstack
