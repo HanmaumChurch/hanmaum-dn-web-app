@@ -51,7 +51,7 @@ npm run e2e:st
 
 The output is a short summary, one line per flow with `bestanden`, `fehlgeschlagen` or `nicht ausgeführt`, its duration and a fixed error code such as `E2E_MISSING:guide-year` or `E2E_API_STATUS:newcomers`. The exit code is 0 only if all required flows passed. Raw Playwright errors, traces, screenshots, videos and reports are never written or printed, because they could contain page data or the password. Do not run the suite with `--debug`, `--ui` or other reporters while using real credentials.
 
-The suite does not change data on st. A guard aborts every `POST`, `PUT`, `PATCH` or `DELETE` to `/api/` and then fails the flow. Only the Keycloak login itself may post. No forms are submitted and nobody is logged out.
+The suite does not change data on st. A guard aborts every `POST`, `PUT`, `PATCH` or `DELETE` to `/api/` and then fails the flow. Only the Keycloak login sends a real POST. The Announcements editor submits to the local fixture, and the suite leaves the signed-in session alone.
 
 API response bodies are captured in memory when their response arrives, before later navigation can discard the browser's network resource. The wait helper selects a completed GET; HTTP errors, invalid JSON and `success: false` still fail the flow. Exact accessible names remain part of the navigation and year-selector checks.
 
