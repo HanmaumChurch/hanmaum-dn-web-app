@@ -11,6 +11,7 @@ const EXISTING: AnnouncementDto = {
   id: 'a1', title: '수련회 안내', body: '여름 수련회', category: 'EVENT',
   startAt: '2026-09-01T00:00:00+09:00', endAt: null,
   imageUrl: 'https://img/1.png', location: '본당', isPinned: true,
+  contact: '교회 사무실', tags: ['수련회', '청년부'],
 };
 
 describe('AnnouncementDialogComponent', () => {
@@ -50,15 +51,41 @@ describe('AnnouncementDialogComponent', () => {
     const c = render().componentInstance;
     c.form.setValue({
       title: ' 공지 ', body: '내용', category: 'MINISTRY', isPinned: true,
+      contact: ' 담당자 0123 ', tags: ' 태그 1 \n\n태그 2 ',
       startAt: new Date(2026, 8, 1, 15), endAt: new Date(2026, 8, 3, 9),
     });
     c.submit();
     const req = service.createAnnouncement.calls.mostRecent().args[0];
     expect(req.title).toBe('공지');
     expect(req.category).toBe('MINISTRY');
+    expect(req.contact).toBe('담당자 0123');
+    expect(req.tags).toEqual(['태그 1', '태그 2']);
     expect(req.isPinned).toBeTrue();
     expect(new Date(req.startAt).getHours()).toBe(0);
     expect(new Date(req.endAt!).getHours()).toBe(23);
+  });
+
+  it('keeps the category selected from the dropdown when opening an existing announcement', async () => {
+    const fixture = render();
+    fixture.componentRef.setInput('announcement', EXISTING);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const select = fixture.nativeElement.querySelector('[role="combobox"]') as HTMLElement;
+    select.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const options = document.querySelectorAll<HTMLElement>('[role="option"]');
+    expect(options.length).toBe(3);
+    options[1].click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.form.controls.category.value).toBe('MINISTRY');
+    expect(select.textContent).toContain('announcements.category.MINISTRY');
+    fixture.componentInstance.submit();
+    expect(service.updateAnnouncement).toHaveBeenCalledWith('a1', jasmine.objectContaining({ category: 'MINISTRY' }));
   });
 
   it('rejects a 종료일 before the 시작일', () => {
@@ -74,9 +101,12 @@ describe('AnnouncementDialogComponent', () => {
     const c = fixture.componentInstance;
     expect(c.form.value.title).toBe('수련회 안내');
     expect(c.form.value.isPinned).toBeTrue();
+    expect(c.form.value.contact).toBe('교회 사무실');
+    expect(c.form.value.tags).toBe('수련회\n청년부');
+    c.form.patchValue({ contact: '', tags: '' });
     c.submit();
     expect(service.updateAnnouncement).toHaveBeenCalledWith('a1', jasmine.objectContaining({
-      imageUrl: 'https://img/1.png', location: '본당', endAt: null,
+      imageUrl: 'https://img/1.png', location: '본당', endAt: null, contact: '', tags: [],
     }));
   });
 

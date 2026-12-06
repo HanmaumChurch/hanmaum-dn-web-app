@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, effect, inject, input, model, output, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, input, model, output, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -59,6 +59,8 @@ export class AnnouncementDialogComponent {
   readonly form = inject(FormBuilder).group({
     title:    ['', [Validators.required, Validators.maxLength(TITLE_MAX)]],
     body:     ['', Validators.required],
+    contact:  [''],
+    tags:     [''],
     category: ['NOTICE' as AnnouncementCategory, Validators.required],
     isPinned: [false],
     startAt:  [null as Date | null, Validators.required],
@@ -76,15 +78,19 @@ export class AnnouncementDialogComponent {
   constructor() {
     effect(() => {
       const a = this.announcement();
-      this.visible();
-      this.form.reset({
+      if (!this.visible()) return;
+
+      // PrimeNG reads internal signals when the form writes values to its controls.
+      untracked(() => this.form.reset({
         title: a?.title ?? '',
         body: a?.body ?? '',
+        contact: a?.contact ?? '',
+        tags: a?.tags?.join('\n') ?? '',
         category: a?.category ?? 'NOTICE',
         isPinned: a?.isPinned ?? false,
         startAt: a ? new Date(a.startAt) : null,
         endAt: a?.endAt ? new Date(a.endAt) : null,
-      });
+      }));
     });
   }
 
@@ -102,6 +108,8 @@ export class AnnouncementDialogComponent {
     const fields = {
       title: v.title!.trim(),
       body: v.body!.trim(),
+      contact: v.contact?.trim() ?? '',
+      tags: (v.tags ?? '').split(/\r?\n/).map(tag => tag.trim()).filter(Boolean),
       category: v.category!,
       startAt: startOfDay(v.startAt!).toISOString(),
       endAt: v.endAt ? endOfDay(v.endAt).toISOString() : null,
