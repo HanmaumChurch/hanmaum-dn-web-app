@@ -1,7 +1,7 @@
 import { safeCode } from './safe-error.mjs';
 
 /** The flows every run must pass, in report order. A test title is exactly one of these. */
-export const FLOWS = ['Login', 'Home', 'Guide', 'Newcomers', 'Ministry'];
+export const FLOWS = ['Login', 'Home', 'Guide', 'Newcomers', 'Ministry', 'Announcements'];
 
 const LABEL = { passed: 'bestanden', failed: 'fehlgeschlagen', missing: 'nicht ausgeführt' };
 
@@ -19,14 +19,14 @@ export function flowResults(reported) {
   });
 }
 
-/** The summary lines and the exit code: 0 only when all five flows passed and the runner raised nothing. */
+/** The summary lines and the exit code: 0 only when all flows passed and the runner raised nothing. */
 export function summarize(results, runnerCodes = []) {
   const lines = ['st-Regression'];
   for (const { flow, outcome, durationMs, code } of results) {
     const seconds = (durationMs / 1000).toFixed(1);
-    lines.push(`  ${flow.padEnd(10)} ${LABEL[outcome].padEnd(16)} ${seconds}s${code ? `  ${code}` : ''}`);
+    lines.push(`  ${flow.padEnd(13)} ${LABEL[outcome].padEnd(16)} ${seconds}s${code ? `  ${code}` : ''}`);
   }
-  for (const code of runnerCodes) lines.push(`  Runner     ${code}`);
+  for (const code of runnerCodes) lines.push(`  Runner        ${code}`);
   const passed = results.filter(r => r.outcome === 'passed').length;
   const ok = passed === FLOWS.length && runnerCodes.length === 0;
   lines.push(`${ok ? 'OK' : 'FEHLER'}: ${passed}/${FLOWS.length} Flows bestanden`);

@@ -30,7 +30,8 @@ test('the harness flows fail with fixed codes and never leak the password', { ti
     assert.match(line('Guide'), /fehlgeschlagen.*E2E_WRITE_BLOCKED/);
     assert.match(line('Newcomers'), /fehlgeschlagen.*E2E_MISSING:harness-missing/);
     assert.match(line('Ministry'), /fehlgeschlagen.*E2E_LOGIN_REJECTED/);
-    assert.match(result.stdout, /FEHLER: 1\/5 Flows bestanden/);
+    assert.match(line('Announcements'), /nicht ausgeführt/);
+    assert.match(result.stdout, /FEHLER: 1\/6 Flows bestanden/);
     assert.notEqual(result.exitCode, 0);
 
     assert.ok(!result.stdout.includes(MARKER), 'password in stdout');

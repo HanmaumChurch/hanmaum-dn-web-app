@@ -1,14 +1,15 @@
 // `npm run e2e:st` — the Playwright regression against st (HDN-272).
 //
-// Checks the config and TESTER_PW before any browser starts, runs the five flows and
+// Checks the config and TESTER_PW before any browser starts, runs the required flows and
 // prints only the summary. Playwright's stderr and its output directory are discarded:
 // both can hold raw errors or page content.
 import { runPlaywright, cleanup } from '../e2e/support/run.mjs';
 import { safeCode } from '../e2e/support/safe-error.mjs';
+import { FLOWS } from '../e2e/support/summary.mjs';
 import { loadStConfig } from '../e2e/support/st-config.mjs';
 
 function fail(code) {
-  process.stdout.write(`st-Regression\n  Runner     ${code}\nFEHLER: 0/5 Flows bestanden\n`);
+  process.stdout.write(`st-Regression\n  Runner        ${code}\nFEHLER: 0/${FLOWS.length} Flows bestanden\n`);
   process.exitCode = 1;
 }
 

@@ -4,7 +4,7 @@ import { test } from '../fixtures/st';
 import { login } from '../support/login';
 import { openFromNav } from '../support/page';
 
-test('changes an announcement category and edits contact and tags', async ({ page, st }) => {
+test('Announcements', async ({ page, st }) => {
   let announcement = {
     id: '00000000-0000-4000-8000-000000000299',
     title: 'Announcements test fixture',
