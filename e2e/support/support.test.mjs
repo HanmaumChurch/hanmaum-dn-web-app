@@ -74,11 +74,11 @@ test('safeCode keeps only the fixed code of a message', () => {
   assert.equal(safeCode(undefined), 'E2E_UNEXPECTED');
 });
 
-test('all five flows passed is the only success', () => {
+test('all flows passed is the only success', () => {
   const all = new Map(FLOWS.map(flow => [flow, { status: 'passed', durationMs: 1200 }]));
   const ok = summarize(flowResults(all));
   assert.equal(ok.exitCode, 0);
-  assert.match(ok.lines.at(-1), /^OK: 5\/5/);
+  assert.match(ok.lines.at(-1), /^OK: 6\/6/);
   assert.equal(summarize(flowResults(all), ['E2E_RUNNER_ERROR']).exitCode, 1);
 });
 
@@ -90,7 +90,7 @@ test('failed, timed out, interrupted, skipped and missing flows fail the run', (
     ['Newcomers', { status: 'skipped', durationMs: 0 }],
   ]);
   const results = flowResults(reported);
-  assert.deepEqual(results.map(r => r.outcome), ['passed', 'failed', 'failed', 'missing', 'missing']);
+  assert.deepEqual(results.map(r => r.outcome), ['passed', 'failed', 'failed', 'missing', 'missing', 'missing']);
   assert.equal(results[1].code, 'E2E_MISSING:guide-home-status');
   assert.equal(results[2].code, 'E2E_TIMEDOUT');
   assert.equal(flowResults(new Map([['Login', { status: 'interrupted', durationMs: 1 }]]))[0].code, 'E2E_INTERRUPTED');

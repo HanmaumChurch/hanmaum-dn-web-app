@@ -59,6 +59,17 @@
       </div>
     </div>
 
+    <div class="flex flex-col gap-[var(--space-4)]">
+      <label for="announcement-contact" class="type-caption text-ink-muted">{{ 'announcements.dialog.contact' | translate }}</label>
+      <input id="announcement-contact" pInputText formControlName="contact" class="w-full" />
+    </div>
+
+    <div class="flex flex-col gap-[var(--space-4)]">
+      <label for="announcement-tags" class="type-caption text-ink-muted">{{ 'announcements.dialog.tags' | translate }}</label>
+      <textarea id="announcement-tags" pTextarea rows="2" formControlName="tags" class="w-full" aria-describedby="announcement-tags-hint"></textarea>
+      <small id="announcement-tags-hint" class="type-caption text-ink-muted">{{ 'announcements.dialog.tagsHint' | translate }}</small>
+    </div>
+
     <div class="grid grid-cols-2 gap-[var(--space-16)]">
       <div class="flex flex-col gap-[var(--space-4)]">
         <label for="announcement-start" class="type-caption text-ink-muted">

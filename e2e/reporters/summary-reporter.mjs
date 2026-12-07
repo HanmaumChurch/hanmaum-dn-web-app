@@ -2,7 +2,7 @@ import { safeCode } from '../support/safe-error.mjs';
 import { flowResults, summarize } from '../support/summary.mjs';
 
 /**
- * The suite's only reporter. It prints the five fixed flow names, their outcome, the
+ * The suite's only reporter. It prints the required flow names, their outcome, the
  * duration and a fixed code — never Playwright's error text, stdout/stderr, steps or
  * attachments, which can quote page content or the values typed into the login form.
  */
