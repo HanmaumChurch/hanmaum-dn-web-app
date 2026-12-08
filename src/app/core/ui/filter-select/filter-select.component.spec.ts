@@ -74,3 +74,42 @@ describe('FilterSelectComponent', () => {
     expect(host.chosen).toEqual([]);
   });
 });
+
+@Component({
+  standalone: true,
+  imports: [FilterSelectComponent],
+  template: `
+    <app-filter-select label="상태" [options]="status" [value]="null" />
+    <app-filter-select label="출처" [options]="source" [value]="null" />
+  `,
+})
+class TwoFiltersHostComponent {
+  readonly status: FilterSelectOption<string>[] = [{ label: '전체', value: null }, { label: '대기중', value: 'PENDING' }];
+  readonly source: FilterSelectOption<string>[] = [{ label: '전체', value: null }, { label: '웹', value: 'WEB' }];
+}
+
+// #301: PrimeNG stops the opening click, so the other popover never sees it
+// as an outside click — opening one filter has to close the other itself.
+describe('FilterSelectComponent — several filters', () => {
+  afterEach(() => document.querySelectorAll('.p-popover').forEach(el => el.remove()));
+
+  it('closes the open filter when another one is opened', async () => {
+    TestBed.configureTestingModule({ imports: [TwoFiltersHostComponent], providers: [provideNoopAnimations()] });
+    const fixture = TestBed.createComponent(TwoFiltersHostComponent);
+    fixture.detectChanges();
+    const chips = fixture.nativeElement.querySelectorAll('app-filter-chip button') as NodeListOf<HTMLButtonElement>;
+    const options = () => Array.from(document.querySelectorAll('[role="option"]')).map(o => o.textContent!.trim());
+
+    chips[0].click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(options()).toEqual(['전체', '대기중']);
+
+    chips[1].click();
+    fixture.detectChanges();
+    // PrimeNG removes a popover only once its CSS leave transition has run.
+    await new Promise(resolve => setTimeout(resolve, 300));
+    fixture.detectChanges();
+    expect(options()).toEqual(['전체', '웹']);
+  });
+});

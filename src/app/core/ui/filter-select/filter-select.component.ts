@@ -1,4 +1,4 @@
-import { Component, ElementRef, computed, inject, input, output, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, computed, inject, input, output, viewChild } from '@angular/core';
 import { Popover, PopoverModule } from 'primeng/popover';
 import { FilterChipComponent } from '../filter-chip/filter-chip.component';
 
@@ -6,6 +6,13 @@ export interface FilterSelectOption<T> {
   label: string;
   value: T | null;
 }
+
+/**
+ * The one filter list open on the page. PrimeNG stops the click that opens a
+ * popover, so another open popover never sees it as an outside click and would
+ * stay open; opening a filter closes this one instead (#301).
+ */
+let openPopover: Popover | null = null;
 
 /**
  * Figma: 청년 · 필터 칩 (열림) (949:96712 Light, 949:96931 Dark).
@@ -25,7 +32,12 @@ export interface FilterSelectOption<T> {
   imports: [FilterChipComponent, PopoverModule],
   template: `
     <app-filter-chip [label]="chipLabel()" [selected]="selectedOption() !== null" />
-    <p-popover #popover appendTo="body" [pt]="{ content: { class: 'p-[var(--space-4)]' } }">
+    <p-popover
+      #popover
+      appendTo="body"
+      (onShow)="opened()"
+      (onHide)="closed()"
+      [pt]="{ content: { class: 'p-[var(--space-4)]' } }">
       <ul class="flex min-w-[170px] flex-col gap-[var(--space-2)]" role="listbox" [attr.aria-label]="label()">
         @for (option of options(); track option.value) {
           <li
@@ -66,8 +78,21 @@ export class FilterSelectComponent<T> {
     return option ? `${this.label()} · ${option.label}` : this.label();
   });
 
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.closed());
+  }
+
   protected toggle(event: Event): void {
+    if (openPopover && openPopover !== this.popover()) openPopover.hide();
     this.popover().toggle(event, this.host.nativeElement);
+  }
+
+  protected opened(): void {
+    openPopover = this.popover();
+  }
+
+  protected closed(): void {
+    if (openPopover === this.popover()) openPopover = null;
   }
 
   protected choose(value: T | null): void {
