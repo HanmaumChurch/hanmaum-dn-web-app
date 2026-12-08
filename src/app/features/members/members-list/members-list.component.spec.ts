@@ -4,6 +4,7 @@ import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ActivatedRoute, provideRouter, convertToParamMap } from '@angular/router';
 import { By } from '@angular/platform-browser';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { of, throwError } from 'rxjs';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { TranslateService, provideTranslateService } from '@ngx-translate/core';
@@ -755,5 +756,52 @@ describe('MembersListComponent — phone', () => {
       '1순 · One-to-One Discipleship Training',
       'Unassigned · No training',
     ]);
+  });
+});
+
+// #286: the 순 select of 승인 sits in the table's scroll container; its list
+// must open on body, or the container clips it to nothing.
+describe('MembersListComponent — 승인 순 select', () => {
+  afterEach(() => document.querySelectorAll('.p-select-overlay').forEach(el => el.remove()));
+
+  it('opens the group list outside the table', async () => {
+    TestBed.configureTestingModule({
+      imports: [MembersListComponent],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        provideNoopAnimations(),
+        provideTranslateService({ fallbackLang: 'en' }),
+        { provide: ActivatedRoute, useValue: { queryParamMap: of(convertToParamMap({})) } },
+        { provide: BreakpointService, useValue: { isPhone: signal(false) } },
+        { provide: RoleService, useValue: { canWrite: () => true, hasAnyRole: () => true, isAdmin: () => true } },
+      ],
+    });
+    const service = TestBed.inject(MemberService);
+    spyOn(service, 'loadMembers');
+    spyOn(service, 'getChurchGroups').and.returnValue(of([{ publicId: 'g-1', division: null, name: '1순' }]));
+    const fixture = TestBed.createComponent(MembersListComponent);
+    fixture.detectChanges();
+
+    const pending: MemberSummary = { ...member(undefined), publicId: 'p-1', memberStatus: 'PENDING' };
+    service.members.set([pending]);
+    service.listLoading.set(false);
+    fixture.detectChanges();
+    fixture.componentInstance.startApprove(pending, new Event('click'));
+    fixture.detectChanges();
+
+    const select = fixture.debugElement.query(By.css('p-select:not([appFilters])'));
+    expect(select).withContext('the 승인 순 select').not.toBeNull();
+    (select.nativeElement as HTMLElement).click();
+    fixture.detectChanges();
+    // PrimeNG moves the overlay when its CSS enter transition starts.
+    await new Promise(resolve => setTimeout(resolve, 100));
+    fixture.detectChanges();
+
+    const overlay = document.querySelector('.p-select-overlay');
+    expect(overlay).withContext('the opened group list').not.toBeNull();
+    expect(fixture.nativeElement.contains(overlay)).toBeFalse();
+    expect(overlay!.textContent).toContain('1순');
   });
 });
