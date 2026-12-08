@@ -764,7 +764,8 @@ describe('MembersListComponent — phone', () => {
 describe('MembersListComponent — 승인 순 select', () => {
   afterEach(() => document.querySelectorAll('.p-select-overlay').forEach(el => el.remove()));
 
-  it('opens the group list outside the table', async () => {
+  // #286: with two 대기중 rows, either row's list opens in full, not clipped by the table.
+  it('opens the full group list outside the table for each pending row', async () => {
     TestBed.configureTestingModule({
       imports: [MembersListComponent],
       providers: [
@@ -780,28 +781,39 @@ describe('MembersListComponent — 승인 순 select', () => {
     });
     const service = TestBed.inject(MemberService);
     spyOn(service, 'loadMembers');
-    spyOn(service, 'getChurchGroups').and.returnValue(of([{ publicId: 'g-1', division: null, name: '1순' }]));
+    spyOn(service, 'getChurchGroups').and.returnValue(
+      of([
+        { publicId: 'g-1', division: null, name: '1순' },
+        { publicId: 'g-2', division: null, name: '2순' },
+        { publicId: 'g-3', division: null, name: '3순' },
+      ]),
+    );
     const fixture = TestBed.createComponent(MembersListComponent);
     fixture.detectChanges();
 
-    const pending: MemberSummary = { ...member(undefined), publicId: 'p-1', memberStatus: 'PENDING' };
-    service.members.set([pending]);
+    const pending: MemberSummary[] = ['p-1', 'p-2'].map(publicId => ({ ...member(undefined), publicId, memberStatus: 'PENDING' }));
+    service.members.set(pending);
     service.listLoading.set(false);
     fixture.detectChanges();
-    fixture.componentInstance.startApprove(pending, new Event('click'));
-    fixture.detectChanges();
 
-    const select = fixture.debugElement.query(By.css('p-select:not([appFilters])'));
-    expect(select).withContext('the 승인 순 select').not.toBeNull();
-    (select.nativeElement as HTMLElement).click();
-    fixture.detectChanges();
-    // PrimeNG moves the overlay when its CSS enter transition starts.
-    await new Promise(resolve => setTimeout(resolve, 100));
-    fixture.detectChanges();
+    for (const row of pending) {
+      document.querySelectorAll('.p-select-overlay').forEach(el => el.remove());
+      fixture.componentInstance.startApprove(row, new Event('click'));
+      fixture.detectChanges();
 
-    const overlay = document.querySelector('.p-select-overlay');
-    expect(overlay).withContext('the opened group list').not.toBeNull();
-    expect(fixture.nativeElement.contains(overlay)).toBeFalse();
-    expect(overlay!.textContent).toContain('1순');
+      const select = fixture.debugElement.query(By.css('p-select:not([appFilters])'));
+      expect(select).withContext(`the 승인 순 select of ${row.publicId}`).not.toBeNull();
+      (select.nativeElement as HTMLElement).click();
+      fixture.detectChanges();
+      // PrimeNG moves the overlay when its CSS enter transition starts.
+      await new Promise(resolve => setTimeout(resolve, 100));
+      fixture.detectChanges();
+
+      const overlay = document.querySelector('.p-select-overlay');
+      expect(overlay).withContext(`the opened group list of ${row.publicId}`).not.toBeNull();
+      expect(fixture.nativeElement.contains(overlay)).withContext(row.publicId).toBeFalse();
+      const options = Array.from(overlay!.querySelectorAll('[role="option"]')).map(o => o.textContent!.trim());
+      expect(options).withContext(row.publicId).toEqual(['1순', '2순', '3순']);
+    }
   });
 });
