@@ -1,0 +1,80 @@
+<!-- Figma: 07 · Screens & Prototype › 단기 사역 -->
+<div class="flex min-h-px flex-1 flex-col gap-gutter">
+  <app-page-header
+    [eyebrow]="'serve.eyebrow' | translate"
+    [heading]="'serve.title' | translate"
+    [subtitle]="'serve.subtitle' | translate">
+    @if (canWrite()) {
+      <p-button
+        appActions
+        size="small"
+        icon="pi pi-plus"
+        [label]="'serve.add' | translate"
+        data-testid="serve-add"
+        (onClick)="openAdd()" />
+    }
+  </app-page-header>
+
+  @if (loading()) {
+    <app-skeleton variant="card" />
+  } @else if (failure() === 'forbidden') {
+    <app-empty-state
+      variant="error"
+      iconClass="pi pi-ban"
+      [heading]="'serve.forbidden' | translate"
+      [description]="'serve.forbiddenHint' | translate"
+      data-testid="serve-forbidden" />
+  } @else if (failure() === 'failed') {
+    <app-empty-state
+      variant="error"
+      [heading]="'serve.loadFailed' | translate"
+      [description]="'serve.loadFailedHint' | translate"
+      [actionLabel]="'serve.retry' | translate"
+      actionIcon="pi pi-refresh"
+      data-testid="serve-load-failed"
+      (action)="load()" />
+  } @else {
+    <section
+      class="bg-surface border-line-subtle shadow-elevation-sm flex flex-col gap-[var(--space-12)] rounded-[var(--radius-lg)] border p-card"
+      data-testid="serve-card">
+      <app-section-header [heading]="'serve.listHeading' | translate" />
+
+      @if (rows().length === 0) {
+        <app-empty-state
+          [heading]="'serve.empty' | translate"
+          [description]="'serve.emptyHint' | translate"
+          [actionLabel]="canWrite() ? ('serve.add' | translate) : undefined"
+          actionIcon="pi pi-plus"
+          data-testid="serve-empty"
+          (action)="openAdd()" />
+      } @else {
+        <ul class="flex flex-col">
+          @for (row of rows(); track row.publicId) {
+            <li
+              class="border-line-subtle flex items-center gap-[var(--space-24)] border-b py-[var(--space-16)] last:border-b-0"
+              data-testid="serve-row"
+              [attr.data-serve-opportunity]="row.publicId">
+              <div class="flex min-w-0 flex-1 flex-col gap-[var(--space-4)]">
+                <span class="type-h3 text-ink-strong break-words [overflow-wrap:anywhere]">{{ row.title }}</span>
+                <span class="type-body-sm text-ink" data-testid="serve-row-date">{{ row.startsAt }}</span>
+                <span class="type-body-sm text-ink-muted break-words [overflow-wrap:anywhere]">{{ row.location }}</span>
+                <div class="flex flex-wrap items-center gap-[var(--space-8)] pt-[var(--space-4)]">
+                  <app-badge [variant]="row.category.variant" [label]="row.category.label" />
+                  <app-badge [variant]="row.eligibility.variant" [label]="row.eligibility.label" />
+                </div>
+              </div>
+              <span class="type-h3 text-ink-strong shrink-0 whitespace-nowrap" data-testid="serve-row-count">{{ row.registrations }}</span>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
+</div>
+
+<app-serve-opportunity-dialog
+  [(visible)]="dialogVisible"
+  (saved)="onSaved()"
+  (refreshList)="load()" />
+
+<p-toast />

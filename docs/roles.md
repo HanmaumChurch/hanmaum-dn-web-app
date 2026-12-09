@@ -16,6 +16,7 @@ R = lesen, W = lesen und schreiben, – = kein Zugriff. 양육 hieß bis #214 �
 | 공지사항 (announcements) | W | W | – | – | – | R | W | – | – | – |
 | 출석, 이벤트, 주보 | W | W | – | – | – | R | W | – | – | – |
 | 사역 | W | – | – | – | – | R | W | – | – | – |
+| 단기 사역 (serve/opportunities) | W | – | – | – | – | – | – | – | – | – |
 | 기록, 통계 | W | – | – | – | – | – | – | – | – | – |
 
 ¹ `note_taker` sieht auf 홈 die 승인 대기-Zahl, aber keinen 승인하기-Button

@@ -1,0 +1,328 @@
+import { Component, DestroyRef, computed, effect, inject, model, output, signal, untracked } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, ValidatorFn,
+} from '@angular/forms';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+
+import { ButtonModule } from 'primeng/button';
+import { DatePickerModule } from 'primeng/datepicker';
+import { DialogModule } from 'primeng/dialog';
+import { InputTextModule } from 'primeng/inputtext';
+import { SelectModule } from 'primeng/select';
+import { TextareaModule } from 'primeng/textarea';
+
+import { readApiError } from '../../../core/http/api-error';
+import { injectAppLang } from '../../../core/i18n/language';
+import { SegmentOption, SegmentedControlComponent } from '../../../core/ui/segmented-control/segmented-control.component';
+import { berlinToInstant, parseTime } from '../berlin-time';
+import {
+  CreateServeOpportunityRequest,
+  SERVE_CATEGORIES,
+  SERVE_ELIGIBILITIES,
+  SERVE_LIMITS,
+  ServeCategory,
+  ServeEligibility,
+  ServeOpportunityDetail,
+  codepointLength,
+} from '../serve-opportunities.model';
+import { ServeOpportunitiesService } from '../serve-opportunities.service';
+
+/** Why the date and time cannot become a `startsAt`. */
+export type StartsAtError = 'required' | 'format' | 'gap' | 'ambiguous' | 'past';
+
+/** What the message box at the top of the dialog says. */
+export type SaveFailure = 'unclear' | 'forbidden' | 'invalid';
+
+type ControlName =
+  | 'title' | 'category' | 'capacity' | 'date' | 'time' | 'location'
+  | 'contactPerson' | 'eligibility' | 'qualificationText' | 'description';
+
+/** Server JSON field → form control. `startsAt` is shown at 시간 and marks 날짜 too. */
+const FIELD_TO_CONTROL: Readonly<Record<string, ControlName>> = {
+  title: 'title',
+  category: 'category',
+  startsAt: 'time',
+  location: 'location',
+  contactPerson: 'contactPerson',
+  capacity: 'capacity',
+  eligibility: 'eligibility',
+  qualificationText: 'qualificationText',
+  description: 'description',
+};
+
+/** Trimmed text with `max` codepoints at most; required unless `optional`. */
+function text(max: number, optional = false): ValidatorFn {
+  return (c: AbstractControl): ValidationErrors | null => {
+    const value = ((c.value as string | null) ?? '').trim();
+    if (!value) return optional ? null : { required: true };
+    return codepointLength(value) > max ? { tooLong: { max } } : null;
+  };
+}
+
+function capacity(c: AbstractControl): ValidationErrors | null {
+  const value = String(c.value ?? '').trim();
+  if (!value) return { required: true };
+  if (!/^\d+$/.test(value)) return { capacity: true };
+  const n = Number(value);
+  return n < 1 || n > SERVE_LIMITS.capacityMax ? { capacity: true } : null;
+}
+
+function present(c: AbstractControl): ValidationErrors | null {
+  return c.value ? null : { required: true };
+}
+
+/**
+ * Figma: 단기 사역 · 사역 올리기 dialog.
+ *
+ * Times are entered as Berlin wall time and sent as UTC. The dialog stays open
+ * with every input kept whenever a save does not go through.
+ */
+@Component({
+  selector: 'app-serve-opportunity-dialog',
+  standalone: true,
+  imports: [
+    ReactiveFormsModule, TranslatePipe,
+    ButtonModule, DatePickerModule, DialogModule, InputTextModule, SelectModule, TextareaModule,
+    SegmentedControlComponent,
+  ],
+  templateUrl: './serve-opportunity-dialog.component.html',
+})
+export class ServeOpportunityDialogComponent {
+  private readonly service    = inject(ServeOpportunitiesService);
+  private readonly translate  = inject(TranslateService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly lang       = injectAppLang();
+
+  readonly visible = model(false);
+  readonly saved = output<ServeOpportunityDetail>();
+  /** 목록 새로고침 — the parent repeats only its GET. */
+  readonly refreshList = output<void>();
+
+  readonly limits = SERVE_LIMITS;
+  readonly saving = signal(false);
+  readonly failure = signal<SaveFailure | null>(null);
+  readonly submitted = signal(false);
+  /** Bumped on every value change so signal-based helpers re-read the form. */
+  private readonly formVersion = signal(0);
+
+  readonly dialogPt = {
+    header: { style: { paddingBottom: 'var(--space-16)' } },
+  };
+
+  readonly form = inject(FormBuilder).group({
+    title:             ['', text(SERVE_LIMITS.title)],
+    category:          [null as ServeCategory | null, present],
+    capacity:          ['', capacity],
+    date:              [null as Date | null],
+    time:              [''],
+    location:          ['', text(SERVE_LIMITS.location)],
+    contactPerson:     ['', text(SERVE_LIMITS.contactPerson)],
+    eligibility:       ['OPEN_TO_ALL' as ServeEligibility, present],
+    qualificationText: [''],
+    description:       ['', text(SERVE_LIMITS.description, true)],
+  });
+
+  readonly categoryOptions = computed(() => {
+    this.lang();
+    return SERVE_CATEGORIES.map(value => ({
+      value,
+      label: this.translate.instant(`serve.category.${value}`) as string,
+    }));
+  });
+
+  readonly eligibilityOptions = computed<SegmentOption[]>(() => {
+    this.lang();
+    return SERVE_ELIGIBILITIES.map(value => ({
+      value,
+      label: this.translate.instant(`serve.eligibility.${value}`) as string,
+    }));
+  });
+
+  readonly eligibility = computed(() => {
+    this.formVersion();
+    return this.form.controls.eligibility.value ?? 'OPEN_TO_ALL';
+  });
+
+  readonly needsQualification = computed(() => this.eligibility() === 'QUALIFICATION_REQUIRED');
+
+  constructor() {
+    this.form.setValidators(() => this.startsAtGroupError());
+    this.form.controls.qualificationText.setValidators(c =>
+      this.form?.controls.eligibility.value === 'QUALIFICATION_REQUIRED'
+        ? text(SERVE_LIMITS.qualificationText)(c)
+        : null);
+
+    this.form.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.formVersion.update(v => v + 1));
+
+    // A server error on startsAt sits on 시간; changing 날짜 clears it as well.
+    this.form.controls.date.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.form.controls.time.updateValueAndValidity({ emitEvent: false }));
+    this.form.controls.eligibility.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.form.controls.qualificationText.updateValueAndValidity());
+
+    effect(() => {
+      if (!this.visible()) return;
+      untracked(() => this.reset());
+    });
+  }
+
+  setEligibility(value: string): void {
+    const control = this.form.controls.eligibility;
+    control.setValue(value as ServeEligibility);
+    control.markAsDirty();
+  }
+
+  /** The date/time problem, or null when they make a future Berlin time. */
+  startsAtError(): StartsAtError | null {
+    const { date, time } = this.form.controls;
+    if (!date.value || !(time.value ?? '').trim()) return 'required';
+    const parsed = parseTime(time.value ?? '');
+    if (!parsed) return 'format';
+    const d = date.value;
+    const result = berlinToInstant({
+      year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate(), ...parsed,
+    });
+    if (result.kind !== 'ok') return result.kind;
+    return result.instant.getTime() <= Date.now() ? 'past' : null;
+  }
+
+  private startsAtGroupError(): ValidationErrors | null {
+    const error = this.form ? this.startsAtError() : null;
+    return error ? { startsAt: error } : null;
+  }
+
+  /** Message key under a control, or null while it is valid or untouched. */
+  errorKey(name: ControlName): string | null {
+    this.formVersion();
+    const c = this.form.controls[name];
+    const shown = this.submitted() || c.touched || c.dirty;
+    if (!shown) return null;
+
+    if (name === 'time' || name === 'date') {
+      if (c.hasError('server') || this.form.controls.time.hasError('server')) {
+        return name === 'time' ? 'serve.dialog.errors.server' : '';
+      }
+      const both = this.submitted()
+        || ((this.form.controls.date.touched || this.form.controls.date.dirty)
+          && (this.form.controls.time.touched || this.form.controls.time.dirty));
+      const error = this.form.getError('startsAt') as StartsAtError | null;
+      if (!error || (!both && error === 'required')) return null;
+      return name === 'time' ? `serve.dialog.errors.startsAt.${error}` : '';
+    }
+
+    if (c.hasError('server')) return 'serve.dialog.errors.server';
+    if (c.hasError('required')) {
+      return name === 'title' || name === 'qualificationText'
+        ? `serve.dialog.errors.${name}Required`
+        : 'serve.dialog.errors.required';
+    }
+    if (c.hasError('tooLong')) return 'serve.dialog.errors.tooLong';
+    if (c.hasError('capacity')) return 'serve.dialog.errors.capacity';
+    return null;
+  }
+
+  /** Red border: true for 날짜 too when the shared date/time error is shown. */
+  invalid(name: ControlName): boolean {
+    return this.errorKey(name) !== null;
+  }
+
+  tooLongMax(name: ControlName): number {
+    return (this.form.controls[name].getError('tooLong') as { max: number } | null)?.max ?? 0;
+  }
+
+  submit(): void {
+    if (this.saving()) return;
+    this.submitted.set(true);
+    // Re-runs the "not in the past" check against the current time.
+    this.form.updateValueAndValidity();
+    this.formVersion.update(v => v + 1);
+    if (this.form.invalid) return;
+
+    const request = this.toRequest();
+    if (!request) return;
+
+    this.saving.set(true);
+    this.failure.set(null);
+    this.service.createOpportunity(request)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: saved => {
+          this.saving.set(false);
+          this.saved.emit(saved);
+          this.close();
+        },
+        error: err => {
+          this.saving.set(false);
+          this.handleError(err);
+        },
+      });
+  }
+
+  close(): void { this.visible.set(false); }
+
+  private toRequest(): CreateServeOpportunityRequest | null {
+    const v = this.form.getRawValue();
+    const time = parseTime(v.time ?? '');
+    if (!v.date || !time || !v.category || !v.eligibility) return null;
+    const result = berlinToInstant({
+      year: v.date.getFullYear(), month: v.date.getMonth() + 1, day: v.date.getDate(), ...time,
+    });
+    if (result.kind !== 'ok') return null;
+
+    const description = (v.description ?? '').trim();
+    return {
+      title: (v.title ?? '').trim(),
+      category: v.category,
+      startsAt: result.instant.toISOString(),
+      location: (v.location ?? '').trim(),
+      contactPerson: (v.contactPerson ?? '').trim(),
+      capacity: Number(String(v.capacity).trim()),
+      eligibility: v.eligibility,
+      qualificationText: v.eligibility === 'QUALIFICATION_REQUIRED' ? (v.qualificationText ?? '').trim() : null,
+      description: description || null,
+    };
+  }
+
+  private handleError(err: unknown): void {
+    const api = readApiError(err);
+    if (api?.status === 403) { this.failure.set('forbidden'); return; }
+    if (api?.status === 400) {
+      const controls = Object.keys(api.fieldErrors)
+        .map(field => FIELD_TO_CONTROL[field])
+        .filter((name): name is ControlName => !!name);
+      for (const name of controls) {
+        this.form.controls[name].setErrors({ ...this.form.controls[name].errors, server: true });
+        this.form.controls[name].markAsTouched();
+      }
+      this.formVersion.update(v => v + 1);
+      if (controls.length === 0) this.failure.set('invalid');
+      return;
+    }
+    // No answer, a gateway or a 5xx: the opportunity may or may not exist now.
+    this.failure.set('unclear');
+  }
+
+  private reset(): void {
+    this.saving.set(false);
+    this.failure.set(null);
+    this.submitted.set(false);
+    // PrimeNG reads internal signals when the form writes values to its controls.
+    this.form.reset({
+      title: '',
+      category: null,
+      capacity: '',
+      date: null,
+      time: '',
+      location: '',
+      contactPerson: '',
+      eligibility: 'OPEN_TO_ALL',
+      qualificationText: '',
+      description: '',
+    });
+  }
+}

@@ -49,6 +49,11 @@ export const APP_ROUTES: Routes = [
           import('./features/ministry/ministry.routes').then(m => m.MINISTRY_ROUTES),
       },
       {
+        path: 'serve/opportunities',
+        loadChildren: () =>
+          import('./features/serve/serve-opportunities.routes').then(m => m.SERVE_OPPORTUNITIES_ROUTES),
+      },
+      {
         path: 'attendance',
         loadChildren: () =>
           import('./features/attendance/attendance.routes').then(m => m.ATTENDANCE_ROUTES),

@@ -66,6 +66,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
       { labelKey: 'nav.items.attendance', feature: 'attendance', icon: 'pi pi-check-square', route: '/attendance' },
       { labelKey: 'nav.items.eventRsvps', feature: 'eventRsvps', icon: 'pi pi-calendar-plus', route: '/event-rsvps' },
       { labelKey: 'nav.items.ministry', feature: 'ministry', icon: 'pi pi-sitemap', route: '/ministry' },
+      { labelKey: 'nav.items.serveOpportunities', feature: 'serveOpportunities', icon: 'pi pi-calendar-plus', route: '/serve/opportunities' },
       { labelKey: 'nav.items.bulletins', feature: 'bulletin', icon: 'pi pi-book', route: '/bulletins' },
     ],
   },
