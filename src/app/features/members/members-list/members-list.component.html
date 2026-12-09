@@ -231,6 +231,7 @@
                   @let rowError = approveError()?.publicId === member.publicId ? approveError() : null;
                   <span class="flex flex-col gap-[var(--space-4)]">
                     <p-select
+                      appendTo="body"
                       size="small"
                       optionLabel="label"
                       optionValue="value"

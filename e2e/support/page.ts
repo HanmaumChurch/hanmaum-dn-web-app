@@ -32,6 +32,15 @@ export async function visible(component: string, locator: Locator): Promise<void
   }
 }
 
+/** `E2E_OFFSCREEN:<component>` unless the element lies inside the viewport, e.g. not cut off by its container. */
+export async function inViewport(component: string, locator: Locator): Promise<void> {
+  try {
+    await expect(locator).toBeInViewport();
+  } catch {
+    throw new SafeError(`E2E_OFFSCREEN:${component}`);
+  }
+}
+
 /** `E2E_COUNT:<component>` unless exactly `count` elements match. */
 export async function count(component: string, locator: Locator, expected: number): Promise<void> {
   try {

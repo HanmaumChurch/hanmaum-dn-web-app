@@ -116,3 +116,21 @@
 - **Rule**: Vor ST-Abnahme den Test-PR nach Jins ausdrücklichem OK mergen und das
   Ready-Deployment mit exakt diesem Merge-SHA auf der ST-Domain belegen. Tests und
   Production-Freigabe an diesen Nachweis binden; fehlt er, bleibt die Freigabe gesperrt.
+
+### 2026-12-09 — Overlay-Zustand synchron im Klick-Handler halten (#301, #302)
+- **Mistake**: „Nur ein Filter offen“ hing an PrimeNGs `onShow`/`onHide`. `onShow` feuert erst
+  beim Rendern, `onHide` erst am Ende der Animation; zwei Klicks im selben Frame ließen so zwei
+  Popover offen. Ein `hide()` vor dem ersten Rendern setzt `render` nicht zurück – das Popover
+  erscheint trotzdem.
+- **Rule**: Gemeinsamen Overlay-Zustand im Klick-Handler aus `overlayVisible` führen, nicht aus
+  Lifecycle-Events. Wird ein noch nie gerendertes Popover geschlossen, zusätzlich `render = false`
+  setzen. Den Same-Frame-Fall (A→B, A→B→A) als Unit-Test abdecken.
+
+### 2026-12-09 — Clipping-Bugs mit echter Maus testen (#286, #302)
+- **Mistake**: Der E2E-Test prüfte nur die erste Option und blieb mit 20 Gruppen auch ohne den Fix
+  grün; ohne `PENDING`-Mitglied wurde er ganz übersprungen. Auch das eigene Popover braucht beim
+  zweiten Klick vor dem Rendern `render = false` (A→A, A→A→B).
+- **Rule**: Für abgeschnittene Overlays feste Testdaten, volle Sichtbarkeit (`ratio: 1`) und Scrollen
+  per `mouse.wheel` bis zur letzten Option – `click()`/`scrollIntoViewIfNeeded()` scrollen auch
+  abschneidende Container. Immer die Gegenprobe ohne den Fix laufen lassen. Same-Frame-Tests
+  schließen den eigenen Chip mit ein.
