@@ -1,7 +1,7 @@
 import { safeCode } from './safe-error.mjs';
 
 /** The flows every run must pass, in report order. A test title is exactly one of these. */
-export const FLOWS = ['Login', 'Home', 'Guide', 'Newcomers', 'Ministry', 'Announcements'];
+export const FLOWS = ['Login', 'Home', 'Guide', 'Newcomers', 'Ministry', 'Announcements', 'Members'];
 
 const LABEL = { passed: 'bestanden', failed: 'fehlgeschlagen', missing: 'nicht ausgeführt' };
 
