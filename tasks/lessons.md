@@ -151,3 +151,12 @@
   die neuere Liste.
 - **Rule**: Reloads über ein `Subject` + `switchMap` leiten und `catchError` innerhalb des
   `switchMap` setzen. Den Fall „ältere Antwort kommt zuletzt“ als Unit-Test abdecken.
+
+### 2026-12-10 — Fokus halten, wenn ein Dialog beim Speichern alles sperrt (#293, #305)
+- **Mistake**: Während des POST waren alle Bedienelemente im Dialog gesperrt, auch der fokussierte
+  Speichern-Button. Der Fokus fiel auf `body`, PrimeNGs Fokusfalle fand kein Ziel mehr, und Tab
+  führte auf die Seite dahinter (Link „Home“). Enter wechselte dann die Route und zerstörte den Dialog.
+- **Rule**: Wer beim Speichern alles sperrt, setzt den Fokus auf ein stabiles Ziel im Dialog
+  (Formular mit `tabindex="-1"` und `aria-busy`) und hält ihn dort: Tab/Umschalt+Tab abfangen,
+  `focusin` außerhalb zurückholen. Mit echtem Tastendruck testen (Playwright, `e2e:serve`), denn
+  synthetische Tab-Events bewegen den Fokus nicht; der Fehler zeigt sich erst ab dem zweiten Tab.

@@ -311,6 +311,47 @@ describe('ServeOpportunityDialogComponent', () => {
       });
     }
 
+    // Every control is disabled while saving, so PrimeNG's focus trap lets Tab leave the dialog.
+    it('keeps the focus in the dialog while saving and gives the keyboard back after a 500', async () => {
+      const fixture = render();
+      const c = fixture.componentInstance;
+      await settle(fixture);
+      fill(c);
+      const dialog = document.querySelector('.p-dialog')!;
+      const form = dialog.querySelector<HTMLFormElement>('[data-testid="serve-form"]')!;
+      dialog.querySelector<HTMLButtonElement>('[data-testid="serve-save"] button')!.focus();
+      c.submit();
+      await settle(fixture);
+
+      expect(document.activeElement).withContext('focus after submit').toBe(form);
+      expect(form.getAttribute('aria-busy')).toBe('true');
+      for (const shiftKey of [false, true]) {
+        const tab = new KeyboardEvent('keydown', { key: 'Tab', shiftKey, bubbles: true, cancelable: true });
+        document.dispatchEvent(tab);
+        expect(tab.defaultPrevented).withContext(`Tab, shift=${shiftKey}`).toBeTrue();
+        expect(dialog.contains(document.activeElement)).withContext(`focus, shift=${shiftKey}`).toBeTrue();
+      }
+      // Focus that reaches the page behind (e.g. the Home link) is brought back.
+      const outside = document.body.appendChild(document.createElement('a'));
+      outside.href = '#home';
+      outside.focus();
+      expect(document.activeElement).withContext('focus pulled back').toBe(form);
+      outside.remove();
+
+      post.error(httpError(500));
+      await settle(fixture);
+
+      expect(document.querySelector('[data-testid="serve-save-failure"]')).withContext('error box').not.toBeNull();
+      expect(c.form.controls.title.value).toBe(' 교회 대청소 ');
+      expect(form.getAttribute('aria-busy')).toBe('false');
+      const tab = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+      document.dispatchEvent(tab);
+      expect(tab.defaultPrevented).withContext('Tab after the error').toBeFalse();
+      const title = dialog.querySelector<HTMLTextAreaElement>('#serve-title')!;
+      title.focus();
+      expect(document.activeElement).withContext('title is operable again').toBe(title);
+    });
+
     it('keeps 자격 필요 and its text when 누구나 is clicked during a save that fails', async () => {
       const fixture = render();
       const c = fixture.componentInstance;

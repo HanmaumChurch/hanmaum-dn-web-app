@@ -1,4 +1,6 @@
-import { Component, DestroyRef, computed, effect, inject, model, output, signal, untracked } from '@angular/core';
+import {
+  Component, DestroyRef, ElementRef, computed, effect, inject, model, output, signal, untracked, viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, ValidatorFn,
@@ -110,6 +112,8 @@ export class ServeOpportunityDialogComponent {
   readonly submitted = signal(false);
   /** Bumped on every value change so signal-based helpers re-read the form. */
   private readonly formVersion = signal(0);
+  /** Holds the focus while saving: every control is disabled then, so nothing else can. */
+  private readonly formEl = viewChild<ElementRef<HTMLFormElement>>('formEl');
 
   readonly dialogPt = {
     header: { style: { paddingBottom: 'var(--space-16)' } },
@@ -184,28 +188,45 @@ export class ServeOpportunityDialogComponent {
       untracked(() => this.reset());
     });
 
-    this.blockDismissWhileSaving();
+    this.lockWhileSaving();
   }
 
   /**
    * PrimeNG binds its Escape and mask listeners when the dialog opens, keeps
    * them when the inputs change later, and hides itself before `visibleChange`.
    * So both events are stopped on `window`, before they reach those listeners.
+   *
+   * While saving, every control in the dialog is disabled, and PrimeNG's focus
+   * trap then lets Tab leave the dialog for the page behind it. So Tab and
+   * Shift+Tab are stopped as well, and focus that still gets out is brought back.
    */
-  private blockDismissWhileSaving(): void {
+  private lockWhileSaving(): void {
     const stop = (event: Event): void => {
       if (!this.saving()) return;
-      const escape = event instanceof KeyboardEvent && event.key === 'Escape';
+      const key = event instanceof KeyboardEvent ? event.key : null;
       const mask = event.type === 'mousedown'
         && (event.target as Element).classList.contains('p-dialog-mask');
-      if (!escape && !mask) return;
+      if (key !== 'Escape' && key !== 'Tab' && !mask) return;
       event.preventDefault();
       event.stopPropagation();
+      if (key === 'Tab') this.holdFocus();
     };
-    for (const type of ['keydown', 'mousedown']) {
-      window.addEventListener(type, stop, { capture: true });
-      this.destroyRef.onDestroy(() => window.removeEventListener(type, stop, { capture: true }));
+    const pullBack = (event: Event): void => {
+      if (!this.saving()) return;
+      const dialog = this.formEl()?.nativeElement.closest('.p-dialog');
+      if (dialog && !dialog.contains(event.target as Node)) this.holdFocus();
+    };
+    const listeners: [string, (event: Event) => void][] = [
+      ['keydown', stop], ['mousedown', stop], ['focusin', pullBack],
+    ];
+    for (const [type, listener] of listeners) {
+      window.addEventListener(type, listener, { capture: true });
+      this.destroyRef.onDestroy(() => window.removeEventListener(type, listener, { capture: true }));
     }
+  }
+
+  private holdFocus(): void {
+    this.formEl()?.nativeElement.focus({ preventScroll: true });
   }
 
   setEligibility(value: string): void {
@@ -289,6 +310,8 @@ export class ServeOpportunityDialogComponent {
     this.failure.set(null);
     // No input and no second submit while the POST is running.
     this.form.disable({ emitEvent: false });
+    // The focused 저장 button turns into a disabled spinner; keep the focus in the dialog.
+    this.holdFocus();
     this.service.createOpportunity(request)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({

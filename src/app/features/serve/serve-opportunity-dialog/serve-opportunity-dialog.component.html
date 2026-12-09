@@ -15,7 +15,8 @@
     <h2 class="type-h3 text-ink-strong" data-testid="serve-dialog-title">{{ 'serve.dialog.header' | translate }}</h2>
   </ng-template>
 
-  <form [formGroup]="form" class="flex flex-col gap-[var(--space-16)]" data-testid="serve-form" (ngSubmit)="submit()">
+  <form #formEl [formGroup]="form" tabindex="-1" [attr.aria-busy]="saving()"
+    class="flex flex-col gap-[var(--space-16)] outline-none" data-testid="serve-form" (ngSubmit)="submit()">
     @if (failure(); as failure) {
       <div
         role="alert"
