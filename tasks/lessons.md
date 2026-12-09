@@ -125,3 +125,12 @@
 - **Rule**: Gemeinsamen Overlay-Zustand im Klick-Handler aus `overlayVisible` führen, nicht aus
   Lifecycle-Events. Wird ein noch nie gerendertes Popover geschlossen, zusätzlich `render = false`
   setzen. Den Same-Frame-Fall (A→B, A→B→A) als Unit-Test abdecken.
+
+### 2026-12-09 — Clipping-Bugs mit echter Maus testen (#286, #302)
+- **Mistake**: Der E2E-Test prüfte nur die erste Option und blieb mit 20 Gruppen auch ohne den Fix
+  grün; ohne `PENDING`-Mitglied wurde er ganz übersprungen. Auch das eigene Popover braucht beim
+  zweiten Klick vor dem Rendern `render = false` (A→A, A→A→B).
+- **Rule**: Für abgeschnittene Overlays feste Testdaten, volle Sichtbarkeit (`ratio: 1`) und Scrollen
+  per `mouse.wheel` bis zur letzten Option – `click()`/`scrollIntoViewIfNeeded()` scrollen auch
+  abschneidende Container. Immer die Gegenprobe ohne den Fix laufen lassen. Same-Frame-Tests
+  schließen den eigenen Chip mit ein.

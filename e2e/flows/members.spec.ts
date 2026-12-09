@@ -34,7 +34,7 @@ test('Members', async ({ page, st }) => {
   if (members.content.length === 0) return;
 
   const table = page.getByRole('table', { name: 'Member list', exact: true });
-  await table.getByRole('button', { name: 'Approve', exact: true }).first().click();
+  await table.getByRole('button', { name: /Approve$/ }).first().click();
   const select = table.getByRole('combobox', { name: 'Select group', exact: true });
   await visible('members-approve-group', select);
   await select.click();
@@ -43,5 +43,5 @@ test('Members', async ({ page, st }) => {
   await inViewport('members-approve-group-option', option);
   await page.keyboard.press('Escape');
   await table.getByRole('button', { name: 'Cancel', exact: true }).click();
-  await visible('members-approve-cancelled', table.getByRole('button', { name: 'Approve', exact: true }).first());
+  await visible('members-approve-cancelled', table.getByRole('button', { name: /Approve$/ }).first());
 });
