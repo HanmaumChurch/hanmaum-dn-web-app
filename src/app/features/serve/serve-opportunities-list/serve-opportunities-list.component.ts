@@ -1,4 +1,5 @@
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { Subject, catchError, map, of, switchMap } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
@@ -95,24 +96,33 @@ export class ServeOpportunitiesListComponent implements OnInit {
     this.load();
   }
 
+  /** Only the newest request may update the list; an older answer is dropped. */
+  private readonly reload$ = new Subject<void>();
+
+  private readonly listener = this.reload$
+    .pipe(
+      switchMap(() => this.service.getOpportunities().pipe(
+        map(items => ({ items, error: null as unknown })),
+        catchError(error => of({ items: null, error })),
+      )),
+      takeUntilDestroyed(this.destroyRef),
+    )
+    .subscribe(({ items, error }) => {
+      this.loading.set(false);
+      if (items) {
+        this.items.set(items);
+        return;
+      }
+      // Nothing from an earlier load stays on screen once access or the network fails.
+      this.items.set([]);
+      this.failure.set(readApiError(error)?.status === 403 ? 'forbidden' : 'failed');
+    });
+
   /** GET only — 다시 시도 and 목록 새로고침 never repeat a POST. */
   load(): void {
     this.loading.set(true);
     this.failure.set(null);
-    this.service.getOpportunities()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: items => {
-          this.items.set(items);
-          this.loading.set(false);
-        },
-        error: err => {
-          // Nothing from an earlier load stays on screen once access or the network fails.
-          this.items.set([]);
-          this.loading.set(false);
-          this.failure.set(readApiError(err)?.status === 403 ? 'forbidden' : 'failed');
-        },
-      });
+    this.reload$.next();
   }
 
   openAdd(): void {

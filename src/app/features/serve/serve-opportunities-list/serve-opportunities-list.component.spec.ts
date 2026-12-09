@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { TranslateService, provideTranslateService } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
-import { of, throwError } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 
 import { RoleService } from '../../../core/services/role.service';
 import { ServeOpportunitySummary } from '../serve-opportunities.model';
@@ -121,5 +121,17 @@ describe('ServeOpportunitiesListComponent', () => {
     const fixture = render();
     fixture.componentInstance.openAdd();
     expect(fixture.componentInstance.dialogVisible()).toBeTrue();
+  });
+
+  it('ignores an older GET that answers after a newer one', () => {
+    const first = new Subject<ServeOpportunitySummary[]>();
+    const second = new Subject<ServeOpportunitySummary[]>();
+    service.getOpportunities.and.returnValues(first, second);
+    const fixture = render();
+    fixture.componentInstance.load();
+    second.next([ITEMS[1]]);
+    first.next(ITEMS);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.rows().map(r => r.publicId)).toEqual(['a']);
   });
 });

@@ -1,6 +1,7 @@
 <!-- Figma: 07 · Screens & Prototype › 단기 사역 -->
 <div class="flex min-h-px flex-1 flex-col gap-gutter">
   <app-page-header
+    stackActionsOnPhone
     [eyebrow]="'serve.eyebrow' | translate"
     [heading]="'serve.title' | translate"
     [subtitle]="'serve.subtitle' | translate">
@@ -8,6 +9,7 @@
       <p-button
         appActions
         size="small"
+        styleClass="w-full sm:w-auto"
         icon="pi pi-plus"
         [label]="'serve.add' | translate"
         data-testid="serve-add"
@@ -51,19 +53,19 @@
         <ul class="flex flex-col">
           @for (row of rows(); track row.publicId) {
             <li
-              class="border-line-subtle flex items-center gap-[var(--space-24)] border-b py-[var(--space-16)] last:border-b-0"
+              class="border-line-subtle grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-[var(--space-24)] gap-y-[var(--space-4)] border-b py-[var(--space-16)] last:border-b-0"
               data-testid="serve-row"
               [attr.data-serve-opportunity]="row.publicId">
-              <div class="flex min-w-0 flex-1 flex-col gap-[var(--space-4)]">
-                <span class="type-h3 text-ink-strong break-words [overflow-wrap:anywhere]">{{ row.title }}</span>
-                <span class="type-body-sm text-ink" data-testid="serve-row-date">{{ row.startsAt }}</span>
-                <span class="type-body-sm text-ink-muted break-words [overflow-wrap:anywhere]">{{ row.location }}</span>
-                <div class="flex flex-wrap items-center gap-[var(--space-8)] pt-[var(--space-4)]">
-                  <app-badge [variant]="row.category.variant" [label]="row.category.label" />
-                  <app-badge [variant]="row.eligibility.variant" [label]="row.eligibility.label" />
-                </div>
+              <span class="type-h3 text-ink-strong col-span-2 break-words [overflow-wrap:anywhere] sm:col-span-1">{{ row.title }}</span>
+              <span class="type-body-sm text-ink col-span-2 sm:col-span-1" data-testid="serve-row-date">{{ row.startsAt }}</span>
+              <span class="type-body-sm text-ink-muted col-span-2 break-words [overflow-wrap:anywhere] sm:col-span-1">{{ row.location }}</span>
+              <div class="flex flex-wrap items-center gap-[var(--space-8)] pt-[var(--space-4)]">
+                <app-badge [variant]="row.category.variant" [label]="row.category.label" />
+                <app-badge [variant]="row.eligibility.variant" [label]="row.eligibility.label" />
               </div>
-              <span class="type-h3 text-ink-strong shrink-0 whitespace-nowrap" data-testid="serve-row-count">{{ row.registrations }}</span>
+              <span
+                class="type-h3 text-ink-strong whitespace-nowrap sm:col-start-2 sm:row-span-4 sm:row-start-1 sm:self-center"
+                data-testid="serve-row-count">{{ row.registrations }}</span>
             </li>
           }
         </ul>

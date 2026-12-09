@@ -60,6 +60,11 @@ function text(max: number, optional = false): ValidatorFn {
   };
 }
 
+/** Single-line fields: pasted line breaks become one space. */
+function oneLine(value: string | null): string {
+  return (value ?? '').replace(/\s*[\r\n]+\s*/g, ' ').trim();
+}
+
 function capacity(c: AbstractControl): ValidationErrors | null {
   const value = String(c.value ?? '').trim();
   if (!value) return { required: true };
@@ -163,10 +168,19 @@ export class ServeOpportunityDialogComponent {
       .subscribe(() => this.form.controls.time.updateValueAndValidity({ emitEvent: false }));
     this.form.controls.eligibility.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.form.controls.qualificationText.updateValueAndValidity());
+      .subscribe(value => {
+        const qualification = this.form.controls.qualificationText;
+        // Back to 누구나: the old text and its error must not come back or be sent.
+        if (value !== 'QUALIFICATION_REQUIRED') {
+          qualification.reset('', { emitEvent: false });
+        }
+        qualification.updateValueAndValidity();
+      });
 
     effect(() => {
       if (!this.visible()) return;
+      // A running POST keeps the lock; closing is blocked, this is only a guard.
+      if (untracked(() => this.saving())) return;
       untracked(() => this.reset());
     });
   }
@@ -248,22 +262,35 @@ export class ServeOpportunityDialogComponent {
 
     this.saving.set(true);
     this.failure.set(null);
+    // No input and no second submit while the POST is running.
+    this.form.disable({ emitEvent: false });
     this.service.createOpportunity(request)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: saved => {
+          this.form.enable({ emitEvent: false });
           this.saving.set(false);
           this.saved.emit(saved);
           this.close();
         },
         error: err => {
+          this.form.enable({ emitEvent: false });
           this.saving.set(false);
           this.handleError(err);
         },
       });
   }
 
-  close(): void { this.visible.set(false); }
+  close(): void {
+    if (this.saving()) return;
+    this.visible.set(false);
+  }
+
+  /** p-dialog close paths (x, Esc, mask) go through here. */
+  onVisibleChange(visible: boolean): void {
+    if (!visible && this.saving()) return;
+    this.visible.set(visible);
+  }
 
   private toRequest(): CreateServeOpportunityRequest | null {
     const v = this.form.getRawValue();
@@ -276,11 +303,11 @@ export class ServeOpportunityDialogComponent {
 
     const description = (v.description ?? '').trim();
     return {
-      title: (v.title ?? '').trim(),
+      title: oneLine(v.title),
       category: v.category,
       startsAt: result.instant.toISOString(),
-      location: (v.location ?? '').trim(),
-      contactPerson: (v.contactPerson ?? '').trim(),
+      location: oneLine(v.location),
+      contactPerson: oneLine(v.contactPerson),
       capacity: Number(String(v.capacity).trim()),
       eligibility: v.eligibility,
       qualificationText: v.eligibility === 'QUALIFICATION_REQUIRED' ? (v.qualificationText ?? '').trim() : null,

@@ -81,7 +81,8 @@ test('Serve opportunities', async ({ page, st }) => {
   await dialog.getByLabel('Time').fill('10:00');
   await dialog.getByLabel('Location').fill('Main hall');
   await dialog.getByLabel('Contact person').fill('John Doe');
-  await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+  // A double click must still post once (the dialog locks while the POST runs).
+  await dialog.getByRole('button', { name: 'Save', exact: true }).dblclick();
 
   await expect(dialog).toBeHidden();
   expect(posted).toHaveLength(1);

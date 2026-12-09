@@ -134,3 +134,16 @@
   per `mouse.wheel` bis zur letzten Option – `click()`/`scrollIntoViewIfNeeded()` scrollen auch
   abschneidende Container. Immer die Gegenprobe ohne den Fix laufen lassen. Same-Frame-Tests
   schließen den eigenen Chip mit ein.
+
+### 2026-12-09 — Dialog bei laufendem POST auf allen Schließwegen sperren (#293, #305)
+- **Mistake**: Nur der Speichern-Button war gesperrt. Abbrechen, X, Esc und Maske schlossen den
+  Dialog trotzdem; der `visible`-Effect setzte das Formular zurück, während das POST noch lief.
+- **Rule**: Beim Speichern Formular `disable()`n, jeden Schließweg (`closable`, `closeOnEscape`,
+  `dismissableMask`, Abbrechen, `visibleChange`) sperren und den Reset-Effect überspringen. Vor
+  `handleError` wieder `enable()`n, weil `enable` die Validatoren neu laufen lässt.
+
+### 2026-12-09 — Listen-Reload mit `switchMap` statt Einzel-Subscribe (#293, #305)
+- **Mistake**: Jeder `load()` abonnierte neu; eine ältere GET-Antwort, die zuletzt ankam, überschrieb
+  die neuere Liste.
+- **Rule**: Reloads über ein `Subject` + `switchMap` leiten und `catchError` innerhalb des
+  `switchMap` setzen. Den Fall „ältere Antwort kommt zuletzt“ als Unit-Test abdecken.

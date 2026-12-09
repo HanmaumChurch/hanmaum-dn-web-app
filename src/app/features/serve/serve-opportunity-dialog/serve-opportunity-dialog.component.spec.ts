@@ -39,7 +39,10 @@ describe('ServeOpportunityDialogComponent', () => {
     });
   });
 
-  afterEach(() => jasmine.clock().uninstall());
+  afterEach(() => {
+    jasmine.clock().uninstall();
+    document.querySelectorAll('.p-dialog-mask, .p-select-overlay, .p-datepicker').forEach(el => el.remove());
+  });
 
   function render() {
     const fixture = TestBed.createComponent(ServeOpportunityDialogComponent);
@@ -120,7 +123,7 @@ describe('ServeOpportunityDialogComponent', () => {
     expect(c.startsAtError()).toBe('gap');
     fill(c, { date: new Date(2027, 9, 31), time: '02:30' });
     expect(c.startsAtError()).toBe('ambiguous');
-    fill(c, { date: new Date(2026, 11, 13), time: '1000' });
+    fill(c, { date: new Date(2026, 11, 13), time: '25:00' });
     expect(c.startsAtError()).toBe('format');
     c.submit();
     expect(service.createOpportunity).not.toHaveBeenCalled();
@@ -202,5 +205,53 @@ describe('ServeOpportunityDialogComponent', () => {
     fixture.detectChanges();
     expect(c.form.controls.title.value).toBe('');
     expect(c.submitted()).toBeFalse();
+  });
+
+  it('locks the dialog while saving: no close, no reset, no second POST', () => {
+    service.createOpportunity.and.returnValue(NEVER);
+    const fixture = render();
+    const c = fixture.componentInstance;
+    fill(c);
+    c.submit();
+    expect(c.form.disabled).toBeTrue();
+    c.close();
+    c.onVisibleChange(false);
+    expect(c.visible()).toBeTrue();
+    // The parent toggling visible must not wipe the running request's form.
+    fixture.componentRef.setInput('visible', false);
+    fixture.detectChanges();
+    fixture.componentRef.setInput('visible', true);
+    fixture.detectChanges();
+    expect(c.form.controls.title.value).toBe(' 교회 대청소 ');
+    c.submit();
+    expect(service.createOpportunity).toHaveBeenCalledTimes(1);
+  });
+
+  it('unlocks the form after a failed save so it can be corrected', () => {
+    service.createOpportunity.and.returnValue(throwError(() => httpError(500)));
+    const c = render().componentInstance;
+    fill(c);
+    c.submit();
+    expect(c.form.enabled).toBeTrue();
+    expect(c.saving()).toBeFalse();
+  });
+
+  it('clears the qualification text when switching back to 누구나', () => {
+    const c = render().componentInstance;
+    c.form.controls.eligibility.setValue('QUALIFICATION_REQUIRED');
+    c.form.controls.qualificationText.setValue('세례 교인');
+    c.form.controls.eligibility.setValue('OPEN_TO_ALL');
+    expect(c.form.controls.qualificationText.value).toBe('');
+    expect(c.form.controls.qualificationText.errors).toBeNull();
+  });
+
+  it('shows an eligibility 400 at the selector', () => {
+    service.createOpportunity.and.returnValue(throwError(() =>
+      httpError(400, { code: 'SERVE_INVALID_REQUEST', fieldErrors: { eligibility: 'invalid' } })));
+    const c = render().componentInstance;
+    fill(c);
+    c.submit();
+    expect(c.visible()).toBeTrue();
+    expect(c.errorKey('eligibility')).not.toBeNull();
   });
 });

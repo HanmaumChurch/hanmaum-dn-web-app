@@ -1,9 +1,11 @@
 <!-- Figma: 07 · Screens & Prototype › 단기 사역 › 사역 올리기 dialog -->
 <p-dialog
   [visible]="visible()"
-  (visibleChange)="visible.set($event)"
+  (visibleChange)="onVisibleChange($event)"
   [modal]="true"
-  [dismissableMask]="true"
+  [closable]="!saving()"
+  [closeOnEscape]="!saving()"
+  [dismissableMask]="!saving()"
   [style]="{ width: 'min(92vw, 560px)' }"
   [draggable]="false"
   [resizable]="false"
@@ -42,9 +44,9 @@
       <label for="serve-title" class="type-caption text-ink-muted">
         {{ 'serve.dialog.title' | translate }} <span class="text-[var(--color-badge-deleted-fg)]">*</span>
       </label>
-      <input id="serve-title" pInputText formControlName="title" class="w-full"
+      <textarea id="serve-title" pTextarea rows="1" [autoResize]="true" formControlName="title" class="w-full resize-none break-words [overflow-wrap:anywhere]" (keydown.enter)="$event.preventDefault()"
         [placeholder]="'serve.dialog.titlePlaceholder' | translate"
-        [invalid]="invalid('title')" [attr.aria-invalid]="invalid('title')" />
+        [invalid]="invalid('title')" [attr.aria-invalid]="invalid('title')"></textarea>
       @if (errorKey('title'); as key) {
         <small class="type-caption flex items-center gap-[var(--space-4)] text-[var(--color-badge-deleted-fg)]" data-testid="serve-error-title">
           <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>{{ key | translate: { max: tooLongMax('title') } }}
@@ -111,7 +113,7 @@
         <label for="serve-time" class="type-caption text-ink-muted">
           {{ 'serve.dialog.time' | translate }} <span class="text-[var(--color-badge-deleted-fg)]">*</span>
         </label>
-        <input id="serve-time" pInputText formControlName="time" inputmode="numeric" class="w-full"
+        <input id="serve-time" pInputText formControlName="time" inputmode="text" autocomplete="off" class="w-full"
           [placeholder]="'serve.dialog.timePlaceholder' | translate"
           [invalid]="invalid('time')" [attr.aria-invalid]="invalid('time')" />
       </div>
@@ -128,8 +130,8 @@
         <label for="serve-location" class="type-caption text-ink-muted">
           {{ 'serve.dialog.location' | translate }} <span class="text-[var(--color-badge-deleted-fg)]">*</span>
         </label>
-        <input id="serve-location" pInputText formControlName="location" class="w-full"
-          [invalid]="invalid('location')" [attr.aria-invalid]="invalid('location')" />
+        <textarea id="serve-location" pTextarea rows="1" [autoResize]="true" formControlName="location" class="w-full resize-none break-words [overflow-wrap:anywhere]" (keydown.enter)="$event.preventDefault()"
+          [invalid]="invalid('location')" [attr.aria-invalid]="invalid('location')"></textarea>
         @if (errorKey('location'); as key) {
           <small class="type-caption flex items-center gap-[var(--space-4)] text-[var(--color-badge-deleted-fg)]" data-testid="serve-error-location">
             <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>{{ key | translate: { max: tooLongMax('location') } }}
@@ -140,8 +142,8 @@
         <label for="serve-contact" class="type-caption text-ink-muted">
           {{ 'serve.dialog.contactPerson' | translate }} <span class="text-[var(--color-badge-deleted-fg)]">*</span>
         </label>
-        <input id="serve-contact" pInputText formControlName="contactPerson" class="w-full"
-          [invalid]="invalid('contactPerson')" [attr.aria-invalid]="invalid('contactPerson')" />
+        <textarea id="serve-contact" pTextarea rows="1" [autoResize]="true" formControlName="contactPerson" class="w-full resize-none break-words [overflow-wrap:anywhere]" (keydown.enter)="$event.preventDefault()"
+          [invalid]="invalid('contactPerson')" [attr.aria-invalid]="invalid('contactPerson')"></textarea>
         @if (errorKey('contactPerson'); as key) {
           <small class="type-caption flex items-center gap-[var(--space-4)] text-[var(--color-badge-deleted-fg)]" data-testid="serve-error-contactPerson">
             <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>{{ key | translate: { max: tooLongMax('contactPerson') } }}
@@ -159,6 +161,11 @@
         (valueChange)="setEligibility($event)"
         [ariaLabel]="'serve.dialog.eligibility' | translate"
         data-testid="serve-eligibility" />
+      @if (errorKey('eligibility'); as key) {
+        <small class="type-caption flex items-center gap-[var(--space-4)] text-[var(--color-badge-deleted-fg)]" data-testid="serve-error-eligibility">
+          <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>{{ key | translate }}
+        </small>
+      }
     </div>
 
     @if (needsQualification()) {
@@ -190,7 +197,7 @@
   </form>
 
   <ng-template #footer>
-    <p-button [label]="'serve.dialog.cancel' | translate" severity="secondary" [outlined]="true" (onClick)="close()" />
+    <p-button [label]="'serve.dialog.cancel' | translate" severity="secondary" [outlined]="true" [disabled]="saving()" data-testid="serve-cancel" (onClick)="close()" />
     <p-button [label]="'serve.dialog.save' | translate" [loading]="saving()" (onClick)="submit()" data-testid="serve-save" />
   </ng-template>
 </p-dialog>

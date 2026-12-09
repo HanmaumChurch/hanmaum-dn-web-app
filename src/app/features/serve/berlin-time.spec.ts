@@ -51,8 +51,13 @@ describe('berlin-time', () => {
       expect(parseTime('23:59')).toEqual({ hour: 23, minute: 59 });
     });
 
+    it('reads digits without a colon', () => {
+      expect(parseTime('1000')).toEqual({ hour: 10, minute: 0 });
+      expect(parseTime('930')).toEqual({ hour: 9, minute: 30 });
+    });
+
     it('rejects anything else', () => {
-      for (const v of ['', '24:00', '10:60', '10', '10:0', 'ab:cd', '10:00:00']) {
+      for (const v of ['', '24:00', '10:60', '10', '10:0', 'ab:cd', '10:00:00', '2500', '1060']) {
         expect(parseTime(v)).withContext(v).toBeNull();
       }
     });

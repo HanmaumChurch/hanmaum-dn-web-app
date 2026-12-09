@@ -64,9 +64,12 @@ export function berlinToInstant(wall: WallTime): BerlinConversion {
   return { kind: 'ok', instant: matches[0] };
 }
 
-/** `HH:mm` or `H:mm`, 00:00–23:59. */
+/**
+ * `HH:mm`, `H:mm`, or digits only (`1000`, `930`) for keyboards without a colon.
+ * 00:00–23:59.
+ */
 export function parseTime(value: string): { hour: number; minute: number } | null {
-  const match = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(value.trim());
+  const match = /^([01]?\d|2[0-3])(?::?)([0-5]\d)$/.exec(value.trim());
   return match ? { hour: Number(match[1]), minute: Number(match[2]) } : null;
 }
 
