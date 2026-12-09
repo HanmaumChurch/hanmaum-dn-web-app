@@ -183,9 +183,34 @@ export class ServeOpportunityDialogComponent {
       if (untracked(() => this.saving())) return;
       untracked(() => this.reset());
     });
+
+    this.blockDismissWhileSaving();
+  }
+
+  /**
+   * PrimeNG binds its Escape and mask listeners when the dialog opens, keeps
+   * them when the inputs change later, and hides itself before `visibleChange`.
+   * So both events are stopped on `window`, before they reach those listeners.
+   */
+  private blockDismissWhileSaving(): void {
+    const stop = (event: Event): void => {
+      if (!this.saving()) return;
+      const escape = event instanceof KeyboardEvent && event.key === 'Escape';
+      const mask = event.type === 'mousedown'
+        && (event.target as Element).classList.contains('p-dialog-mask');
+      if (!escape && !mask) return;
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    for (const type of ['keydown', 'mousedown']) {
+      window.addEventListener(type, stop, { capture: true });
+      this.destroyRef.onDestroy(() => window.removeEventListener(type, stop, { capture: true }));
+    }
   }
 
   setEligibility(value: string): void {
+    // The disabled form does not reach the selector, and a change would drop 자격 요건.
+    if (this.saving()) return;
     const control = this.form.controls.eligibility;
     control.setValue(value as ServeEligibility);
     control.markAsDirty();
@@ -286,7 +311,7 @@ export class ServeOpportunityDialogComponent {
     this.visible.set(false);
   }
 
-  /** p-dialog close paths (x, Esc, mask) go through here. */
+  /** p-dialog close paths (x, Esc, mask) report here; while saving they are blocked before. */
   onVisibleChange(visible: boolean): void {
     if (!visible && this.saving()) return;
     this.visible.set(visible);

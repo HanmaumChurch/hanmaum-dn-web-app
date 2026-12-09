@@ -138,9 +138,13 @@
 ### 2026-12-09 — Dialog bei laufendem POST auf allen Schließwegen sperren (#293, #305)
 - **Mistake**: Nur der Speichern-Button war gesperrt. Abbrechen, X, Esc und Maske schlossen den
   Dialog trotzdem; der `visible`-Effect setzte das Formular zurück, während das POST noch lief.
-- **Rule**: Beim Speichern Formular `disable()`n, jeden Schließweg (`closable`, `closeOnEscape`,
-  `dismissableMask`, Abbrechen, `visibleChange`) sperren und den Reset-Effect überspringen. Vor
-  `handleError` wieder `enable()`n, weil `enable` die Validatoren neu laufen lässt.
+- **Rule**: Beim Speichern Formular `disable()`n, den Reset-Effect überspringen und jeden Schließweg
+  sperren: X über `closable`, Abbrechen im Code, Escape und Maske durch Abfangen des Events vor
+  PrimeNG. `[closeOnEscape]`/`[dismissableMask]` auf `!saving()` zu setzen wirkt nicht: PrimeNG
+  bindet beide Listener beim Öffnen und blendet sich vor `visibleChange` selbst aus. Eigene Controls
+  (`app-segmented-control`) erreicht `form.disable()` nicht, sie brauchen `[disabled]`. Test am
+  gerenderten Dialog mit verzögertem POST, danach Fehler, Prüfung im DOM nach der Schließanimation.
+  Vor `handleError` wieder `enable()`n, weil `enable` die Validatoren neu laufen lässt.
 
 ### 2026-12-09 — Listen-Reload mit `switchMap` statt Einzel-Subscribe (#293, #305)
 - **Mistake**: Jeder `load()` abonnierte neu; eine ältere GET-Antwort, die zuletzt ankam, überschrieb

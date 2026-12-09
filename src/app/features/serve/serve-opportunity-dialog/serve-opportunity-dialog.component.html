@@ -4,8 +4,8 @@
   (visibleChange)="onVisibleChange($event)"
   [modal]="true"
   [closable]="!saving()"
-  [closeOnEscape]="!saving()"
-  [dismissableMask]="!saving()"
+  [closeOnEscape]="true"
+  [dismissableMask]="true"
   [style]="{ width: 'min(92vw, 560px)' }"
   [draggable]="false"
   [resizable]="false"
@@ -159,6 +159,7 @@
         [options]="eligibilityOptions()"
         [value]="eligibility()"
         (valueChange)="setEligibility($event)"
+        [disabled]="saving()"
         [ariaLabel]="'serve.dialog.eligibility' | translate"
         data-testid="serve-eligibility" />
       @if (errorKey('eligibility'); as key) {

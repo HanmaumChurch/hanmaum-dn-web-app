@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideTranslateService } from '@ngx-translate/core';
-import { NEVER, of, throwError } from 'rxjs';
+import { NEVER, Subject, of, throwError } from 'rxjs';
 
 import { ServeOpportunityDetail } from '../serve-opportunities.model';
 import { ServeOpportunitiesService } from '../serve-opportunities.service';
@@ -253,5 +253,83 @@ describe('ServeOpportunityDialogComponent', () => {
     c.submit();
     expect(c.visible()).toBeTrue();
     expect(c.errorKey('eligibility')).not.toBeNull();
+  });
+  // PrimeNG binds its close listeners when the dialog opens and animates on real
+  // time, so these run against the rendered dialog without the mocked clock.
+  describe('closing the rendered dialog', () => {
+    let post: Subject<ServeOpportunityDetail>;
+
+    beforeEach(() => {
+      jasmine.clock().uninstall();
+      spyOn(Date, 'now').and.returnValue(NOW.getTime());
+      post = new Subject<ServeOpportunityDetail>();
+      service.createOpportunity.and.returnValue(post);
+    });
+
+    async function settle(fixture: ReturnType<typeof render>) {
+      fixture.detectChanges();
+      await new Promise(resolve => setTimeout(resolve, 500));
+      fixture.detectChanges();
+    }
+
+    const pressEscape = () =>
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    const clickMask = () =>
+      document.querySelector('.p-dialog-mask')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+
+    for (const [name, dismiss] of [['Escape', pressEscape], ['a mask click', clickMask]] as const) {
+      it(`stays open on ${name} while saving and shows the error afterwards`, async () => {
+        const fixture = render();
+        await settle(fixture);
+        fill(fixture.componentInstance);
+        fixture.componentInstance.submit();
+        await settle(fixture);
+
+        dismiss();
+        await settle(fixture);
+        post.error(httpError(500));
+        await settle(fixture);
+
+        expect(document.querySelector('.p-dialog')).withContext('dialog').not.toBeNull();
+        expect(document.querySelector('[data-testid="serve-save-failure"]')).withContext('error box').not.toBeNull();
+      });
+
+      it(`closes on ${name} again after a failed save`, async () => {
+        const fixture = render();
+        await settle(fixture);
+        fill(fixture.componentInstance);
+        fixture.componentInstance.submit();
+        await settle(fixture);
+        post.error(httpError(500));
+        await settle(fixture);
+
+        dismiss();
+        await settle(fixture);
+
+        expect(fixture.componentInstance.visible()).toBeFalse();
+        expect(document.querySelector('.p-dialog')).toBeNull();
+      });
+    }
+
+    it('keeps 자격 필요 and its text when 누구나 is clicked during a save that fails', async () => {
+      const fixture = render();
+      const c = fixture.componentInstance;
+      await settle(fixture);
+      fill(c, { eligibility: 'QUALIFICATION_REQUIRED', qualificationText: '세례 교인' });
+      c.submit();
+      await settle(fixture);
+
+      const segments = Array.from(
+        document.querySelectorAll<HTMLButtonElement>('[data-testid="serve-eligibility"] button'));
+      expect(segments.map(b => b.disabled)).toEqual([true, true]);
+      segments[0].click();
+      c.setEligibility('OPEN_TO_ALL');
+      post.error(httpError(500));
+      await settle(fixture);
+
+      expect(c.form.controls.eligibility.value).toBe('QUALIFICATION_REQUIRED');
+      expect(c.form.controls.qualificationText.value).toBe('세례 교인');
+      expect(segments.map(b => b.disabled)).toEqual([false, false]);
+    });
   });
 });
