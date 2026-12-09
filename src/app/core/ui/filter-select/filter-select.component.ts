@@ -11,8 +11,23 @@ export interface FilterSelectOption<T> {
  * The one filter list open on the page. PrimeNG stops the click that opens a
  * popover, so another open popover never sees it as an outside click and would
  * stay open; opening a filter closes this one instead (#301).
+ *
+ * Kept in sync inside the click handler, from `overlayVisible`, which
+ * `show()`/`hide()` set synchronously. PrimeNG's `onShow` only fires once the
+ * popover renders, so two chip clicks in one frame would both still see the
+ * older value and leave two lists open.
  */
 let openPopover: Popover | null = null;
+
+/**
+ * `hide()` only clears `overlayVisible`; `render` stays set. A popover opened
+ * and closed within one frame has no container yet, so no leave animation will
+ * ever reset `render` — it would still be created, visible, on the next render.
+ */
+function close(popover: Popover): void {
+  popover.hide();
+  if (!popover.container) popover.render = false;
+}
 
 /**
  * Figma: 청년 · 필터 칩 (열림) (949:96712 Light, 949:96931 Dark).
@@ -35,7 +50,6 @@ let openPopover: Popover | null = null;
     <p-popover
       #popover
       appendTo="body"
-      (onShow)="opened()"
       (onHide)="closed()"
       [pt]="{ content: { class: 'p-[var(--space-4)]' } }">
       <ul class="flex min-w-[170px] flex-col gap-[var(--space-2)]" role="listbox" [attr.aria-label]="label()">
@@ -79,20 +93,26 @@ export class FilterSelectComponent<T> {
   });
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.closed());
+    // A destroyed filter may still be marked visible; it must not stay the open one.
+    inject(DestroyRef).onDestroy(() => {
+      if (openPopover === this.popover()) openPopover = null;
+    });
   }
 
   protected toggle(event: Event): void {
-    if (openPopover && openPopover !== this.popover()) openPopover.hide();
-    this.popover().toggle(event, this.host.nativeElement);
+    const own = this.popover();
+    if (openPopover && openPopover !== own) close(openPopover);
+    own.toggle(event, this.host.nativeElement);
+    openPopover = own.overlayVisible ? own : null;
   }
 
-  protected opened(): void {
-    openPopover = this.popover();
-  }
-
+  /**
+   * `onHide` fires at the end of the leave animation, possibly after this
+   * popover was opened again — then it is still the open one.
+   */
   protected closed(): void {
-    if (openPopover === this.popover()) openPopover = null;
+    const own = this.popover();
+    if (openPopover === own && !own.overlayVisible) openPopover = null;
   }
 
   protected choose(value: T | null): void {
