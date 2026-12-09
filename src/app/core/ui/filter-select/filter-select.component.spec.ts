@@ -145,6 +145,25 @@ describe('FilterSelectComponent — several filters', () => {
     expect(options()).toEqual(['전체', '대기중']);
   });
 
+  it('stays closed when one chip is clicked twice before a render', async () => {
+    const { chips, options, settle } = setup();
+
+    chips[0].click();
+    chips[0].click();
+    await settle();
+    expect(options()).toEqual([]);
+  });
+
+  it('opens only B when A is clicked twice and then B before a render', async () => {
+    const { chips, options, settle } = setup();
+
+    chips[0].click();
+    chips[0].click();
+    chips[1].click();
+    await settle();
+    expect(options()).toEqual(['전체', '웹']);
+  });
+
   it('closes on a second click of the same chip, and opens again after that', async () => {
     const { chips, options, settle } = setup();
 

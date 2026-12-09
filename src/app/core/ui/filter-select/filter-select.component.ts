@@ -103,6 +103,8 @@ export class FilterSelectComponent<T> {
     const own = this.popover();
     if (openPopover && openPopover !== own) close(openPopover);
     own.toggle(event, this.host.nativeElement);
+    // A second click closed it through `hide()`, possibly before its first render.
+    if (!own.overlayVisible) close(own);
     openPopover = own.overlayVisible ? own : null;
   }
 
