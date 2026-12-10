@@ -55,6 +55,8 @@ test('Saving holds the focus in the dialog and gives the keyboard back after a 5
   await dialog.locator('#serve-date').click();
   await page.locator('.p-datepicker-next-button').click();
   await page.locator('.p-datepicker-calendar').getByText('15', { exact: true }).click();
+  // The closing panel hands the focus back to 날짜; let that land before going on.
+  await expect(page.locator('.p-datepicker-panel')).toBeHidden();
   await dialog.locator('#serve-time').fill('10:00');
   await dialog.locator('#serve-location').fill('Main hall');
   await dialog.locator('#serve-contact').fill('John Doe');
@@ -84,10 +86,13 @@ test('Saving holds the focus in the dialog and gives the keyboard back after a 5
   await expect(dialog.locator('#serve-title')).toHaveValue('Church cleanup');
   await expect(dialog.locator('#serve-location')).toHaveValue('Main hall');
 
-  // The keyboard works again: Tab reaches the fields and typing changes them.
+  // The keyboard works again: Tab cycles inside the dialog and reaches 제목, wherever the
+  // focus starts (the form, or 날짜 when its panel hands the focus back late).
   let reachedTitle = false;
-  for (let i = 0; i < 5 && !reachedTitle; i++) {
+  for (let i = 0; i < 25 && !reachedTitle; i++) {
     await page.keyboard.press('Tab');
+    const now = await focus(page);
+    expect(now.inDialog, `focus after Tab ${i + 1} following the error: ${now.what}`).toBe(true);
     reachedTitle = await page.evaluate(() => document.activeElement?.id === 'serve-title');
   }
   expect(reachedTitle, 'Tab reaches 제목 after the error').toBe(true);
