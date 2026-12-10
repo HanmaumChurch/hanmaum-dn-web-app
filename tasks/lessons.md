@@ -134,3 +134,34 @@
   per `mouse.wheel` bis zur letzten Option – `click()`/`scrollIntoViewIfNeeded()` scrollen auch
   abschneidende Container. Immer die Gegenprobe ohne den Fix laufen lassen. Same-Frame-Tests
   schließen den eigenen Chip mit ein.
+
+### 2026-12-09 — Dialog bei laufendem POST auf allen Schließwegen sperren (#293, #305)
+- **Mistake**: Nur der Speichern-Button war gesperrt. Abbrechen, X, Esc und Maske schlossen den
+  Dialog trotzdem; der `visible`-Effect setzte das Formular zurück, während das POST noch lief.
+- **Rule**: Beim Speichern Formular `disable()`n, den Reset-Effect überspringen und jeden Schließweg
+  sperren: X über `closable`, Abbrechen im Code, Escape und Maske durch Abfangen des Events vor
+  PrimeNG. `[closeOnEscape]`/`[dismissableMask]` auf `!saving()` zu setzen wirkt nicht: PrimeNG
+  bindet beide Listener beim Öffnen und blendet sich vor `visibleChange` selbst aus. Eigene Controls
+  (`app-segmented-control`) erreicht `form.disable()` nicht, sie brauchen `[disabled]`. Test am
+  gerenderten Dialog mit verzögertem POST, danach Fehler, Prüfung im DOM nach der Schließanimation.
+  Vor `handleError` wieder `enable()`n, weil `enable` die Validatoren neu laufen lässt.
+
+### 2026-12-09 — Listen-Reload mit `switchMap` statt Einzel-Subscribe (#293, #305)
+- **Mistake**: Jeder `load()` abonnierte neu; eine ältere GET-Antwort, die zuletzt ankam, überschrieb
+  die neuere Liste.
+- **Rule**: Reloads über ein `Subject` + `switchMap` leiten und `catchError` innerhalb des
+  `switchMap` setzen. Den Fall „ältere Antwort kommt zuletzt“ als Unit-Test abdecken.
+
+### 2026-12-10 — Fokus halten, wenn ein Dialog beim Speichern alles sperrt (#293, #305)
+- **Mistake**: Während des POST waren alle Bedienelemente im Dialog gesperrt, auch der fokussierte
+  Speichern-Button. Der Fokus fiel auf `body`, PrimeNGs Fokusfalle fand kein Ziel mehr, und Tab
+  führte auf die Seite dahinter (Link „Home“). Enter wechselte dann die Route und zerstörte den Dialog.
+- **Rule**: Wer beim Speichern alles sperrt, setzt den Fokus auf ein stabiles Ziel im Dialog
+  (Formular mit `tabindex="-1"` und `aria-busy`) und hält ihn dort: Tab/Umschalt+Tab abfangen,
+  `focusin` außerhalb zurückholen. Mit echtem Tastendruck testen (Playwright, `e2e:serve`), denn
+  synthetische Tab-Events bewegen den Fokus nicht; der Fehler zeigt sich erst ab dem zweiten Tab.
+- **Nachtrag (QA, #305)**: Der erste Tastatur-Test setzte nach dem Fehler einen festen Fokus-Startpunkt
+  und höchstens fünf Tab-Schritte voraus und war in der QA wackelig. Neue Tastatur-Tests vor der
+  Übergabe mehrfach laufen lassen (`--repeat-each=10`, auch mit mehreren Workern), auf schließende
+  Overlays warten und keinen festen Startpunkt voraussetzen, sondern in jedem Schritt prüfen, dass
+  der Fokus im Dialog bleibt.

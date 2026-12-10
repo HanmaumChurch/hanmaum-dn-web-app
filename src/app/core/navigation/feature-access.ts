@@ -29,6 +29,7 @@ export type FeatureId =
   | 'attendance'
   | 'eventRsvps'
   | 'ministry'
+  | 'serveOpportunities'
   | 'announcements'
   | 'archive'
   | 'analytics'
@@ -76,6 +77,8 @@ export const FEATURE_ACCESS: Readonly<Record<FeatureId, FeatureAccess>> = {
   attendance: GENERAL_OPERATIONS_AND_NOTE_TAKER,
   eventRsvps: GENERAL_OPERATIONS_AND_NOTE_TAKER,
   ministry: GENERAL_OPERATIONS,
+  /** 단기 사역 (#293): only admin and pastor. */
+  serveOpportunities: NONE,
   announcements: GENERAL_OPERATIONS_AND_NOTE_TAKER,
   archive: NONE,
   analytics: NONE,

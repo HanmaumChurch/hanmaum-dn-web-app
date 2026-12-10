@@ -32,7 +32,7 @@ For a preview build (`VERCEL_ENV=preview`), each variable is read as `STAGING_<N
 
 ## Regression against st (Playwright)
 
-`npm run e2e:st` signs in to st with the tester account and checks Login, Home, Guide, Newcomers, Ministry and Announcements. The Announcements editor uses an in-memory fixture for reads and saves. Each flow checks that the important parts of its screen are visible. There is no screenshot comparison.
+`npm run e2e:st` signs in to st with the tester account and checks Login, Home, Guide, Newcomers, Ministry, Announcements, Members and Short-term serve. The Announcements editor and Short-term serve use an in-memory fixture for reads and saves. Each flow checks that the important parts of its screen are visible. There is no screenshot comparison.
 
 ### Run
 

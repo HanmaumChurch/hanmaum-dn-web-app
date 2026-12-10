@@ -23,6 +23,7 @@
       "attendance": "Attendance",
       "eventRsvps": "Events",
       "ministry": "Ministry",
+      "serveOpportunities": "Short-term serve",
       "announcements": "Announcements",
       "archive": "Archive",
       "analytics": "Analytics",
@@ -2175,6 +2176,75 @@
       "manageMessage": "Keep your input and open counting area management? Returning restores your values against the latest area settings.",
       "backToEntry": "Back to attendance entry",
       "standardRule": "Enter adults and church school separately. Leave unknown counts blank; enter 0 for a recorded zero."
+    }
+  },
+  "serve": {
+    "eyebrow": "Activity",
+    "title": "Short-term serve",
+    "subtitle": "Post upcoming short-term serve opportunities and track sign-ups.",
+    "add": "Post opportunity",
+    "listHeading": "Upcoming opportunities",
+    "empty": "No upcoming opportunities",
+    "emptyHint": "Post the first short-term serve opportunity.",
+    "loadFailed": "Could not load the list",
+    "loadFailedHint": "Check your network and try again.",
+    "retry": "Try again",
+    "forbidden": "You do not have access to short-term serve",
+    "forbiddenHint": "Ask an administrator if you need access.",
+    "registrations": "{{count}}/{{capacity}}",
+    "category": {
+      "CLEANING": "Cleaning",
+      "WORSHIP": "Worship",
+      "SERVICE": "Service",
+      "OTHER": "Other"
+    },
+    "eligibility": {
+      "OPEN_TO_ALL": "Open to all",
+      "QUALIFICATION_REQUIRED": "Qualification required"
+    },
+    "toast": {
+      "created": "Opportunity posted."
+    },
+    "dialog": {
+      "header": "Post opportunity",
+      "intro": "Times are Berlin time. Members can see the contact person's name.",
+      "title": "Title",
+      "titlePlaceholder": "Church cleanup",
+      "category": "Category",
+      "categoryPlaceholder": "Select a category",
+      "capacity": "Capacity",
+      "capacityPlaceholder": "12",
+      "date": "Date",
+      "time": "Time",
+      "timePlaceholder": "10:00",
+      "location": "Location",
+      "contactPerson": "Contact person",
+      "eligibility": "Eligibility",
+      "qualificationText": "Qualification",
+      "description": "Description (optional)",
+      "cancel": "Cancel",
+      "save": "Save",
+      "refreshList": "Refresh list",
+      "failure": {
+        "unclear": "We could not confirm whether it was saved. Check the list before saving again.",
+        "forbidden": "You do not have permission to post opportunities.",
+        "invalid": "Could not save. Check your input."
+      },
+      "errors": {
+        "titleRequired": "Enter a title.",
+        "qualificationTextRequired": "Enter the qualification.",
+        "required": "This field is required.",
+        "tooLong": "Use {{max}} characters or fewer.",
+        "capacity": "Enter a whole number of 1 or more.",
+        "server": "Check this value.",
+        "startsAt": {
+          "required": "Enter a date and time.",
+          "format": "Enter the time as HH:mm.",
+          "gap": "This time does not exist because clocks go forward.",
+          "ambiguous": "This time happens twice because clocks go back. Pick another time.",
+          "past": "You cannot pick a time in the past."
+        }
+      }
     }
   }
 }

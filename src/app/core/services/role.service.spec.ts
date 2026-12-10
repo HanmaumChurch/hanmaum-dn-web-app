@@ -203,6 +203,29 @@ describe('RoleService', () => {
     });
   });
 
+  describe('단기 사역 (#293)', () => {
+    it('opens 단기 사역 to admin and pastor only, in the navigation too', () => {
+      ['admin', 'PASTOR'].forEach(role => {
+        const roles = withRoles([role]);
+        expect(roles.canRead('serveOpportunities')).withContext(role).toBeTrue();
+        expect(roles.canWrite('serveOpportunities')).withContext(role).toBeTrue();
+        const routes = roles.navGroups().flatMap(group => group.items.map(item => item.route));
+        expect(routes).withContext(role).toContain('/serve/opportunities');
+      });
+    });
+
+    it('keeps 단기 사역 closed to note_taker, 총괄팀 and every other role', () => {
+      [
+        'note_taker', 'general_operations_viewer', 'general_operations_editor',
+        'group_leader', 'newcomer_editor', 'training_editor', 'member',
+      ].forEach(role => {
+        const roles = withRoles([role]);
+        expect(roles.canRead('serveOpportunities')).withContext(role).toBeFalse();
+        expect(roles.canWrite('serveOpportunities')).withContext(role).toBeFalse();
+      });
+    });
+  });
+
   describe('canWrite', () => {
     const ALL = Object.keys(FEATURE_ACCESS) as FeatureId[];
 
