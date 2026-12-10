@@ -160,3 +160,8 @@
   (Formular mit `tabindex="-1"` und `aria-busy`) und hält ihn dort: Tab/Umschalt+Tab abfangen,
   `focusin` außerhalb zurückholen. Mit echtem Tastendruck testen (Playwright, `e2e:serve`), denn
   synthetische Tab-Events bewegen den Fokus nicht; der Fehler zeigt sich erst ab dem zweiten Tab.
+- **Nachtrag (QA, #305)**: Der erste Tastatur-Test setzte nach dem Fehler einen festen Fokus-Startpunkt
+  und höchstens fünf Tab-Schritte voraus und war in der QA wackelig. Neue Tastatur-Tests vor der
+  Übergabe mehrfach laufen lassen (`--repeat-each=10`, auch mit mehreren Workern), auf schließende
+  Overlays warten und keinen festen Startpunkt voraussetzen, sondern in jedem Schritt prüfen, dass
+  der Fokus im Dialog bleibt.
