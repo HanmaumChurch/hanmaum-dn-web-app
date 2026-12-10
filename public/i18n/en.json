@@ -997,6 +997,7 @@
       "title": "Title",
       "body": "Content",
       "category": "Category",
+      "location": "Place",
       "contact": "Contact",
       "tags": "Additional tags",
       "tagsHint": "Enter one tag per line. The category appears as a tag automatically.",

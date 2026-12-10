@@ -60,6 +60,11 @@
     </div>
 
     <div class="flex flex-col gap-[var(--space-4)]">
+      <label for="announcement-location" class="type-caption text-ink-muted">{{ 'announcements.dialog.location' | translate }}</label>
+      <input id="announcement-location" pInputText formControlName="location" [maxlength]="locationMax" class="w-full" />
+    </div>
+
+    <div class="flex flex-col gap-[var(--space-4)]">
       <label for="announcement-contact" class="type-caption text-ink-muted">{{ 'announcements.dialog.contact' | translate }}</label>
       <input id="announcement-contact" pInputText formControlName="contact" class="w-full" />
     </div>
