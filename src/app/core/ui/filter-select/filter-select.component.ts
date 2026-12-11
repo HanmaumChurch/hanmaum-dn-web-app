@@ -1,10 +1,32 @@
-import { Component, ElementRef, computed, inject, input, output, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, computed, inject, input, output, viewChild } from '@angular/core';
 import { Popover, PopoverModule } from 'primeng/popover';
 import { FilterChipComponent } from '../filter-chip/filter-chip.component';
 
 export interface FilterSelectOption<T> {
   label: string;
   value: T | null;
+}
+
+/**
+ * The one filter list open on the page. PrimeNG stops the click that opens a
+ * popover, so another open popover never sees it as an outside click and would
+ * stay open; opening a filter closes this one instead (#301).
+ *
+ * Kept in sync inside the click handler, from `overlayVisible`, which
+ * `show()`/`hide()` set synchronously. PrimeNG's `onShow` only fires once the
+ * popover renders, so two chip clicks in one frame would both still see the
+ * older value and leave two lists open.
+ */
+let openPopover: Popover | null = null;
+
+/**
+ * `hide()` only clears `overlayVisible`; `render` stays set. A popover opened
+ * and closed within one frame has no container yet, so no leave animation will
+ * ever reset `render` — it would still be created, visible, on the next render.
+ */
+function close(popover: Popover): void {
+  popover.hide();
+  if (!popover.container) popover.render = false;
 }
 
 /**
@@ -25,7 +47,11 @@ export interface FilterSelectOption<T> {
   imports: [FilterChipComponent, PopoverModule],
   template: `
     <app-filter-chip [label]="chipLabel()" [selected]="selectedOption() !== null" />
-    <p-popover #popover appendTo="body" [pt]="{ content: { class: 'p-[var(--space-4)]' } }">
+    <p-popover
+      #popover
+      appendTo="body"
+      (onHide)="closed()"
+      [pt]="{ content: { class: 'p-[var(--space-4)]' } }">
       <ul class="flex min-w-[170px] flex-col gap-[var(--space-2)]" role="listbox" [attr.aria-label]="label()">
         @for (option of options(); track option.value) {
           <li
@@ -66,8 +92,29 @@ export class FilterSelectComponent<T> {
     return option ? `${this.label()} · ${option.label}` : this.label();
   });
 
+  constructor() {
+    // A destroyed filter may still be marked visible; it must not stay the open one.
+    inject(DestroyRef).onDestroy(() => {
+      if (openPopover === this.popover()) openPopover = null;
+    });
+  }
+
   protected toggle(event: Event): void {
-    this.popover().toggle(event, this.host.nativeElement);
+    const own = this.popover();
+    if (openPopover && openPopover !== own) close(openPopover);
+    own.toggle(event, this.host.nativeElement);
+    // A second click closed it through `hide()`, possibly before its first render.
+    if (!own.overlayVisible) close(own);
+    openPopover = own.overlayVisible ? own : null;
+  }
+
+  /**
+   * `onHide` fires at the end of the leave animation, possibly after this
+   * popover was opened again — then it is still the open one.
+   */
+  protected closed(): void {
+    const own = this.popover();
+    if (openPopover === own && !own.overlayVisible) openPopover = null;
   }
 
   protected choose(value: T | null): void {

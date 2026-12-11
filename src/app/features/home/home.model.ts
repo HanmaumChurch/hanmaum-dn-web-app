@@ -29,6 +29,8 @@ export interface GroupAttendanceRow {
   attended: number;
   /** Roster size × Sundays in the range — the attendance *opportunities*. */
   total: number;
+  /** 빠른 등록 visitors, already counted in `attended` and `total` (#223). */
+  quickRecords: number;
   /** 0–100, rounded. */
   ratio: number;
 }
@@ -102,6 +104,66 @@ export function totalAttendanceRow(
     groupName: label,
     attended,
     total,
+    quickRecords: rows.reduce((sum, row) => sum + row.quickRecords, 0),
     ratio: total > 0 ? Math.round((attended / total) * 100) : 0,
   };
+}
+
+/**
+ * 순 size on the last Sunday (#211): S < 5, M 5–7, L 8–10, XL ≥ 11. The badge
+ * prints the letter, so the class never rests on color alone.
+ */
+export type GroupSizeClass = 'S' | 'M' | 'L' | 'XL';
+
+/** The legend's order, left to right (Figma 1218:121934). */
+export const GROUP_SIZE_CLASSES: readonly GroupSizeClass[] = ['S', 'M', 'L', 'XL'];
+
+export function groupSizeClass(count: number): GroupSizeClass {
+  if (count >= 11) return 'XL';
+  if (count >= 8) return 'L';
+  if (count >= 5) return 'M';
+  return 'S';
+}
+
+/** One 일요일 순별 참석 현황 row: 순 / 인원 — no roster, so no 전체 and no 비율. */
+export interface SundayGroupCountRow {
+  groupPublicId: string | null;
+  groupName: string;
+  /** Includes `quickRecords`; the size class comes from this total. */
+  count: number;
+  /** 빠른 등록 visitors, already counted in `count` (#223). */
+  quickRecords: number;
+  sizeClass: GroupSizeClass;
+}
+
+/** The last Sunday's counts; `date` is `null` when no Sunday service is defined. */
+export interface SundayGroupCounts {
+  date: string | null;
+  rows: SundayGroupCountRow[];
+}
+
+/** One 이번 주 순별 체크인 tile (#206). `groupName` `null` = 소속 없음. */
+export interface SundayCheckinTile {
+  groupPublicId: string | null;
+  groupName: string | null;
+  /** Includes `quickRecords`. */
+  count: number;
+  /** 빠른 등록 visitors, already counted in `count` (#223). */
+  quickRecords: number;
+}
+
+/**
+ * This week's Sunday check-ins: the last Sunday on or before today, so the
+ * block turns over on Sunday itself. `date` is `null` when no Sunday service
+ * is defined.
+ */
+export interface SundayCheckins {
+  date: string | null;
+  tiles: SundayCheckinTile[];
+  total: number;
+}
+
+/** On a Sunday the tiles count live check-ins and refresh. */
+export function isSunday(now = new Date()): boolean {
+  return now.getDay() === 0;
 }

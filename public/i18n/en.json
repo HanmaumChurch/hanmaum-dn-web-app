@@ -19,13 +19,16 @@
       "members": "Members",
       "newcomers": "Newcomers",
       "quickRecords": "Quick records",
-      "churchGroups": "Groups",
+      "churchGroups": "Training",
       "attendance": "Attendance",
       "eventRsvps": "Events",
       "ministry": "Ministry",
+      "serveOpportunities": "Short-term serve",
       "announcements": "Announcements",
       "archive": "Archive",
-      "analytics": "Analytics"
+      "analytics": "Analytics",
+      "bulletins": "Bulletin",
+      "guide": "Worship attendance"
     }
   },
   "shell": {
@@ -57,12 +60,22 @@
   },
   "home": {
     "title": "Home",
+    "groups": {
+      "attention": "Needs attention",
+      "sunday": "This Sunday",
+      "newcomers": "Newcomers",
+      "church": "Church overview",
+      "guide": "Guide ministry"
+    },
     "attention": {
-      "heading": "Needs your attention",
       "pendingApprovals": "Pending approvals",
       "approve": "Approve",
       "awaitingRsvps": "Awaiting response",
-      "confirm": "Review"
+      "confirm": "Review",
+      "longAbsent": "Long-term absent · not contacted",
+      "longAbsentSixPlus": "6 mo.+ {{count}}",
+      "longAbsentOpen": "View list",
+      "retry": "Try again"
     },
     "attendance": {
       "heading": "Attendance by group",
@@ -98,6 +111,92 @@
     "events": {
       "heading": "Upcoming events",
       "empty": "No upcoming events"
+    },
+    "quickRecordsIncluded": "incl. {{count}} quick records",
+    "sundayCounts": {
+      "heading": "Sunday attendance by group",
+      "loadFailed": "Could not load attendance by group.",
+      "group": "Group",
+      "count": "People",
+      "date": "Sun {{month}}/{{day}}",
+      "empty": "No attendance recorded last Sunday.",
+      "legend": {
+        "S": "under 5",
+        "M": "5–7",
+        "L": "8–10",
+        "XL": "11 or more"
+      }
+    },
+    "sundayCheckins": {
+      "heading": "This week's check-ins by group",
+      "live": "Live",
+      "noGroup": "No group",
+      "totalAsOf": "Total · as of {{time}}",
+      "total": "{{count}}",
+      "empty": "No check-ins this week yet.",
+      "loadFailed": "Could not load the check-ins."
+    },
+    "quickRecords": {
+      "heading": "Quick records · Recent visits",
+      "viewAll": "View all",
+      "empty": "No visits recorded yet",
+      "loadFailed": "Could not load the visit records"
+    },
+    "empty": "There is nothing on Home for this account",
+    "guide": {
+      "loading": "Loading worship counts",
+      "loadFailed": "Could not load Guide Home",
+      "retry": "Retry",
+      "stale": "Refresh failed. Showing the last successful snapshot below.",
+      "navigationFailed": "Could not check the current report. Retry before entering counts.",
+      "waiting": "Waiting for this Sunday",
+      "COMPLETE": "Complete",
+      "PARTIAL": "Counting in progress",
+      "EMPTY": "No confirmed counts",
+      "waitingHelp": "No confirmed counts for {{date}} yet. The latest saved report stays visible.",
+      "currentHelp": "Showing the latest saved counts. Missing values remain unknown.",
+      "enter": "Enter attendance",
+      "edit": "Edit attendance",
+      "continue": "Continue entry",
+      "attendance": "Attendance",
+      "previousRecord": "Previous report",
+      "total": "Total",
+      "service": "Service {{service}}",
+      "summaryOnly": "No area breakdown available",
+      "areaCount": "{{count}} counting areas · 3 services",
+      "editDetails": "Edit report",
+      "area": "Counting area",
+      "adultCount": "Adults",
+      "youthCount": "Youth",
+      "schoolCount": "Church school",
+      "youthHelp": "Service 3 total = adults + youth + church school; youth is counted once.",
+      "metrics": "Key statistics",
+      "statistics": "View statistics",
+      "metricDate": "Complete-report metric date:",
+      "completeOnly": "Incomplete reports excluded",
+      "change": "Change from previous complete report",
+      "mean": "Mean of last four complete reports",
+      "trend": "Total attendance · last 8 Sundays",
+      "share": "Service shares",
+      "noChartData": "No complete counts for the chart",
+      "noShares": "Shares unavailable: incomplete report or zero total",
+      "gaps": "Unknown counts and missing Sundays appear as gaps, not zero.",
+      "chartValues": "Show chart values",
+      "recent": "Count history · last 4 reports",
+      "history": "Full history",
+      "date": "Date",
+      "previousWeek": "Change vs exactly one week earlier",
+      "notes": "Notes",
+      "asOf": "Snapshot as of",
+      "refreshing": "Refreshing",
+      "empty": "No confirmed worship counts yet",
+      "emptyHelp": "Saved zero counts are recorded values. Blank drafts do not replace a previous report.",
+      "reasons": {
+        "NO_CURRENT_DATA": "No complete Sunday report yet.",
+        "NO_BASELINE_DATA": "No earlier complete Sunday report for comparison.",
+        "ZERO_BASELINE": "Percentage unavailable because the comparison total is zero."
+      },
+      "latestRecord": "Latest saved report"
     }
   },
   "members": {
@@ -122,7 +221,9 @@
       "baptism": "Baptism",
       "updatedAt": "Last Activity",
       "approve": "Approve",
-      "edit": "Edit"
+      "edit": "Edit",
+      "origin": "Origin",
+      "appLinked": "App account"
     },
     "status": {
       "PENDING": "Pending",
@@ -214,7 +315,8 @@
       "errors": {
         "required": "This field is required.",
         "email": "Invalid email format.",
-        "phone": "Not a valid mobile number."
+        "phone": "Not a valid mobile number.",
+        "groupRequired": "Member group is required. Please choose a member group."
       },
       "church": {
         "group": "Cell group",
@@ -245,7 +347,9 @@
         "moveReplace": "The current leader of {{group}}, {{leader}} ({{since}}~), also ends today.",
         "moveAccept": "Yes, move",
         "cancel": "Cancel"
-      }
+      },
+      "emailAppLinkHint": "The app account links automatically only when name, date of birth and email match the app sign-up.",
+      "emailMissingHint": "Without an email, the app account can only be linked manually."
     },
     "toast": {
       "error": "Error",
@@ -287,7 +391,13 @@
       "baptismAll": "All",
       "toggle": "Filters",
       "updatedFrom": "Last activity from",
-      "updatedTo": "Last activity to"
+      "updatedTo": "Last activity to",
+      "origin": "Origin",
+      "originAll": "All origins",
+      "newcomerStatus": "Newcomer status",
+      "newcomerStatusAll": "All newcomer statuses",
+      "appLinked": "App account",
+      "appLinkedAll": "All app accounts"
     },
     "empty": {
       "heading": "No members yet",
@@ -364,6 +474,15 @@
       "title": "Reject registration",
       "message": "Reject the registration of {{name}}? Rejected members stay in the list as Rejected.",
       "accept": "Reject"
+    },
+    "origin": {
+      "MANUAL": "Added manually",
+      "NEWCOMER_FORM": "Newcomer",
+      "APP": "App sign-up"
+    },
+    "appLinked": {
+      "true": "Linked",
+      "false": "Not linked"
     }
   },
   "ministry": {
@@ -576,7 +695,7 @@
     "subtitle": "Manage each event's sign-up window and review who attended.",
     "add": "New event",
     "list": "Events",
-    "attendees": "View attendees",
+    "attendees": "View responses",
     "edit": "Edit",
     "saved": "Event saved",
     "stats": {
@@ -620,14 +739,18 @@
       "endBeforeStart": "The window cannot close before it opens.",
       "required": "Required.",
       "cancel": "Cancel",
-      "save": "Save"
+      "save": "Save",
+      "announcement": "Linked announcement",
+      "announcementPlaceholder": "Select an announcement (optional)",
+      "announcementHint": "Only announcements in the Event category can be linked.",
+      "existingAnnouncement": "Currently linked announcement"
     },
     "breadcrumb": "Breadcrumb",
     "back": "Back to events",
-    "attendeesEyebrow": "Event attendees",
-    "attendeesSubtitle": "Shows check-in order and each member's 순 at sign-up.",
+    "attendeesEyebrow": "Event responses",
+    "attendeesSubtitle": "See each member’s answer and who has not responded yet.",
     "refresh": "Refresh",
-    "attendeeList": "Attendees",
+    "attendeeList": "Response list",
     "attendeeStats": {
       "total": "Attendees",
       "totalSub": "Checked in",
@@ -639,26 +762,38 @@
       "order": "#",
       "name": "Name",
       "group": "순",
-      "checkedInAt": "Checked in"
+      "checkedInAt": "Checked in",
+      "status": "Response",
+      "respondedAt": "Responded at"
     },
     "attendeeEmpty": {
-      "heading": "No attendees yet",
-      "description": "Members appear here once they check in."
+      "heading": "No matching responses",
+      "description": "Select another response status."
     },
     "errors": {
       "summary": "Error",
       "load": "Could not load events.",
       "save": "Could not save the event.",
-      "attendees": "Could not load the attendee list."
-    }
+      "attendees": "Could not load event responses.",
+      "announcements": "Could not load announcements."
+    },
+    "responseStatus": {
+      "ALL": "All",
+      "GOING": "Going",
+      "NOT_GOING": "Not going",
+      "MAYBE": "Maybe",
+      "PENDING": "No response"
+    },
+    "responseSummary": "{{responded}} of {{expected}} members have responded",
+    "pendingHint": "Has not answered yet",
+    "respondedHint": "Answer selected in the app",
+    "retryHint": "Select Refresh to try again."
   },
   "groups": {
-    "eyebrow": "Small groups",
-    "title": "Small groups",
+    "eyebrow": "Training",
+    "title": "Training",
     "subtitle": "{{groups}} groups · {{members}} young adults · stages are cumulative (next leader ⊃ discipleship ⊃ one-on-one ⊃ QBS)",
     "all": "All",
-    "collapseAll": "Collapse all",
-    "expandAll": "Expand all",
     "stage": {
       "next-leader": "Next leader",
       "discipleship": "Discipleship",
@@ -674,17 +809,28 @@
       "assign": "{{count}} × {{stage}} highlighted · dashed border = discipleship graduates who can be assigned · click a name to assign or unassign"
     },
     "division": {
-      "DANIEL": "Daniel",
       "NEHEMIA": "Nehemiah",
+      "DANIEL": "Daniel",
+      "NEWCOMERS": "Newcomers",
       "none": "Other"
     },
-    "divisionHeading": "{{name}} group",
-    "divisionCaption": "{{groups}} groups · {{members}}",
-    "leaderTerm": "Leader",
-    "countSuffix": "",
-    "candidate": "+ Assign",
+    "error": {
+      "heading": "Couldn't load the training table",
+      "description": "Please try again in a moment.",
+      "retry": "Retry"
+    },
     "empty": "No small groups yet",
-    "saveFailed": "Could not save. Please try again."
+    "saveFailed": "Could not save. Please try again.",
+    "rowLabel": {
+      "group": "Group",
+      "leader": "Leader"
+    },
+    "divisionSwitch": "Division",
+    "tableLabel": "Training table",
+    "action": {
+      "assign": "Make {{name}} next leader",
+      "unassign": "Remove {{name}} as next leader"
+    }
   },
   "attendance": {
     "eyebrow": "Activity",
@@ -756,6 +902,8 @@
       "windowEnd": "Check-in end",
       "required": "Required",
       "endNotAfterStart": "End must be later than start",
+      "overlap": "The check-in window overlaps with “{{title}}” ({{day}} {{start}}–{{end}}). Please adjust the times.",
+      "overlapGeneric": "The check-in window overlaps with another attendance definition. Please adjust the times.",
       "cancel": "Cancel",
       "save": "Save"
     },
@@ -770,6 +918,11 @@
     "locationTotals": "Total · {{totals}}.",
     "unconfirmedHint": "Unconfirmed means the check-in location is unknown, not that the person was absent.",
     "roster": "Check-in roster",
+    "views": {
+      "label": "View",
+      "groups": "By group",
+      "rosterCount": "Check-in roster · {{count}}"
+    },
     "rosterEmpty": "Nobody checked in on this date",
     "unknownMember": "Unknown member",
     "presence": {
@@ -844,6 +997,10 @@
       "title": "Title",
       "body": "Content",
       "category": "Category",
+      "location": "Place",
+      "contact": "Contact",
+      "tags": "Additional tags",
+      "tagsHint": "Enter one tag per line. The category appears as a tag automatically.",
       "pinned": "Pin to top",
       "startAt": "Start date",
       "endAt": "End date",
@@ -863,19 +1020,19 @@
   "statistics": {
     "eyebrow": "Admin",
     "title": "Statistics",
-    "subtitle": "Data-driven analysis — aggregation in progress",
+    "subtitle": "Data-driven analysis",
     "period": {
       "label": "Period",
       "last30Days": "Last 30 days",
       "quarter": "Quarter",
       "year": "Year"
     },
-    "pendingBanner": "Some aggregates are still being prepared on the server — only ready charts show real data",
-    "pendingEmpty": {
-      "heading": "Aggregation in progress",
-      "description": "Shown here once the server aggregates are ready"
-    },
     "empty": "No data",
+    "yearLabel": "{{year}}",
+    "thisWeek": "This week",
+    "lastWeek": "Last week",
+    "people": "{{count}}",
+    "trainingTotal": "{{count}} in total · current members per stage",
     "charts": {
       "growth": "Growth",
       "gender": "Gender distribution",
@@ -884,6 +1041,135 @@
       "services": "Services · this week",
       "groupShare": "Attendance by group",
       "ministries": "Members per ministry"
+    },
+    "tabs": {
+      "label": "Analytics views",
+      "statistics": "Statistics",
+      "longAbsent": "Long-term absent",
+      "countLoading": "Loading open count",
+      "countFailed": "Reload count"
+    },
+    "longAbsent": {
+      "heading": "Long-term absent",
+      "total": "{{count}} in total",
+      "subtitle": "Members whose last Sunday check-in was 3 or more months ago · longest absence first",
+      "filter": {
+        "label": "Contact status",
+        "all": "All {{count}}",
+        "open": "Not contacted {{count}}",
+        "done": "Contacted {{count}}"
+      },
+      "columns": {
+        "name": "Name",
+        "group": "Group",
+        "lastSunday": "Last Sunday",
+        "absence": "Absent for",
+        "contact": "Contact",
+        "memo": "Memo",
+        "actions": "Actions"
+      },
+      "badge": "{{months}} mo. · {{level}} mo.+",
+      "noGroup": "No group",
+      "contacted": "Contacted",
+      "notContacted": "Not contacted",
+      "unknownActor": "Unknown",
+      "markContacted": "Contacted",
+      "undoContact": "Undo contact",
+      "noMemo": "No memo",
+      "editMemo": "Edit memo",
+      "addMemo": "Add memo",
+      "states": {
+        "empty": "Nobody has been absent for 3 months or more",
+        "noResults": "Nobody matches this filter",
+        "error": "Could not load the long-term absent list",
+        "retry": "Try again",
+        "forbidden": "No access",
+        "forbiddenDescription": "Only pastors and admins can see the long-term absent list."
+      },
+      "dialog": {
+        "cancel": "Cancel",
+        "save": "Save",
+        "close": "Close"
+      },
+      "memoDialog": {
+        "title": "Edit memo",
+        "label": "Memo (reason for absence)",
+        "privacy": "Organisational feedback only — no diagnoses or health details.",
+        "tooLong": "A memo can hold at most {{max}} characters."
+      },
+      "undoDialog": {
+        "title": "Undo contact",
+        "message": "Undo the contact mark for {{name}}? The existing memo stays.",
+        "label": "Anything new to add to the memo? (optional)",
+        "tooLong": "Together with the existing memo, at most {{max}} characters fit.",
+        "confirm": "Undo contact"
+      },
+      "toast": {
+        "contacted": "Marked as contacted",
+        "undone": "Contact mark undone",
+        "memoSaved": "Memo saved",
+        "conflict": "Something changed in the meantime. The list was reloaded.",
+        "notFound": "This member can no longer be found. The list was reloaded.",
+        "forbidden": "No access",
+        "saveFailed": "Could not save. Please try again.",
+        "refreshFailed": "Saved, but the list could not be refreshed.",
+        "returned": "{{name}} was marked as returned"
+      },
+      "markReturned": "Returned",
+      "showHistory": "History",
+      "returnDialog": {
+        "title": "Mark as returned?",
+        "message": "They leave the long-absence list right away and the count on Home drops immediately. No attendance record is created. Absences are counted again from now.",
+        "confirm": "Mark as returned",
+        "conflictTitle": "Someone handled this first",
+        "conflictMessage": "This absence period changed in the meantime. The list is up to date.",
+        "reload": "Load latest"
+      },
+      "conflictDialog": {
+        "message": "This absence changed in the meantime. Your text was not saved. Copy it if needed, then close."
+      },
+      "history": {
+        "heading": "Past long absences",
+        "subtitle": "Closed absences · most recently ended first · memos are deleted 90 days after the end",
+        "error": "Could not load past long absences",
+        "empty": "No closed long absences",
+        "ongoing": "Ongoing",
+        "endReason": {
+          "CHECK_IN": "Ended by check-in",
+          "MANUAL_RETURN": "Marked as back"
+        },
+        "columns": {
+          "name": "Name",
+          "period": "Absence",
+          "end": "Ended",
+          "contact": "Contact",
+          "actions": ""
+        }
+      },
+      "panel": {
+        "title": "{{name}} · Long-absence history",
+        "close": "Close",
+        "memo": "Memo",
+        "empty": "Empty",
+        "changes": "Changes",
+        "changesError": "Some changes could not be loaded.",
+        "more": "Show more",
+        "error": "Could not load the history",
+        "unknownTime": "Time unknown",
+        "change": {
+          "memo": "Memo changed",
+          "contacted": "Marked as contacted",
+          "notContacted": "Marked as not contacted"
+        },
+        "emptyHeading": "No long-absence history yet",
+        "emptyText": "Once this person's absence periods are recorded, they appear here.",
+        "current": "Ongoing",
+        "monthsSince": "month {{count}}",
+        "endedPeriod": "Ended period",
+        "endReason": "Ended by",
+        "memoError": "Couldn't load the memo.",
+        "closedError": "Couldn't load the ended periods."
+      }
     }
   },
   "archive": {
@@ -977,6 +1263,10 @@
       "email": "Email",
       "kakaoId": "KakaoTalk ID",
       "address": "Address",
+      "street": "Street",
+      "houseNumber": "No.",
+      "zipCode": "ZIP code",
+      "city": "City",
       "baptism": "Baptism",
       "churchExperience": "Church experience",
       "previousChurch": "Previous church",
@@ -996,7 +1286,7 @@
     },
     "identity": {
       "EMPLOYEE": "Employee",
-      "UNIVERSITY_STUDENT": "University student",
+      "UNIVERSITY_STUDENT": "University/graduate student",
       "EXAM_PREPARATION": "Exam preparation",
       "WORKING_HOLIDAY": "Working holiday",
       "EXCHANGE_STUDENT": "Exchange student",
@@ -1269,6 +1559,113 @@
         "revokeFailed": "Could not revoke the link",
         "qrFailed": "Could not create the QR code"
       }
+    },
+    "reconciliation": {
+      "button": "Account matches",
+      "title": "Account matches",
+      "subtitle": "Registrations the server could not match on its own",
+      "listButton": "Newcomer list",
+      "backToList": "Back to list",
+      "statusFilter": "Status",
+      "status": {
+        "OPEN": "Open",
+        "LINKED": "Linked",
+        "DISMISSED": "Dismissed"
+      },
+      "reason": {
+        "EMAIL_MATCH_IDENTITY_MISMATCH": "Same email, different person data",
+        "PROFILE_VALUE_CONFLICT": "Conflicting values",
+        "POSSIBLE_NAME_BIRTH_MATCH": "Same name and birth date or phone",
+        "MULTIPLE_CANDIDATES": "Several candidates",
+        "FORM_EMAIL_MATCH": "Form email belongs to an existing account"
+      },
+      "field": {
+        "name": "Name",
+        "email": "Email",
+        "birthDate": "Date of birth",
+        "phoneNumber": "Phone",
+        "gender": "Gender",
+        "street": "Street",
+        "houseNumber": "House number",
+        "zipCode": "Postal code",
+        "city": "City",
+        "baptism": "Baptism"
+      },
+      "otherFields": "Other fields: {{fields}}",
+      "candidates": "{{count}} candidate(s)",
+      "review": "Review",
+      "view": "View",
+      "loadMore": "Load more",
+      "empty": {
+        "OPEN": "Nothing to review",
+        "LINKED": "No linked registrations",
+        "DISMISSED": "No dismissed registrations",
+        "description": "Only registrations the server could not decide on show up here."
+      },
+      "error": {
+        "heading": "Could not load",
+        "description": "Please try again in a moment."
+      },
+      "notFound": {
+        "heading": "Not found",
+        "description": "It was removed or the address is wrong."
+      },
+      "question": "Is this the same person?",
+      "caption": "Compare the registration with the existing accounts and link it if it is the same person.",
+      "fieldHeader": "Field",
+      "registration": "Registration",
+      "candidate": "Existing account",
+      "accountLinked": "Has login",
+      "selected": "Chosen account",
+      "differs": "Differs",
+      "link": "Same person · link this account",
+      "dismiss": "Different person · dismiss",
+      "dismissHint": "Dismiss if it matches none of the accounts. The registration stays as it is.",
+      "resolvedAt": "Resolved: {{date}}",
+      "linkDialog": {
+        "header": "Link to {{name}}?",
+        "message": "The existing account is updated with the registration's input. This cannot be undone.",
+        "accept": "Link",
+        "cancel": "Cancel"
+      },
+      "mergeDialog": {
+        "header": "Merge with {{name}}?",
+        "message": "Both have newcomer history, so they are merged into one. The existing account is updated with the registration's input. This cannot be undone.",
+        "accept": "Merge",
+        "cancel": "Cancel"
+      },
+      "dismissDialog": {
+        "header": "Dismiss as a different person?",
+        "message": "Nothing is linked. The registration stays as a newcomer.",
+        "accept": "Dismiss",
+        "cancel": "Cancel"
+      },
+      "toast": {
+        "linked": "Account linked",
+        "merged": "Accounts merged",
+        "dismissed": "Dismissed",
+        "errors": {
+          "resolved": "Already resolved. Loaded the current state.",
+          "stale": "It changed in the meantime. Please check again.",
+          "useMerge": "A merge is needed.",
+          "alreadyLinked": "The chosen account is already linked to another login.",
+          "registrationUnlinked": "The registration is no longer linked to a login.",
+          "memberInactive": "The chosen account is no longer active.",
+          "notCandidate": "The chosen account is no longer a candidate. Loaded the current state.",
+          "notFound": "Not found.",
+          "failed": "Could not complete. Please try again."
+        }
+      },
+      "origin": {
+        "MANUAL": "Added manually",
+        "NEWCOMER_FORM": "Newcomer form",
+        "APP": "App account"
+      },
+      "emailVerification": {
+        "verified": "Verified",
+        "unverified": "Not verified",
+        "unknown": "Could not check"
+      }
     }
   },
   "publicRegister": {
@@ -1358,5 +1755,513 @@
       "description": "Our team will contact you using the details you gave. Service times and location will follow by text message."
     },
     "dataCredit": "Postcode data: GeoNames (CC BY 4.0)"
+  },
+  "bulletins": {
+    "eyebrow": "Admin",
+    "title": "Bulletin",
+    "subtitle": "{{total}} bulletins · {{drafts}} drafts",
+    "add": "New bulletin",
+    "tabs": {
+      "list": "Bulletins",
+      "settings": "Settings"
+    },
+    "listHeading": "Bulletins",
+    "sunday": "Sunday",
+    "volume": "VOL {{volume}}",
+    "columns": {
+      "serviceDate": "Sunday",
+      "volume": "VOL",
+      "updated": "Last change",
+      "status": "Status",
+      "actions": ""
+    },
+    "status": {
+      "DRAFT": "Draft",
+      "PUBLISHED": "Published",
+      "WITHDRAWN": "Withdrawn"
+    },
+    "edit": "Edit",
+    "cancel": "Cancel",
+    "empty": {
+      "heading": "No bulletins yet",
+      "description": "Start this week's bulletin with New bulletin."
+    },
+    "loadFailed": "Couldn't load bulletins",
+    "loadFailedHint": "Please try again in a moment.",
+    "delete": {
+      "action": "Delete",
+      "header": "Delete bulletin",
+      "message": "Deletes the {{date}} draft. This cannot be undone."
+    },
+    "create": {
+      "header": "New bulletin",
+      "action": "Create",
+      "copy": "Copy the latest bulletin",
+      "copyHint": "Copy the worship order and sermon discussion from {{volume}}{{date}}. The date and VOL will be assigned to the new edition.",
+      "blank": "Start with a blank bulletin",
+      "blankHint": "Create a new draft without content.",
+      "description": "Choose the Sunday and how to start.",
+      "sunday": "Sunday",
+      "selectSunday": "Choose a Sunday",
+      "dateHint": "Choose today or a future Sunday. Deleting a draft makes its date available again.",
+      "existingHint": "A bulletin already exists for this Sunday. Open it to edit.",
+      "openExisting": "Open existing bulletin",
+      "datesLoading": "Loading Sundays…",
+      "datesFailed": "Could not load Sundays. Please try again.",
+      "moreDates": "Show more Sundays",
+      "retry": "Try again",
+      "dateTaken": "A bulletin was just created for this Sunday. Open the existing bulletin.",
+      "method": "Start with"
+    },
+    "toast": {
+      "created": "Bulletin created.",
+      "createFailed": "Couldn't create the bulletin.",
+      "deleted": "Bulletin deleted.",
+      "deleteFailed": "Couldn't delete the bulletin.",
+      "saved": "Saved.",
+      "saveFailed": "Couldn't save.",
+      "published": "Bulletin published.",
+      "publishFailed": "Couldn't publish the bulletin.",
+      "incomplete": "Fill in the missing fields to publish.",
+      "withdrawn": "Bulletin withdrawn.",
+      "withdrawFailed": "Couldn't withdraw the bulletin."
+    },
+    "editor": {
+      "eyebrow": "Edit bulletin",
+      "heading": "Bulletin {{date}}",
+      "crumbEdit": "Edit",
+      "crumbDraft": "Draft",
+      "back": "Bulletins",
+      "save": "Save",
+      "publish": "Publish",
+      "withdraw": "Withdraw",
+      "tabs": {
+        "order": "Order of service",
+        "sharing": "Sermon sharing"
+      },
+      "basic": "Basics",
+      "date": "Sunday",
+      "service": "Service",
+      "serviceHint": "Managed in Settings · read-only",
+      "volume": "VOL",
+      "volumeHint": "Assigned automatically · read-only",
+      "volumeNone": "Assigned on publish",
+      "songs": "Songs · {{count}} / {{max}}",
+      "songLabel": "Song {{n}}",
+      "addSong": "Add song",
+      "removeSong": "Remove song",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "openingPrayer": "Opening prayer",
+      "offeringSong": "Offering song",
+      "announcements": "Church news · {{count}}",
+      "annTitle": "Title",
+      "annBody": "Details",
+      "addAnnouncement": "Add news",
+      "removeAnnouncement": "Remove news",
+      "scripture": "Scripture reading",
+      "sermon": "Sermon",
+      "sermonTitle": "Title",
+      "sermonPreacher": "Preacher",
+      "responsePrayer": "Response prayer",
+      "responseSong": "Response song",
+      "fixedHint": "Shown on every bulletin. Cannot be edited.",
+      "fixed": "Fixed",
+      "required": "Required to publish.",
+      "conflict": "Someone else saved this bulletin first. Your input is still here. Reloading fetches the latest version and discards your input.",
+      "reload": "Reload",
+      "readOnly": "A published bulletin cannot be edited. Withdraw it to edit again.",
+      "notFound": "Bulletin not found",
+      "preview": {
+        "title": "App preview",
+        "hint": "Shows unsaved changes too.",
+        "songs": "Songs",
+        "empty": "—"
+      }
+    },
+    "publish": {
+      "header": "Publish bulletin",
+      "action": "Publish",
+      "message": "Publishes the bulletin for Sunday {{date}} · VOL {{volume}}. It appears on the app home right away and the previous one moves to past bulletins.",
+      "messageNew": "Publishes the bulletin for Sunday {{date}}. The VOL is assigned on publish. It appears on the app home right away and the previous one moves to past bulletins."
+    },
+    "withdraw": {
+      "header": "Withdraw bulletin",
+      "action": "Withdraw",
+      "message": "Takes the {{date}} bulletin off the app. It keeps its VOL and can be edited and published again."
+    },
+    "settings": {
+      "subtitle": "{{services}} services · {{titles}} section titles",
+      "addService": "Add service",
+      "servicesHeading": "Services (1st · 2nd · 3rd)",
+      "titlesHeading": "Section titles",
+      "emptyServices": "No services yet",
+      "loadFailed": "Could not load the settings",
+      "columns": {
+        "name": "Name",
+        "day": "Day",
+        "startTime": "Start time",
+        "status": "Status",
+        "actions": "Actions",
+        "position": "Position",
+        "title": "Title",
+        "default": "Default"
+      },
+      "sunday": "Sunday",
+      "defaultSuffix": "· bulletin default",
+      "status": {
+        "active": "Active",
+        "inactive": "Inactive",
+        "default": "Default",
+        "changed": "Changed"
+      },
+      "positions": {
+        "SECTION_WORSHIP": "Order of worship · 1st section",
+        "SECTION_OFFERING": "Order of worship · 2nd section",
+        "SECTION_SENDING": "Order of worship · 3rd section",
+        "FIXED_BLESSING_PRAYER": "Offering · fixed text"
+      },
+      "serviceDialog": {
+        "addHeader": "Add service",
+        "editHeader": "Edit service",
+        "name": "Name",
+        "startTime": "Start time",
+        "bulletinDefault": "Bulletin default service"
+      },
+      "titleDialog": {
+        "header": "Edit section title",
+        "reset": "Reset to default",
+        "defaultHint": "Default: {{title}}"
+      },
+      "save": "Save",
+      "required": "Required",
+      "toast": {
+        "saved": "Saved",
+        "saveFailed": "Could not save",
+        "deleted": "Service deleted",
+        "deactivated": "In use by a bulletin, so it was deactivated",
+        "deleteFailed": "Could not delete",
+        "defaultConflict": "The bulletin default service cannot be deleted. Make another service the default first."
+      },
+      "delete": {
+        "header": "Delete service",
+        "message": "Delete {{name}}? If a bulletin uses it, it is deactivated instead."
+      }
+    },
+    "sharing": {
+      "count": "Blocks: {{count}} · Questions: {{questions}}",
+      "countEmpty": "0 blocks",
+      "types": {
+        "HEADING": "Heading",
+        "PARAGRAPH": "Paragraph",
+        "SCRIPTURE": "Scripture",
+        "QUESTION": "Question"
+      },
+      "questionNumber": "Question {{n}}",
+      "scriptureText": "Scripture text",
+      "reference": "Reference",
+      "add": "Add block",
+      "remove": "Remove block {{n}}",
+      "reorder": "Reorder block {{n}}",
+      "sortHelp": "Drag to reorder. On the keyboard, use Up and Down to move a block, or Home and End to move it to the start or end.",
+      "moved": "Block {{block}} moved to position {{position}} of {{count}}.",
+      "moveUp": "Move block {{n}} up",
+      "moveDown": "Move block {{n}} down",
+      "fieldLabel": "{{label}} (block {{n}})",
+      "added": "Block {{position}} added.",
+      "removed": "Block {{position}} removed. {{count}} blocks remain.",
+      "restored": "Block restored at position {{position}}.",
+      "undo": "Undo removal",
+      "emptyTitle": "No blocks yet",
+      "emptyHint": "Without blocks, the sermon sharing section is hidden in the app. Add your first block below.",
+      "previewHidden": "Sermon sharing · hidden in app",
+      "previewHiddenHint": "This section is not shown in the app because it has no blocks.",
+      "limit": "You can add up to {{max}} blocks.",
+      "errors": {
+        "required": "Enter the block content.",
+        "textTooLong": "Block content can have up to {{max}} characters.",
+        "referenceTooLong": "References can have up to {{max}} characters.",
+        "invalid": "Check the sermon sharing fields."
+      }
+    }
+  },
+  "guide": {
+    "areas": {
+      "title": "Counting areas",
+      "subtitle": "Configure spaces and areas for new attendance reports.",
+      "add": "+ Add counting area",
+      "edit": "Edit",
+      "addTitle": "Add counting area",
+      "editTitle": "Edit counting area",
+      "futureOnly": "Changes apply to new reports only.",
+      "historySafe": "Areas, names and counts in saved reports stay unchanged.",
+      "activeCount": "{{count}} active · {{inactive}} inactive",
+      "sharedRoom": "One room can contain multiple counting areas, such as A and B. Only active areas appear in new reports.",
+      "active": "Active",
+      "inactive": "Inactive",
+      "loading": "Loading areas…",
+      "loadFailed": "Could not load areas. Please try again.",
+      "retry": "Try again",
+      "noRooms": "No eligible rooms are available. Check the church room records.",
+      "empty": "No counting areas configured.",
+      "formHelp": "Select an existing church room and enter the counting area name.",
+      "room": "Room",
+      "selectRoom": "Select room",
+      "label": "Area name",
+      "useForNew": "Use in new reports",
+      "unavailableRoom": "Unavailable room",
+      "invalidRoom": "Select an eligible room. An unavailable original room may only be kept when deactivating the area.",
+      "invalidLabel": "Enter an area name of 1–200 characters.",
+      "conflict": "The configuration changed. Your inputs and proposed order are preserved. Reload and review before saving.",
+      "notFound": "This area is no longer available. Your inputs are preserved. Reload to continue.",
+      "save": "Save changes",
+      "reload": "Reload",
+      "cancel": "Cancel",
+      "saveError": "Could not save. Check the inputs and try again.",
+      "discardTitle": "Discard changes?",
+      "discardMessage": "Your changes to this counting area have not been saved. Discard them and close the dialog?",
+      "discard": "Discard changes",
+      "waitForSave": "Saving is in progress. Please wait before leaving this page.",
+      "sort": "Change order",
+      "saveOrder": "Save order",
+      "sortHelp": "Drag areas or use the up/down buttons, then save the order. Cancel keeps the saved order.",
+      "moveUp": "Move {{label}} up",
+      "moveDown": "Move {{label}} down",
+      "drag": "Drag {{label}}, or use the up and down buttons.",
+      "moved": "{{label}} moved to position {{position}} of {{total}}.",
+      "activate": "Reactivate",
+      "deactivate": "Deactivate",
+      "remove": "Remove",
+      "removeTitle": "Remove {{label}}?",
+      "removeMessage": "This inactive counting area will be removed from the configuration. Existing attendance reports and the physical church room stay unchanged.",
+      "appendHelp": "New areas are appended to the bottom. Change their order directly in the list.",
+      "editOrderHelp": "Change the order in the list. Existing reports stay unchanged.",
+      "discardOrderMessage": "The changed order has not been saved. Discard it and keep the saved order?"
+    },
+    "reports": {
+      "ministry": "Guide ministry",
+      "title": "Worship attendance",
+      "subtitle": "View and manage attendance for services 1, 2 and 3.",
+      "records": "Count history",
+      "year": "Year",
+      "recordCount": "{{count}} records",
+      "date": "Service date",
+      "service": "Service {{service}}",
+      "total": "Total",
+      "delta": "Previous week",
+      "notes": "Notes",
+      "actions": "Record actions",
+      "edit": "Edit",
+      "delete": "Delete",
+      "cancel": "Cancel",
+      "unknown": "Not recorded",
+      "unknownHelp": "Not recorded means unknown. Zero is a recorded count. Weekly changes compare the record exactly seven days earlier.",
+      "loading": "Loading count history.",
+      "loadFailed": "Could not load count history.",
+      "retryHelp": "Check your connection and try again.",
+      "retry": "Try again",
+      "empty": "No count records.",
+      "emptyYear": "There are no records for this year. Select another year.",
+      "emptyAll": "No count records have been added yet.",
+      "readOnly": "Read access · You can view count history.",
+      "deleteTitle": "Delete this count record?",
+      "deleteMessage": "Delete the record for {{date}}? It will be excluded from history and statistics.",
+      "deleteFailed": "Could not delete. Check the record and try again.",
+      "deleteConflict": "Another user changed this record. Check the refreshed list before deleting again.",
+      "deleteMissing": "This record was already deleted or does not exist. The list has been refreshed.",
+      "waitForDelete": "Deletion is in progress. Wait until it finishes.",
+      "editTitle": "Edit count record",
+      "summarySubtitle": "Summary record · No breakdown by counting area",
+      "summaryHelp": "This historical record has no area breakdown. You can edit the three service totals and notes.",
+      "back": "Back to count history",
+      "waitForSave": "Saving. Wait until it finishes.",
+      "unsupported": "This is a detailed count record.",
+      "unsupportedHelp": "Detailed counts cannot be changed in the summary editor. Return to count history.",
+      "countHelp": "Blank is unknown · Zero is recorded",
+      "invalidCount": "Enter a whole number from 0 to 2,147,483,647. Leave blank for unknown.",
+      "invalidDate": "Select a valid service date.",
+      "invalidNotes": "Check the notes.",
+      "preview": "Total · Calculated preview",
+      "previousFailed": "Could not load the previous week. The server recalculates the change on save.",
+      "saveHelp": "Editing · Changes take effect after saving.",
+      "saveButton": "Save changes",
+      "save": "Could not save. Check your input and try again.",
+      "conflict": "Another user changed this record. Your input is preserved. Reload the latest record to continue.",
+      "dateConflict": "A count record already exists for this date. Select another date.",
+      "notFound": "This record was deleted or does not exist.",
+      "reload": "Reload latest record",
+      "people": "{{count}}",
+      "latestTotal": "Latest service total"
+    },
+    "statistics": {
+      "loading": "Loading statistics…",
+      "loadFailed": "Could not load statistics.",
+      "title": "Statistics",
+      "subtitle": "Worship counts, period averages and year comparisons",
+      "asOf": "As of",
+      "mean": "Mean attendance",
+      "sum": "Total visits",
+      "complete": "Complete reports",
+      "incompleteCount": "{{count}} incomplete reports",
+      "current": "Selected year to cutoff",
+      "previousSamePeriod": "Previous year, same calendar period",
+      "previousFullYear": "Previous full year",
+      "share": "Service shares",
+      "sameAbsolute": "Change vs same period",
+      "samePercent": "Change vs same period (%)",
+      "fullAbsolute": "Change vs previous full year",
+      "fullPercent": "Change vs previous full year (%)",
+      "coverage": "Reporting coverage",
+      "coverageCounts": "{{complete}} complete · {{incomplete}} incomplete / {{total}} reports",
+      "observed": "Complete reports from/to",
+      "method": "Means and shares include only reports with all three service counts. Real zero is included. Unknown counts remain missing.",
+      "comparison": "Period comparison",
+      "category": "Category",
+      "basis": "Measure",
+      "average": "Mean per complete report",
+      "sharePercent": "Share (%)",
+      "absoluteChange": "Difference in means",
+      "percentChange": "Change (%)",
+      "visibleSeries": "Visible series",
+      "trend": "Attendance by service date",
+      "means": "Mean attendance by service and period",
+      "shares": "Service shares in selected period",
+      "empty": "No reports in this period.",
+      "emptyChart": "No recorded values or no series selected",
+      "emptyShares": "Shares unavailable: no complete reports or total is zero",
+      "gaps": "Missing counts and missing weeks appear as gaps, not zero. Dates use the report date.",
+      "timelineTable": "Show chart values as a table",
+      "keys": {
+        "SERVICE_1": "Service 1",
+        "SERVICE_2": "Service 2",
+        "SERVICE_3": "Service 3",
+        "TOTAL": "Total"
+      },
+      "reasons": {
+        "NO_COMPLETE_REPORTS": "No complete reports",
+        "ZERO_TOTAL": "Total is zero",
+        "NO_CURRENT_DATA": "No current complete reports",
+        "NO_BASELINE_DATA": "No complete comparison reports",
+        "ZERO_BASELINE": "Comparison baseline is zero"
+      },
+      "visits": "visits"
+    },
+    "details": {
+      "title": "Enter attendance",
+      "editTitle": "Edit attendance",
+      "subtitle": "Enter the counts for each counting area and service.",
+      "snapshotHelp": "Edit the areas stored with this report. Current area settings do not change this record.",
+      "area": "Area",
+      "dayTotal": "Day total",
+      "sum": "Sum",
+      "adultCount": "Adults",
+      "schoolCount": "Church school",
+      "youthCount": "Young adults",
+      "compatibleAdultCount": "Adults incl. young adults",
+      "selectService": "Select service",
+      "youthRule": "Service 3 adults total = adults + young adults. Do not also include young adults in the adult input.",
+      "draftHelp": "Incomplete counts can be saved as a draft. Values are kept when switching services.",
+      "save": "Save and return",
+      "refreshAreas": "Reload area settings",
+      "configurationChanged": "Area settings changed. Existing input is preserved by area. Check new areas and totals.",
+      "removedAreas": "An area with input is no longer eligible. Its values are preserved and cannot be submitted. Restore the area settings or confirm removal of these values.",
+      "removeValues": "Remove excluded area values",
+      "removeMessage": "Remove all service values for the excluded areas? Other area values will be kept.",
+      "noAreas": "No eligible counting areas.",
+      "noAreasHelp": "Check active areas and their linked rooms in counting area management.",
+      "configurationError": "Check the input and area settings. Reloading settings preserves your values.",
+      "serverValidation": "The server rejected the input. Check the marked fields and totals.",
+      "overflow": "Each service total must not exceed 2,147,483,647.",
+      "confirmTitle": "Check input",
+      "continue": "Continue",
+      "manageMessage": "Keep your input and open counting area management? Returning restores your values against the latest area settings.",
+      "backToEntry": "Back to attendance entry",
+      "standardRule": "Enter adults and church school separately. Leave unknown counts blank; enter 0 for a recorded zero."
+    }
+  },
+  "serve": {
+    "eyebrow": "Activity",
+    "title": "Short-term serve",
+    "subtitle": "Post upcoming short-term serve opportunities and track sign-ups.",
+    "add": "Post opportunity",
+    "listHeading": "Upcoming opportunities",
+    "empty": "No upcoming opportunities",
+    "emptyHint": "Post the first short-term serve opportunity.",
+    "loadFailed": "Could not load the list",
+    "loadFailedHint": "Check your network and try again.",
+    "retry": "Try again",
+    "forbidden": "You do not have access to short-term serve",
+    "forbiddenHint": "Ask an administrator if you need access.",
+    "registrations": "{{count}}/{{capacity}}",
+    "detail": {
+      "back": "Back to opportunities",
+      "information": "Opportunity information",
+      "participants": "Participants",
+      "participantsCount": "Participants {{count}}/{{capacity}}",
+      "empty": "No one has signed up yet",
+      "emptyHint": "Names will appear here when people sign up.",
+      "loadFailed": "Could not load the opportunity",
+      "participantsFailed": "Could not load participants",
+      "notFound": "Opportunity not found",
+      "notFoundHint": "This opportunity may have been removed.",
+      "started": "This opportunity has already started",
+      "startedHint": "Participant names are no longer available.",
+      "forbidden": "Access denied",
+      "forbiddenHint": "Ask an administrator if you need access."
+    },
+    "category": {
+      "CLEANING": "Cleaning",
+      "WORSHIP": "Worship",
+      "SERVICE": "Service",
+      "OTHER": "Other"
+    },
+    "eligibility": {
+      "OPEN_TO_ALL": "Open to all",
+      "QUALIFICATION_REQUIRED": "Qualification required"
+    },
+    "toast": {
+      "created": "Opportunity posted."
+    },
+    "dialog": {
+      "header": "Post opportunity",
+      "intro": "Times are Berlin time. Members can see the contact person's name.",
+      "title": "Title",
+      "titlePlaceholder": "Church cleanup",
+      "category": "Category",
+      "categoryPlaceholder": "Select a category",
+      "capacity": "Capacity",
+      "capacityPlaceholder": "12",
+      "date": "Date",
+      "time": "Time",
+      "timePlaceholder": "10:00",
+      "location": "Location",
+      "contactPerson": "Contact person",
+      "eligibility": "Eligibility",
+      "qualificationText": "Qualification",
+      "description": "Description (optional)",
+      "cancel": "Cancel",
+      "save": "Save",
+      "refreshList": "Refresh list",
+      "failure": {
+        "unclear": "We could not confirm whether it was saved. Check the list before saving again.",
+        "forbidden": "You do not have permission to post opportunities.",
+        "invalid": "Could not save. Check your input."
+      },
+      "errors": {
+        "titleRequired": "Enter a title.",
+        "qualificationTextRequired": "Enter the qualification.",
+        "required": "This field is required.",
+        "tooLong": "Use {{max}} characters or fewer.",
+        "capacity": "Enter a whole number of 1 or more.",
+        "server": "Check this value.",
+        "startsAt": {
+          "required": "Enter a date and time.",
+          "format": "Enter the time as HH:mm.",
+          "gap": "This time does not exist because clocks go forward.",
+          "ambiguous": "This time happens twice because clocks go back. Pick another time.",
+          "past": "You cannot pick a time in the past."
+        }
+      }
+    }
   }
 }

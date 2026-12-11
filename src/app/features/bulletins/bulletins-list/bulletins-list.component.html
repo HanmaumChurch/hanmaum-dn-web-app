@@ -1,0 +1,198 @@
+<!--
+  Figma: 주보 · 목록 with tabs 주보 목록 and 설정 (#194);
+  on Phone the table becomes a stack of list cards.
+-->
+<div class="flex min-h-px flex-1 flex-col gap-gutter">
+  <app-page-header
+    [eyebrow]="'bulletins.eyebrow' | translate"
+    [heading]="'bulletins.title' | translate"
+    [subtitle]="subtitle()">
+    @if (canWrite()) {
+      <p-button
+        appActions
+        size="small"
+        icon="pi pi-plus"
+        [label]="'bulletins.add' | translate"
+        data-testid="bulletin-add"
+        (onClick)="openCreate()" />
+    }
+  </app-page-header>
+
+  <p-tabs [value]="0" (valueChange)="onTab($event)">
+    <p-tablist>
+      <p-tab [value]="0" data-testid="tab-list">{{ 'bulletins.tabs.list' | translate }}</p-tab>
+      <p-tab [value]="1" data-testid="tab-settings">{{ 'bulletins.tabs.settings' | translate }}</p-tab>
+    </p-tablist>
+    <p-tabpanels>
+      <p-tabpanel [value]="0">
+        @if (failed()) {
+          <app-empty-state
+            variant="error"
+            [heading]="'bulletins.loadFailed' | translate"
+            [description]="'bulletins.loadFailedHint' | translate" />
+        } @else {
+          <section
+            class="bg-surface border-line-subtle shadow-elevation-sm flex flex-col gap-[var(--space-12)] rounded-[var(--radius-lg)] border p-card"
+            data-testid="bulletins-card">
+            <app-section-header [heading]="'bulletins.listHeading' | translate" />
+
+            @if (isPhone()) {
+              @if (loading()) {
+                <app-skeleton variant="card" />
+              } @else if (records().length === 0) {
+                <app-empty-state
+                  [heading]="'bulletins.empty.heading' | translate"
+                  [description]="'bulletins.empty.description' | translate" />
+              } @else {
+                <div class="flex flex-col gap-[var(--space-8)]">
+                  @for (r of records(); track r.id) {
+                    <app-list-card [record]="r" (selected)="openEdit($event.id)" />
+                  }
+                </div>
+              }
+            } @else {
+              <app-data-table
+                [rows]="records()"
+                [columns]="columns()"
+                [loading]="loading()"
+                [caption]="'bulletins.listHeading' | translate"
+                [emptyHeading]="'bulletins.empty.heading' | translate"
+                [emptyDescription]="'bulletins.empty.description' | translate"
+                (rowSelected)="openEdit($event.id)">
+                <ng-template appDataCell="actions" let-record>
+                  <div class="flex items-center justify-end gap-[var(--space-4)]">
+                    <p-button
+                      icon="pi pi-pencil"
+                      severity="secondary"
+                      [text]="true"
+                      [rounded]="true"
+                      [ariaLabel]="'bulletins.edit' | translate"
+                      [attr.data-testid]="'edit-' + record.id"
+                      (onClick)="$event.stopPropagation(); openEdit(record.id)" />
+                    @if (canWrite() && canDelete(record.id)) {
+                      <p-button
+                        icon="pi pi-trash"
+                        severity="danger"
+                        [text]="true"
+                        [rounded]="true"
+                        [ariaLabel]="'bulletins.delete.action' | translate"
+                        [attr.data-testid]="'delete-' + record.id"
+                        (onClick)="$event.stopPropagation(); confirmDelete(record.id)" />
+                    }
+                  </div>
+                </ng-template>
+              </app-data-table>
+            }
+          </section>
+        }
+      </p-tabpanel>
+    </p-tabpanels>
+  </p-tabs>
+</div>
+
+<!-- Figma #197: 1073:113839 Light / 1077:117924 Dark; states linked in the issue. -->
+<p-dialog
+  [visible]="createVisible()"
+  (visibleChange)="closeCreate()"
+  [modal]="true"
+  [style]="{ width: 'min(92vw, 400px)' }"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="false"
+  [closeOnEscape]="!creating()"
+  [pt]="dialogPt">
+  <ng-template #header>
+    <h2 class="type-h3 text-ink-strong">{{ 'bulletins.create.header' | translate }}</h2>
+  </ng-template>
+
+  <div class="flex flex-col gap-[var(--space-16)]" data-testid="create-form">
+    <p class="type-body text-ink">{{ 'bulletins.create.description' | translate }}</p>
+    <div class="flex flex-col gap-[var(--space-4)]">
+      <label id="bulletin-sunday-label" for="bulletin-sunday" class="type-caption text-ink">{{ 'bulletins.create.sunday' | translate }}</label>
+      <p-select
+        inputId="bulletin-sunday"
+        ariaLabelledBy="bulletin-sunday-label"
+        [options]="dateOptions()"
+        optionLabel="label"
+        optionValue="serviceDate"
+        [ngModel]="selectedDate()"
+        (ngModelChange)="selectedDate.set($event)"
+        [disabled]="datesLoading() || creating()"
+        [invalid]="datesFailed()"
+        [pt]="sundaySelectPt()"
+        [placeholder]="(datesLoading() ? 'bulletins.create.datesLoading' : 'bulletins.create.selectSunday') | translate"
+        appendTo="body"
+        class="w-full"
+        data-testid="create-sunday">
+        <ng-template #dropdownicon>
+          <span class="flex items-center gap-[var(--space-8)]">
+            @if (datesFailed()) {
+              <i class="pi pi-exclamation-triangle text-[var(--color-badge-deleted-fg)]" aria-hidden="true"></i>
+            }
+            <i class="pi pi-chevron-down" aria-hidden="true"></i>
+          </span>
+        </ng-template>
+      </p-select>
+      <p id="bulletin-sunday-hint" class="type-caption text-ink-muted" [class.sr-only]="datesLoading()" aria-live="polite" aria-atomic="true">
+        {{ (datesLoading() ? 'bulletins.create.datesLoading' : datesFailed() ? 'bulletins.create.datesFailed' :
+            selectedSunday()?.editionPublicId ? 'bulletins.create.existingHint' : 'bulletins.create.dateHint') | translate }}
+      </p>
+    </div>
+
+    @if (!datesLoading() && !datesFailed()) {
+      <p-button
+        [text]="true"
+        severity="secondary"
+        size="small"
+        [label]="'bulletins.create.moreDates' | translate"
+        [disabled]="creating()"
+        data-testid="create-more-dates"
+        (onClick)="loadMoreDates()" />
+      @if (!selectedSunday()?.editionPublicId) {
+        <div class="flex flex-col gap-[var(--space-8)]" role="radiogroup" aria-labelledby="create-method-label" data-testid="create-options">
+          <p id="create-method-label" class="type-body-sm text-ink-strong">{{ 'bulletins.create.method' | translate }}</p>
+          <div class="flex flex-col gap-[var(--space-4)]">
+            <div class="flex items-center gap-[var(--space-8)]">
+              <p-radiobutton inputId="create-blank" name="createMode" value="blank"
+                [ngModel]="createMode()" (ngModelChange)="createMode.set($event)" [disabled]="creating()" />
+              <label for="create-blank" class="type-body-sm text-ink">{{ 'bulletins.create.blank' | translate }}</label>
+            </div>
+            <span class="type-caption text-ink-muted pl-[calc(var(--space-16)+var(--space-12))]">{{ 'bulletins.create.blankHint' | translate }}</span>
+          </div>
+          @if (copySource()) {
+            <div class="flex flex-col gap-[var(--space-4)]">
+              <div class="flex items-center gap-[var(--space-8)]">
+                <p-radiobutton inputId="create-copy" name="createMode" value="copy"
+                  [ngModel]="createMode()" (ngModelChange)="createMode.set($event)" [disabled]="creating()" />
+                <label for="create-copy" class="type-body-sm text-ink">{{ 'bulletins.create.copy' | translate }}</label>
+              </div>
+              <span class="type-caption text-ink-muted pl-[calc(var(--space-16)+var(--space-12))]">{{ copyHint() }}</span>
+            </div>
+          }
+        </div>
+      }
+    }
+  </div>
+
+  <ng-template #footer>
+    <p-button
+      severity="secondary"
+      [outlined]="true"
+      [label]="'bulletins.cancel' | translate"
+      [disabled]="creating()"
+      (onClick)="closeCreate()" />
+    @if (datesFailed()) {
+      <p-button [label]="'bulletins.create.retry' | translate" data-testid="create-retry" (onClick)="retryDates()" />
+    } @else {
+      <p-button
+        [label]="(selectedSunday()?.editionPublicId ? 'bulletins.create.openExisting' : 'bulletins.create.action') | translate"
+        [loading]="creating()"
+        [disabled]="datesLoading() || !selectedSunday()"
+        data-testid="create-submit"
+        (onClick)="create()" />
+    }
+  </ng-template>
+</p-dialog>
+
+<p-toast />
+<p-confirmDialog />

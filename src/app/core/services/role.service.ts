@@ -1,7 +1,7 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { FEATURE_ACCESS, FeatureId, SUPER_ROLES } from '../navigation/feature-access';
 import { HomeBlockId, HomeBlockScope, HOME_BLOCKS } from '../navigation/home-blocks';
-import { NavGroup, NavItem, NavRole, NAV_GROUPS } from '../navigation/nav-config';
+import { NavGroup, NavItem, NAV_GROUPS } from '../navigation/nav-config';
 import { AuthService } from './auth.service';
 
 /**
@@ -20,7 +20,7 @@ export class RoleService {
   readonly isAdmin = computed(() => this.auth.isAdmin());
 
   /** True when the current user may see something gated on `role`. */
-  can(role: NavRole | undefined): boolean {
+  can(role: string | undefined): boolean {
     if (!role) {
       return true;
     }
@@ -62,10 +62,13 @@ export class RoleService {
    * Whether the user gets into the web app at all: some screen other than home
    * must be readable. Everyone else sees the 403 "화면 준비 중" variant.
    */
-  readonly hasWebAccess = computed(() =>
-    (Object.keys(FEATURE_ACCESS) as FeatureId[]).some(
-      feature => feature !== 'home' && this.canRead(feature),
-    ),
+  readonly hasWebAccess = computed(
+    () =>
+      (Object.keys(FEATURE_ACCESS) as FeatureId[]).some(
+        feature => feature !== 'home' && this.canRead(feature),
+      ) ||
+      // A role-gated Home block is web access too: 총무 has no screen but 홈 (#211).
+      HOME_BLOCKS.some(block => !block.pending && !!block.roles?.length && this.canAny(block.roles)),
   );
 
   /**
@@ -90,11 +93,19 @@ export class RoleService {
   readonly homeBlocks = computed<ReadonlySet<HomeBlockId>>(
     () =>
       new Set(
-        HOME_BLOCKS.filter(block => !block.pending && this.canAny(block.roles)).map(
-          block => block.id,
-        ),
+        HOME_BLOCKS.filter(
+          block => !block.pending && this.canAny(block.roles) && !this.isHiddenFor(block.hiddenForRoles)
+            && (!this.guideOnly() || block.id === 'guide'),
+        ).map(block => block.id),
       ),
   );
+
+  /** A Guide-only account must not trigger legacy Home roster/check-in requests.
+   * Additional feature grants keep their existing Home blocks. */
+  private guideOnly(): boolean {
+    return this.canRead('guide') && !(Object.keys(FEATURE_ACCESS) as FeatureId[])
+      .some(feature => feature !== 'home' && feature !== 'guide' && this.canRead(feature));
+  }
 
   /** DESIGN.md §9: false means the block is absent, never disabled. */
   showsHomeBlock(id: HomeBlockId): boolean {
@@ -115,8 +126,16 @@ export class RoleService {
     return matchesOwnGroupRole ? 'own-group' : 'all';
   }
 
+  /** A super role keeps every block, whatever else the user holds. */
+  private isHiddenFor(roles: readonly string[] | undefined): boolean {
+    if (!roles || roles.length === 0) {
+      return false;
+    }
+    return this.hasAnyRole(roles) && !this.hasAnyRole(SUPER_ROLES);
+  }
+
   /** Any-of, because a matrix row is often 관리자 *and* 목사님. */
-  private canAny(roles: readonly NavRole[] | undefined): boolean {
+  private canAny(roles: readonly string[] | undefined): boolean {
     if (!roles || roles.length === 0) {
       return true;
     }

@@ -1,9 +1,10 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ActivatedRoute, provideRouter, convertToParamMap } from '@angular/router';
 import { By } from '@angular/platform-browser';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { of, throwError } from 'rxjs';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { TranslateService, provideTranslateService } from '@ngx-translate/core';
@@ -385,11 +386,106 @@ describe('MembersListComponent — 순/양육/사역 selects', () => {
     }
   });
 
-  it('renders five filter chips — 상태, 순, 양육, 사역, 세례 (#131)', () => {
+  it('renders eight filter chips — 상태, 순, 양육, 사역, 세례, 출처, 새가족 상태, 앱 계정 (#131, #46)', () => {
     const { fixture } = setup();
     fixture.detectChanges();
     expect(fixture.debugElement.queryAll(By.css('p-select[appFilters]')).length).toBe(0);
-    expect(fixture.debugElement.queryAll(By.css('app-filter-select[appFilters]')).length).toBe(5);
+    expect(fixture.debugElement.queryAll(By.css('app-filter-select[appFilters]')).length).toBe(8);
+  });
+});
+
+// #46: 출처 / 새가족 상태 / 앱 계정 (Figma 1036:109191).
+describe('MembersListComponent — 출처 and 앱 계정', () => {
+  function setup() {
+    TestBed.configureTestingModule({
+      imports: [MembersListComponent],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        provideTranslateService({ fallbackLang: 'en' }),
+        { provide: BreakpointService, useValue: { isPhone: signal(false) } },
+      ],
+    });
+
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', {
+      members: {
+        filters: { originAll: 'All origins', newcomerStatusAll: 'All newcomer statuses', appLinkedAll: 'All app accounts' },
+        origin: { MANUAL: 'Added manually', NEWCOMER_FORM: 'Newcomer', APP: 'App sign-up' },
+        appLinked: { true: 'Linked', false: 'Not linked' },
+      },
+      newcomers: { lifecycle: { SUBMITTED: 'Submitted', IN_CARE: 'In care', GRADUATED: 'Graduated', ARCHIVED: 'Archived' } },
+    }, true);
+    translate.use('en');
+
+    const fixture = TestBed.createComponent(MembersListComponent);
+    return { fixture, component: fixture.componentInstance, service: TestBed.inject(MemberService) };
+  }
+
+  it('offers 전체 first, then every value — 미연결 is a choice of its own', () => {
+    const { component } = setup();
+
+    expect(component.originOptions().map(o => o.value)).toEqual([null, 'MANUAL', 'NEWCOMER_FORM', 'APP']);
+    expect(component.newcomerStatusOptions()).toEqual([
+      { label: 'All newcomer statuses', value: null },
+      { label: 'Submitted', value: 'SUBMITTED' },
+      { label: 'In care', value: 'IN_CARE' },
+      { label: 'Graduated', value: 'GRADUATED' },
+      { label: 'Archived', value: 'ARCHIVED' },
+    ]);
+    expect(component.appLinkedOptions()).toEqual([
+      { label: 'All app accounts', value: null },
+      { label: 'Linked', value: true },
+      { label: 'Not linked', value: false },
+    ]);
+  });
+
+  it('writes each choice to the service and counts it as a filter', () => {
+    const { component, service } = setup();
+    const setOrigin = spyOn(service, 'setOrigin');
+    const setStatus = spyOn(service, 'setNewcomerStatus');
+    const setLinked = spyOn(service, 'setAppLinked');
+
+    component.onOriginChange('APP');
+    component.onNewcomerStatusChange('IN_CARE');
+    component.onAppLinkedChange(false);
+
+    expect(setOrigin).toHaveBeenCalledWith('APP');
+    expect(setStatus).toHaveBeenCalledWith('IN_CARE');
+    expect(setLinked).toHaveBeenCalledWith(false);
+
+    expect(component.filtered()).toBeFalse();
+    service.appLinked.set(false);
+    expect(component.filtered()).toBeTrue();
+  });
+
+  it('folds the 새가족 상태 into the 출처 badge', () => {
+    const { component } = setup();
+    const base = member(undefined);
+
+    expect(component.originBadge({ ...base, origin: 'NEWCOMER_FORM', newcomerStatus: 'IN_CARE' }))
+      .toEqual({ variant: 'training-progress', label: 'Newcomer · In care' });
+    expect(component.originBadge({ ...base, origin: 'APP' })).toEqual({ variant: 'member', label: 'App sign-up' });
+    expect(component.originBadge({ ...base, origin: 'MANUAL' })).toEqual({ variant: 'neutral', label: 'Added manually' });
+    expect(component.originBadge(base)).toBeNull();
+  });
+
+  it('shows 앱 계정 as 연결됨 or 미연결, nothing when the server is silent', () => {
+    const { component } = setup();
+    const base = member(undefined);
+
+    expect(component.appLinkedBadge({ ...base, appLinked: true })).toEqual({ variant: 'active', label: 'Linked' });
+    expect(component.appLinkedBadge({ ...base, appLinked: false })).toEqual({ variant: 'neutral', label: 'Not linked' });
+    expect(component.appLinkedBadge(base)).toBeNull();
+  });
+
+  it('adds 출처 and 앱 계정 as plain badge columns', () => {
+    const { component } = setup();
+    const byKey = new Map(component.columns().map(c => [c.key, c]));
+
+    expect(byKey.get('origin')).toEqual(jasmine.objectContaining({ type: 'badge', sortable: false }));
+    expect(byKey.get('appLinked')).toEqual(jasmine.objectContaining({ type: 'badge', sortable: false }));
   });
 });
 
@@ -531,6 +627,69 @@ describe('MembersListComponent — 거절', () => {
   });
 });
 
+// #225: a refused 승인 keeps the 순 select open with the mapped error under it.
+describe('MembersListComponent — 승인 error', () => {
+  function setup() {
+    TestBed.configureTestingModule({
+      imports: [MembersListComponent],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        provideTranslateService({ fallbackLang: 'en' }),
+        { provide: ActivatedRoute, useValue: { queryParamMap: of(convertToParamMap({})) } },
+      ],
+    });
+    const fixture = TestBed.createComponent(MembersListComponent);
+    const service = TestBed.inject(MemberService);
+    const messages = fixture.debugElement.injector.get(MessageService);
+    spyOn(messages, 'add');
+    spyOn(service, 'loadMembers');
+    return { component: fixture.componentInstance, service, messages };
+  }
+
+  const pending: MemberSummary = { ...member(undefined), publicId: 'p-1', memberStatus: 'PENDING' };
+  const refused = (code: string) => new HttpErrorResponse({
+    status: 400,
+    error: { status: 400, message: 'MEMBER_GROUP_REQUIRED', code, fieldErrors: { groupPublicId: 'required' } },
+  });
+
+  it('keeps the select open and shows the 순 error on MEMBER_GROUP_REQUIRED, without a toast', async () => {
+    const { component, service, messages } = setup();
+    spyOn(service, 'approveMember').and.returnValue(throwError(() => refused('MEMBER_GROUP_REQUIRED')));
+
+    await component.chooseGroup(pending, 'grp-1');
+
+    expect(component.selectingId()).toBe('p-1');
+    expect(component.approvingId()).toBeNull();
+    expect(component.approveError()).toEqual({ publicId: 'p-1', messageKey: 'members.edit.errors.groupRequired' });
+    expect(messages.add).not.toHaveBeenCalled();
+    expect(service.loadMembers).not.toHaveBeenCalled();
+  });
+
+  it('clears the error on 취소', async () => {
+    const { component, service } = setup();
+    spyOn(service, 'approveMember').and.returnValue(throwError(() => refused('MEMBER_GROUP_REQUIRED')));
+    await component.chooseGroup(pending, 'grp-1');
+
+    component.cancelApprove(new Event('click'));
+
+    expect(component.approveError()).toBeNull();
+    expect(component.selectingId()).toBeNull();
+  });
+
+  it('falls back to the approve toast for an unknown code', async () => {
+    const { component, service, messages } = setup();
+    spyOn(service, 'approveMember').and.returnValue(throwError(() => refused('SOMETHING_ELSE')));
+
+    await component.chooseGroup(pending, 'grp-1');
+
+    expect(component.approveError()).toBeNull();
+    expect(component.selectingId()).toBeNull();
+    expect(messages.add).toHaveBeenCalledWith(jasmine.objectContaining({ detail: 'members.toast.approveFailed' }));
+  });
+});
+
 // #133: Phone (Figma 244:2693, 951:97625 / 951:97733).
 describe('MembersListComponent — phone', () => {
   function setup(content: MemberSummary[] = [member(undefined)]) {
@@ -583,7 +742,7 @@ describe('MembersListComponent — phone', () => {
     toggle.nativeElement.click();
     fixture.detectChanges();
 
-    expect(chips()).toBe(5);
+    expect(chips()).toBe(8);
     expect(toggle.attributes['aria-expanded']).toBe('true');
   });
 
@@ -597,5 +756,64 @@ describe('MembersListComponent — phone', () => {
       '1순 · One-to-One Discipleship Training',
       'Unassigned · No training',
     ]);
+  });
+});
+
+// #286: the 순 select of 승인 sits in the table's scroll container; its list
+// must open on body, or the container clips it to nothing.
+describe('MembersListComponent — 승인 순 select', () => {
+  afterEach(() => document.querySelectorAll('.p-select-overlay').forEach(el => el.remove()));
+
+  // #286: with two 대기중 rows, either row's list opens in full, not clipped by the table.
+  it('opens the full group list outside the table for each pending row', async () => {
+    TestBed.configureTestingModule({
+      imports: [MembersListComponent],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        provideNoopAnimations(),
+        provideTranslateService({ fallbackLang: 'en' }),
+        { provide: ActivatedRoute, useValue: { queryParamMap: of(convertToParamMap({})) } },
+        { provide: BreakpointService, useValue: { isPhone: signal(false) } },
+        { provide: RoleService, useValue: { canWrite: () => true, hasAnyRole: () => true, isAdmin: () => true } },
+      ],
+    });
+    const service = TestBed.inject(MemberService);
+    spyOn(service, 'loadMembers');
+    spyOn(service, 'getChurchGroups').and.returnValue(
+      of([
+        { publicId: 'g-1', division: null, name: '1순' },
+        { publicId: 'g-2', division: null, name: '2순' },
+        { publicId: 'g-3', division: null, name: '3순' },
+      ]),
+    );
+    const fixture = TestBed.createComponent(MembersListComponent);
+    fixture.detectChanges();
+
+    const pending: MemberSummary[] = ['p-1', 'p-2'].map(publicId => ({ ...member(undefined), publicId, memberStatus: 'PENDING' }));
+    service.members.set(pending);
+    service.listLoading.set(false);
+    fixture.detectChanges();
+
+    for (const row of pending) {
+      document.querySelectorAll('.p-select-overlay').forEach(el => el.remove());
+      fixture.componentInstance.startApprove(row, new Event('click'));
+      fixture.detectChanges();
+
+      const select = fixture.debugElement.query(By.css('p-select:not([appFilters])'));
+      expect(select).withContext(`the 승인 순 select of ${row.publicId}`).not.toBeNull();
+      (select.nativeElement as HTMLElement).click();
+      fixture.detectChanges();
+      // PrimeNG moves the overlay when its CSS enter transition starts.
+      await new Promise(resolve => setTimeout(resolve, 100));
+      fixture.detectChanges();
+
+      const overlay = document.querySelector('.p-select-overlay');
+      expect(overlay).withContext(`the opened group list of ${row.publicId}`).not.toBeNull();
+      expect(fixture.nativeElement.contains(overlay)).withContext(row.publicId).toBeFalse();
+      const options = Array.from(overlay!.querySelectorAll('[role="option"]')).map(o => o.textContent!.trim());
+      expect(options).withContext(row.publicId).toEqual(['1순', '2순', '3순']);
+    }
   });
 });

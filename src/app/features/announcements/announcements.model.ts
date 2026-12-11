@@ -17,6 +17,8 @@ export interface AnnouncementDto {
   title: string;
   body: string;
   category: AnnouncementCategory;
+  contact?: string | null;
+  tags?: string[];
   startAt: string;       // ISO OffsetDateTime
   endAt: string | null;  // ISO OffsetDateTime
   imageUrl?: string | null;
@@ -29,8 +31,11 @@ export interface CreateAnnouncementRequest {
   title: string;
   body: string;
   category: AnnouncementCategory;
+  contact?: string;
+  tags?: string[];
   startAt: string;       // ISO OffsetDateTime
   endAt?: string | null;
+  location?: string | null;
   isPinned?: boolean;
 }
 
@@ -38,10 +43,13 @@ export interface UpdateAnnouncementRequest {
   title: string;
   body: string;
   category: AnnouncementCategory;
+  contact?: string;
+  tags?: string[];
   startAt: string;       // ISO OffsetDateTime
   endAt: string | null;
   /** Not in the web form; sent back unchanged so a PUT does not clear it. */
   imageUrl?: string | null;
+  /** `null` clears the 장소. */
   location?: string | null;
   isPinned: boolean;
 }

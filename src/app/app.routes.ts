@@ -18,6 +18,7 @@ export const APP_ROUTES: Routes = [
     canActivate: [authGuard],
     canActivateChild: [webAccessGuard],
     children: [
+      { path: 'guide', loadChildren: () => import('./features/guide/guide.routes').then(m => m.GUIDE_ROUTES) },
       {
         path: '',
         pathMatch: 'full',
@@ -48,6 +49,11 @@ export const APP_ROUTES: Routes = [
           import('./features/ministry/ministry.routes').then(m => m.MINISTRY_ROUTES),
       },
       {
+        path: 'serve/opportunities',
+        loadChildren: () =>
+          import('./features/serve/serve-opportunities.routes').then(m => m.SERVE_OPPORTUNITIES_ROUTES),
+      },
+      {
         path: 'attendance',
         loadChildren: () =>
           import('./features/attendance/attendance.routes').then(m => m.ATTENDANCE_ROUTES),
@@ -61,6 +67,11 @@ export const APP_ROUTES: Routes = [
         path: 'announcements',
         loadChildren: () =>
           import('./features/announcements/announcements.routes').then(m => m.ANNOUNCEMENTS_ROUTES),
+      },
+      {
+        path: 'bulletins',
+        loadChildren: () =>
+          import('./features/bulletins/bulletins.routes').then(m => m.BULLETINS_ROUTES),
       },
       {
         // Reference screen for the Figma Controls & Containers layer — see design-specs/DESIGN.md.

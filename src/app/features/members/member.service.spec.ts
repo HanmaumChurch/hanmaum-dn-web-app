@@ -243,6 +243,40 @@ describe('MemberService — 청년 list state (#53)', () => {
     expect(url).not.toContain('updatedTo=');
   });
 
+  it('sends 출처, 새가족 상태 and 앱 계정, appLinked=false included (#46)', () => {
+    service.page.set(2);
+    service.setOrigin('NEWCOMER_FORM');
+    flushList();
+    expect(service.page()).toBe(0);
+    service.setNewcomerStatus('IN_CARE');
+    flushList();
+    service.setAppLinked(false);
+    const url = flushList();
+
+    expect(url).toContain('origin=NEWCOMER_FORM');
+    expect(url).toContain('newcomerStatus=IN_CARE');
+    expect(url).toContain('appLinked=false');
+  });
+
+  it('clears 출처, 새가족 상태 and 앱 계정 on reset (#46)', () => {
+    service.setOrigin('APP');
+    flushList();
+    service.setNewcomerStatus('GRADUATED');
+    flushList();
+    service.setAppLinked(true);
+    flushList();
+
+    service.resetFilters();
+    const url = flushList();
+
+    expect(service.origin()).toBeNull();
+    expect(service.newcomerStatus()).toBeNull();
+    expect(service.appLinked()).toBeNull();
+    expect(url).not.toContain('origin=');
+    expect(url).not.toContain('newcomerStatus=');
+    expect(url).not.toContain('appLinked=');
+  });
+
   it('empties the list and flags the failure when the request errors', () => {
     service.loadMembers();
     http
@@ -255,32 +289,22 @@ describe('MemberService — 청년 list state (#53)', () => {
     expect(service.listLoading()).toBeFalse();
   });
 
-  it('refreshPendingCount asks for one PENDING row only', () => {
+  it('refreshPendingCount reads /members/count with status PENDING (#207)', () => {
     service.refreshPendingCount();
-    const req = http.expectOne(r => r.url.endsWith('/v1/members'));
+    const req = http.expectOne(r => r.url.endsWith('/v1/members/count'));
 
-    expect(req.request.urlWithParams).toContain('status=PENDING');
-    expect(req.request.urlWithParams).toContain('size=1');
-    req.flush({
-      success: true,
-      message: null,
-      data: { content: [], totalElements: 7, totalPages: 7, number: 0, size: 1 },
-    });
+    expect(req.request.params.get('status')).toBe('PENDING');
+    req.flush({ success: true, message: null, data: { count: 7 } });
 
     expect(service.pendingCount()).toBe(7);
   });
 
-  it('refreshActiveCount asks for one ACTIVE row only (#131)', () => {
+  it('refreshActiveCount reads /members/count with status ACTIVE (#207)', () => {
     service.refreshActiveCount();
-    const req = http.expectOne(r => r.url.endsWith('/v1/members'));
+    const req = http.expectOne(r => r.url.endsWith('/v1/members/count'));
 
-    expect(req.request.urlWithParams).toContain('status=ACTIVE');
-    expect(req.request.urlWithParams).toContain('size=1');
-    req.flush({
-      success: true,
-      message: null,
-      data: { content: [], totalElements: 184, totalPages: 184, number: 0, size: 1 },
-    });
+    expect(req.request.params.get('status')).toBe('ACTIVE');
+    req.flush({ success: true, message: null, data: { count: 184 } });
 
     expect(service.activeCount()).toBe(184);
   });

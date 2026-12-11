@@ -184,6 +184,11 @@
                     <small class="type-caption text-[var(--color-badge-deleted-fg)]">
                       {{ 'members.edit.errors.email' | translate }}
                     </small>
+                  } @else {
+                    <!-- #46: email is the key the app sign-up is matched on (Figma 1036:114338 / 1036:114904). -->
+                    <small class="type-caption text-ink-muted" data-testid="email-app-link-hint">
+                      {{ (form.get('email')!.value?.trim() ? 'members.edit.emailAppLinkHint' : 'members.edit.emailMissingHint') | translate }}
+                    </small>
                   }
                 </div>
 
@@ -269,7 +274,11 @@
                   <div class="flex flex-col gap-[var(--space-4)]">
                     <label for="memberChurchGroup" class="type-caption text-ink-muted">
                       {{ 'members.edit.church.group' | translate }}
+                      @if (groupRequired()) {
+                        <span class="text-[var(--color-badge-deleted-fg)]" data-testid="group-required-mark">*</span>
+                      }
                     </label>
+                    @let groupInvalid = form.get('groupPublicId')!.invalid && form.get('groupPublicId')!.touched;
                     <p-select
                       inputId="memberChurchGroup"
                       formControlName="groupPublicId"
@@ -278,8 +287,15 @@
                       optionValue="value"
                       [placeholder]="'members.edit.placeholders.select' | translate"
                       [showClear]="true"
+                      [invalid]="groupInvalid"
+                      [pt]="{ label: { 'aria-invalid': groupInvalid ? 'true' : null, 'aria-describedby': groupInvalid ? 'memberChurchGroup-error' : null } }"
                       appendTo="body"
                       styleClass="w-full" />
+                    @if (groupInvalid) {
+                      <small id="memberChurchGroup-error" class="type-caption text-[var(--color-badge-deleted-fg)]" data-testid="group-required-error">
+                        {{ 'members.edit.errors.groupRequired' | translate }}
+                      </small>
+                    }
                     @if (leaderChangeHintName(); as name) {
                       <small class="type-caption text-[var(--color-badge-inactive-fg)]" data-testid="leader-change-hint">
                         {{ 'members.edit.leaderChangeHint' | translate:{ name } }}

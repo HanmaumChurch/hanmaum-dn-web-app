@@ -37,7 +37,10 @@ import { ButtonModule } from 'primeng/button';
         </div>
       }
 
-      <div class="flex w-full items-start justify-between gap-[var(--space-16)]">
+      <div
+        class="flex w-full items-start justify-between gap-[var(--space-16)]"
+        [class.flex-col]="stackActionsOnPhone()"
+        [class.sm:flex-row]="stackActionsOnPhone()">
         <div class="flex flex-col items-start gap-[var(--space-4)]">
           @if (eyebrow()) {
             <p class="type-overline text-ink-muted">{{ eyebrow() }}</p>
@@ -47,7 +50,10 @@ import { ButtonModule } from 'primeng/button';
             <p class="type-body text-ink-muted">{{ subtitle() }}</p>
           }
         </div>
-        <div class="flex shrink-0 items-center gap-[var(--space-8)]">
+        <div
+          class="flex shrink-0 items-center gap-[var(--space-8)]"
+          [class.w-full]="stackActionsOnPhone()"
+          [class.sm:w-auto]="stackActionsOnPhone()">
           <ng-content select="[appActions]" />
         </div>
       </div>
@@ -59,6 +65,8 @@ export class PageHeaderComponent {
   readonly eyebrow = input<string>();
   readonly subtitle = input<string>();
   readonly breadcrumb = input<readonly string[]>([]);
+  /** Below `sm` the actions sit under the title and fill the width (Figma: phone). */
+  readonly stackActionsOnPhone = input(false, { transform: booleanAttribute });
   readonly hasBack = input(false, { transform: booleanAttribute });
   /** Accessible name for the back button — it carries no visible label. */
   readonly backLabel = input('뒤로');

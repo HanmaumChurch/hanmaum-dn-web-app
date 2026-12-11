@@ -5,16 +5,22 @@ Figma: 08 · Roles, Bildschirm-Zugriff (883:164). Im Code lebt die Matrix in
 (`featureGuard`, `webAccessGuard`), Header und CRUD-Buttons lesen nur diese
 Tabelle.
 
-R = lesen, W = lesen und schreiben, – = kein Zugriff.
+R = lesen, W = lesen und schreiben, – = kein Zugriff. 양육 hieß bis #214 순.
 
-| Bildschirm | admin / pastor | note_taker | group_leader / leader | newcomer_viewer | newcomer_editor | member |
-|---|---|---|---|---|---|---|
-| 홈 | W | R | R | R | R | R |
-| 청년 (members) | W | R | – | – | – | – |
-| 새가족 (newcomers) | W | – | – | R | W | – |
-| 순 (church-groups) | W | R | R | – | – | – |
-| 공지사항 (announcements) | W | W | – | – | – | – |
-| 출석, 이벤트, 사역, 기록, 통계 | W | – | – | – | – | – |
+| Bildschirm | admin / pastor | note_taker | group_leader / leader | newcomer_viewer | newcomer_editor | general_operations_viewer | general_operations_editor | training_viewer | training_editor | member |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 홈 | W | R¹ | R | R | R | R | R | R | R | R |
+| 청년 (members) | W | – | – | – | – | – | – | – | – | – |
+| 새가족 (newcomers) | W | – | – | R | W | – | – | – | – | – |
+| 양육 (church-groups) | W | – | R | – | – | – | – | R | W | – |
+| 공지사항 (announcements) | W | W | – | – | – | R | W | – | – | – |
+| 출석, 이벤트, 주보 | W | W | – | – | – | R | W | – | – | – |
+| 사역 | W | – | – | – | – | R | W | – | – | – |
+| 단기 사역 (serve/opportunities) | W | – | – | – | – | – | – | – | – | – |
+| 기록, 통계 | W | – | – | – | – | – | – | – | – | – |
+
+¹ `note_taker` sieht auf 홈 die 승인 대기-Zahl, aber keinen 승인하기-Button
+  und keinen Link nach 청년 (#205).
 
 - Rollen werden ohne Rücksicht auf Groß- und Kleinschreibung verglichen.
 - `admin` und `pastor` (`SUPER_ROLES`) lesen und schreiben alles.
@@ -22,6 +28,9 @@ R = lesen, W = lesen und schreiben, – = kein Zugriff.
   (DESIGN.md §9, nie nur deaktiviert). Eine direkte URL führt auf `/forbidden`
   (Figma 745:41755). Schreib-Routen (`new`, `:publicId/edit`) laufen hinter
   `featureGuard('<feature>', 'write')`.
+- 새가족-Rollen sehen auf 홈 nur 빠른 기록 · 최근 방문 (#202, Figma 1210:121909),
+  ohne Bearbeiten oder Löschen. `newcomer_viewer` liest die 대조-Liste und das
+  Detail, verknüpft oder verwirft aber nicht; der Button heißt dort 보기.
 
 ## Wer in die Web-App kommt
 
@@ -59,8 +68,18 @@ Rollen werden über Gruppen vergeben, nie direkt am User (server#240,
 
 1. **`pastor` ist serverseitig `admin` gleichgestellt** (RoleHierarchy
    `ROLE_PASTOR > ROLE_ADMIN`). Das Web bildet das über `SUPER_ROLES` ab.
-2. **`note_taker`** darf laut Server dasselbe wie in der Matrix oben: 청년 und
-   순 lesen, 공지사항 lesen und schreiben.
+2. **`note_taker`** darf laut Server dasselbe wie in der Matrix oben: 출석,
+   이벤트, 주보 und 공지사항 lesen und schreiben (server#305), dazu
+   `/members/count` für 승인 대기. Die Mitgliederliste und 양육 nicht.
 3. **순장 ist `group_leader`.** Die Matrix nennt die Rolle `leader`; beide
    Namen werden akzeptiert.
 4. **새가족-Rollen** heißen im Realm `NEWCOMER_VIEWER` und `NEWCOMER_EDITOR`.
+5. **총괄팀-Rollen** heißen `general_operations_viewer` und
+   `general_operations_editor` (#213). Der Viewer bekommt einen 403 auf dem
+   체크인 명단, solange `attendance/logs` serverseitig nur `ADMIN` erlaubt
+   (server#224). Schreiben ohne 403 erst mit server#306.
+6. **양육팀-Rollen** heißen `training_viewer` und `training_editor` (#214).
+   Nur der Editor setzt 예비순장; für den Viewer bleibt der 예비순장-Chip ein
+   reiner Filter. Auf 홈 fehlen ihnen 순별 참석, 현황 und 최근 활동, weil sie
+   keine 청년-Daten lesen. Serverseitig fehlen die Rollen noch (server#307),
+   bis dahin antwortet der Server ihnen mit 403.

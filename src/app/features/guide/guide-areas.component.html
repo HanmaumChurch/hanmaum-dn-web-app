@@ -1,0 +1,141 @@
+<section class="p-page flex min-w-0 flex-col gap-[var(--space-20)]">
+  <header class="flex flex-col gap-[var(--space-16)]">
+    <a class="self-start" pButton severity="secondary" [outlined]="true" [routerLink]="returnTo">{{ (returnTo === '/guide' ? 'guide.reports.back' : 'guide.details.backToEntry') | translate }}</a>
+    <h1 class="type-h2 text-ink-strong">{{ 'guide.areas.title' | translate }}</h1>
+    <p class="type-body-sm text-ink-muted">{{ 'guide.areas.subtitle' | translate }}</p>
+  </header>
+  @if (canWrite()) {
+    <div class="flex flex-col gap-[var(--space-16)] sm:flex-row">
+      @if (state.ordering()) {
+        <p-button data-testid="save-order" [label]="'guide.areas.saveOrder' | translate" [loading]="state.saving()"
+          [disabled]="!state.orderDirty() || state.writeBlocked()" (onClick)="saveOrdering()" />
+        <p-button [label]="'guide.areas.cancel' | translate" severity="secondary" [outlined]="true"
+          [disabled]="state.saving()" (onClick)="cancelOrdering()" />
+      } @else {
+        <p-button data-testid="add-area" class="w-full sm:w-auto" styleClass="w-full" [label]="'guide.areas.add' | translate"
+          [disabled]="state.loading() || state.saving() || state.loadFailed() || !state.rooms().length || state.writeBlocked()" (onClick)="open()" />
+        <p-button data-testid="sort-areas" class="w-full sm:w-auto" styleClass="w-full" [label]="'guide.areas.sort' | translate"
+          severity="secondary" [outlined]="true" [disabled]="state.loading() || state.saving() || state.loadFailed() || state.areas().length < 2 || state.writeBlocked()" (onClick)="startOrdering()" />
+      }
+    </div>
+  }
+  @if (!visible() && state.failure(); as failure) {
+    <div role="alert" class="flex flex-col items-start gap-[var(--space-8)]">
+      <p class="type-body-sm text-ink-strong">{{ (failure === 'save' ? 'guide.areas.saveError' : 'guide.areas.' + failure) | translate }}</p>
+      @if (state.writeBlocked()) { <p-button [label]="'guide.areas.reload' | translate" severity="secondary" (onClick)="reloadConfiguration()" /> }
+    </div>
+  }
+  @if (state.ordering()) { <p class="type-body-sm text-ink-muted">{{ 'guide.areas.sortHelp' | translate }}</p> }
+  <p class="sr-only" role="status" aria-live="polite">@if (state.moved(); as move) { {{ 'guide.areas.moved' | translate:move }} }</p>
+  <aside class="bg-surface-subtle p-[var(--space-16)]">
+    <p class="type-caption text-ink-strong">{{ 'guide.areas.futureOnly' | translate }}</p>
+    <p class="type-body-sm text-ink-muted mt-[var(--space-8)]">{{ 'guide.areas.historySafe' | translate }}</p>
+  </aside>
+  @if (state.loading()) {
+    <p role="status" class="type-body text-ink-muted">{{ 'guide.areas.loading' | translate }}</p>
+  } @else if (state.loadFailed()) {
+    <div role="alert" class="flex flex-col gap-[var(--space-12)]">
+      <p class="type-body text-ink-strong">{{ 'guide.areas.loadFailed' | translate }}</p>
+      <p-button [label]="'guide.areas.retry' | translate" severity="secondary" (onClick)="state.load()" />
+    </div>
+  } @else {
+    <p class="type-caption text-ink-muted">{{ 'guide.areas.activeCount' | translate:{ count: activeCount(), inactive: inactiveCount() } }}</p>
+    @if (!state.rooms().length) {
+      <p role="status" class="type-body text-ink-muted">{{ 'guide.areas.noRooms' | translate }}</p>
+    }
+    <div class="flex flex-col gap-[var(--space-8)]" role="list" [attr.aria-label]="'guide.areas.title' | translate">
+      @for (area of state.displayedAreas(); track area.areaPublicId; let index = $index) {
+        <article data-testid="area-row" role="listitem" pDraggable="guide-areas" pDroppable="guide-areas"
+          dragHandle=".area-drag-handle" [pDraggableDisabled]="!state.ordering() || state.saving() || !canWrite()"
+          [pDroppableDisabled]="!state.ordering() || state.saving() || !canWrite()" (onDragStart)="startDrag(index)" (onDragEnd)="endDrag()" (onDrop)="drop(index)"
+          class="flex flex-col gap-[var(--space-16)] rounded-[var(--radius-md)] border border-line-subtle bg-surface p-[var(--space-16)] sm:flex-row sm:items-center">
+          <div class="flex flex-1 min-w-0 items-center gap-[var(--space-12)]">
+            @if (state.ordering()) {
+              <button type="button" pButton severity="secondary" [text]="true" class="area-drag-handle cursor-grab touch-none shrink-0 min-h-[var(--size-icon-button)] min-w-[var(--size-icon-button)]"
+                [disabled]="state.saving() || !canWrite()" [attr.aria-label]="'guide.areas.drag' | translate:{label:area.label}">
+                <i class="pi pi-bars pointer-events-none" aria-hidden="true"></i>
+              </button>
+            }
+            <div class="flex-1 min-w-0">
+              <h2 class="type-body text-ink-strong break-words">{{ area.label }}</h2>
+              <p class="type-body-sm text-ink-muted mt-[var(--space-4)]">{{ roomCaption(area) }} · {{ (area.active ? (state.roomIsEligible(area.roomPublicId) ? 'guide.areas.active' : 'guide.areas.unavailableRoom') : 'guide.areas.inactive') | translate }}</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-[var(--space-8)]">
+            @if (canWrite()) {
+              @if (state.ordering()) {
+                <p-button icon="pi pi-arrow-up" severity="secondary" [outlined]="true" [ariaLabel]="'guide.areas.moveUp' | translate:{label:area.label}"
+                  [disabled]="index === 0 || state.saving() || state.writeBlocked()" (onClick)="state.move(index, index - 1)" />
+                <p-button icon="pi pi-arrow-down" severity="secondary" [outlined]="true" [ariaLabel]="'guide.areas.moveDown' | translate:{label:area.label}"
+                  [disabled]="index === state.displayedAreas().length - 1 || state.saving() || state.writeBlocked()" (onClick)="state.move(index, index + 1)" />
+              } @else {
+                <p-button [label]="(area.active ? 'guide.areas.deactivate' : 'guide.areas.activate') | translate"
+                  [ariaLabel]="((area.active ? 'guide.areas.deactivate' : 'guide.areas.activate') | translate) + ' ' + area.label"
+                  severity="secondary" [outlined]="true" [disabled]="state.saving() || state.writeBlocked() || (!area.active && !state.roomIsEligible(area.roomPublicId))" (onClick)="setActive(area)" />
+                <p-button [label]="'guide.areas.edit' | translate" [ariaLabel]="('guide.areas.edit' | translate) + ' ' + area.label"
+                  severity="secondary" [outlined]="true" [disabled]="state.saving() || state.writeBlocked()" (onClick)="open(area)" />
+                @if (!area.active) {
+                  <p-button data-testid="remove-area" [label]="'guide.areas.remove' | translate" [ariaLabel]="('guide.areas.remove' | translate) + ' ' + area.label"
+                    severity="danger" [outlined]="true" [disabled]="state.saving() || state.writeBlocked()" (onClick)="remove(area)" />
+                }
+              }
+            }
+          </div>
+        </article>
+      } @empty {
+        <p class="type-body text-ink-muted">{{ 'guide.areas.empty' | translate }}</p>
+      }
+    </div>
+    <p class="type-body-sm text-ink-muted">{{ 'guide.areas.sharedRoom' | translate }}</p>
+  }
+</section>
+
+<p-dialog [visible]="visible()" (visibleChange)="close()" [modal]="true" [draggable]="false" [resizable]="false"
+  [closable]="false" [closeOnEscape]="false" [style]="{width:'min(100vw, 560px)'}"
+  [pt]="dialogPt" [header]="(original() ? 'guide.areas.editTitle' : 'guide.areas.addTitle') | translate">
+  <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-[var(--space-16)]" id="guide-area-form">
+    <p class="type-body-sm text-ink-muted">{{ 'guide.areas.formHelp' | translate }}</p>
+    <div class="flex flex-col gap-[var(--space-4)]">
+      <label for="area-room" class="type-caption text-ink-muted">{{ 'guide.areas.room' | translate }}</label>
+      <p-select inputId="area-room" formControlName="roomPublicId" [options]="roomOptions()" optionLabel="label" optionValue="value"
+        [filter]="true" appendTo="body" [placeholder]="'guide.areas.selectRoom' | translate" class="w-full" />
+      @if (fieldError('roomPublicId') || (form.controls.roomPublicId.touched && invalidRoom())) {
+        <small role="alert" class="type-caption text-ink-strong">{{ 'guide.areas.invalidRoom' | translate }}</small>
+      }
+    </div>
+    <div class="flex flex-col gap-[var(--space-4)]">
+      <label for="area-label" class="type-caption text-ink-muted">{{ 'guide.areas.label' | translate }}</label>
+      <input id="area-label" pInputText formControlName="label" class="w-full" [invalid]="fieldError('label')" [attr.aria-invalid]="fieldError('label')" />
+      @if (fieldError('label')) { <small role="alert" class="type-caption text-ink-strong">{{ 'guide.areas.invalidLabel' | translate }}</small> }
+    </div>
+    <div class="flex justify-between gap-[var(--space-16)] items-center">
+      <label id="area-active-label" class="type-body text-ink-strong" for="area-active">{{ 'guide.areas.useForNew' | translate }}</label>
+      <button pButton type="button" id="area-active" [disabled]="state.saving()"
+        [severity]="form.controls.active.value ? 'primary' : 'secondary'" [outlined]="!form.controls.active.value"
+        [attr.aria-pressed]="form.controls.active.value" aria-labelledby="area-active-label" (click)="toggleActive()">
+        {{ (form.controls.active.value ? 'guide.areas.active' : 'guide.areas.inactive') | translate }}
+      </button>
+    </div>
+    <p class="type-body-sm text-ink-muted">{{ (original() ? 'guide.areas.editOrderHelp' : 'guide.areas.appendHelp') | translate }}</p>
+    @if (navigationBlocked()) {
+      <p role="status" class="type-body-sm text-ink-strong">{{ 'guide.areas.waitForSave' | translate }}</p>
+    }
+    @if (state.failure(); as failure) {
+      <p role="alert" class="type-body-sm text-ink-strong">{{ (failure === 'save' ? 'guide.areas.saveError' : 'guide.areas.' + failure) | translate }}</p>
+      @if (failure === 'conflict' || failure === 'notFound') {
+        <p-button [label]="'guide.areas.reload' | translate" severity="secondary" (onClick)="reloadConflict()" />
+      }
+    }
+  </form>
+  <ng-template #footer>
+    <div class="flex w-full gap-[var(--space-16)]">
+    <p-button class="w-1/3 tablet:w-1/4" styleClass="w-full" [label]="'guide.areas.cancel' | translate" severity="secondary" [outlined]="true" [disabled]="state.saving()" (onClick)="close()" />
+    <p-button class="flex-1" styleClass="w-full" [label]="(original() ? 'guide.areas.save' : 'guide.areas.add') | translate" [loading]="state.saving()"
+      [disabled]="!canWrite() || state.failure() === 'conflict' || state.failure() === 'notFound'" (onClick)="submit()" />
+    </div>
+  </ng-template>
+</p-dialog>
+<p-confirmdialog key="guide-discard" />
+<p-confirmdialog [key]="unsavedChangesDialogKey" />
+
+<p-confirmdialog key="guide-remove" />

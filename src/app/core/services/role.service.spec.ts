@@ -95,24 +95,134 @@ describe('RoleService', () => {
   });
 
   describe('note_taker', () => {
-    it('reads 홈, 청년, 순 and 공지사항, in any case', () => {
+    it('reads 홈, 출석, 이벤트, 공지사항 and 주보, in any case (#205)', () => {
       const ALL = Object.keys(FEATURE_ACCESS) as FeatureId[];
       ['note_taker', 'NOTE_TAKER'].forEach(role => {
         const roles = withRoles([role]);
         expect(ALL.filter(feature => roles.canRead(feature))).toEqual([
           'home',
-          'members',
-          'churchGroups',
+          'attendance',
+          'eventRsvps',
           'announcements',
+          'bulletin',
         ]);
       });
     });
 
-    it('writes only 공지사항', () => {
+    it('writes 출석, 이벤트, 주보 and 공지사항, but not 청년 (#205)', () => {
       const roles = withRoles(['note_taker']);
-      expect(roles.canWrite('announcements')).toBeTrue();
+      (['attendance', 'eventRsvps', 'bulletin', 'announcements'] as FeatureId[]).forEach(feature =>
+        expect(roles.canWrite(feature)).withContext(feature).toBeTrue(),
+      );
       expect(roles.canWrite('members')).toBeFalse();
-      expect(roles.canWrite('churchGroups')).toBeFalse();
+      expect(roles.canRead('members')).toBeFalse();
+      expect(roles.canRead('churchGroups')).toBeFalse();
+    });
+  });
+
+  describe('총괄팀 (#213)', () => {
+    const ALL = Object.keys(FEATURE_ACCESS) as FeatureId[];
+    const GENERAL_OPERATIONS: FeatureId[] = ['attendance', 'eventRsvps', 'ministry', 'bulletin', 'announcements'];
+
+    it('reads 홈, 출석, 이벤트, 사역, 주보 and 공지사항, in any case', () => {
+      ['general_operations_viewer', 'GENERAL_OPERATIONS_EDITOR'].forEach(role => {
+        const roles = withRoles([role]);
+        expect(ALL.filter(feature => roles.canRead(feature)))
+          .withContext(role)
+          .toEqual(jasmine.arrayWithExactContents(['home', ...GENERAL_OPERATIONS]));
+      });
+    });
+
+    it('lets the editor write those five screens and nothing else', () => {
+      const roles = withRoles(['general_operations_editor']);
+      expect(ALL.filter(feature => roles.canWrite(feature)))
+        .toEqual(jasmine.arrayWithExactContents(GENERAL_OPERATIONS));
+    });
+
+    it('never lets the viewer write', () => {
+      const roles = withRoles(['general_operations_viewer']);
+      ALL.forEach(feature => expect(roles.canWrite(feature)).withContext(feature).toBeFalse());
+    });
+
+    it('shows both roles 홈, 출석, 이벤트, 사역, 주보 and 공지사항 in the navigation', () => {
+      ['general_operations_viewer', 'general_operations_editor'].forEach(role => {
+        const routes = withRoles([role])
+          .navGroups()
+          .flatMap(group => group.items.map(item => item.route));
+        expect(routes).withContext(role).toEqual(
+          jasmine.arrayWithExactContents(['/', '/attendance', '/event-rsvps', '/ministry', '/bulletins', '/announcements']),
+        );
+      });
+    });
+  });
+
+  describe('양육팀 (#214)', () => {
+    const ALL = Object.keys(FEATURE_ACCESS) as FeatureId[];
+
+    it('reads only 홈 and 양육, in any case', () => {
+      ['training_viewer', 'TRAINING_EDITOR'].forEach(role => {
+        const roles = withRoles([role]);
+        expect(ALL.filter(feature => roles.canRead(feature)))
+          .withContext(role)
+          .toEqual(jasmine.arrayWithExactContents(['home', 'churchGroups']));
+      });
+    });
+
+    it('lets the editor write 양육 and nothing else', () => {
+      const roles = withRoles(['training_editor']);
+      expect(ALL.filter(feature => roles.canWrite(feature))).toEqual(['churchGroups']);
+    });
+
+    it('never lets the viewer write', () => {
+      const roles = withRoles(['training_viewer']);
+      ALL.forEach(feature => expect(roles.canWrite(feature)).withContext(feature).toBeFalse());
+    });
+
+    it('shows both roles 홈 and 양육 in the navigation', () => {
+      ['training_viewer', 'training_editor'].forEach(role => {
+        const routes = withRoles([role])
+          .navGroups()
+          .flatMap(group => group.items.map(item => item.route));
+        expect(routes).withContext(role).toEqual(jasmine.arrayWithExactContents(['/', '/church-groups']));
+      });
+    });
+
+    it('hides the 청년-data blocks on 홈', () => {
+      ['training_viewer', 'TRAINING_EDITOR'].forEach(role => {
+        const roles = withRoles([role]);
+        expect(roles.showsHomeBlock('groupAttendance')).withContext(role).toBeFalse();
+        expect(roles.showsHomeBlock('overview')).withContext(role).toBeFalse();
+        expect(roles.showsHomeBlock('recentActivity')).withContext(role).toBeFalse();
+      });
+    });
+
+    it('keeps every block for a 양육팀 member who is also admin', () => {
+      const roles = withRoles(['training_editor', 'ADMIN']);
+      expect(roles.showsHomeBlock('overview')).toBeTrue();
+      expect(roles.showsHomeBlock('recentActivity')).toBeTrue();
+    });
+  });
+
+  describe('단기 사역 (#293)', () => {
+    it('opens 단기 사역 to admin and pastor only, in the navigation too', () => {
+      ['admin', 'PASTOR'].forEach(role => {
+        const roles = withRoles([role]);
+        expect(roles.canRead('serveOpportunities')).withContext(role).toBeTrue();
+        expect(roles.canWrite('serveOpportunities')).withContext(role).toBeTrue();
+        const routes = roles.navGroups().flatMap(group => group.items.map(item => item.route));
+        expect(routes).withContext(role).toContain('/serve/opportunities');
+      });
+    });
+
+    it('keeps 단기 사역 closed to note_taker, 총괄팀 and every other role', () => {
+      [
+        'note_taker', 'general_operations_viewer', 'general_operations_editor',
+        'group_leader', 'newcomer_editor', 'training_editor', 'member',
+      ].forEach(role => {
+        const roles = withRoles([role]);
+        expect(roles.canRead('serveOpportunities')).withContext(role).toBeFalse();
+        expect(roles.canWrite('serveOpportunities')).withContext(role).toBeFalse();
+      });
     });
   });
 
@@ -153,6 +263,12 @@ describe('RoleService', () => {
       );
     });
 
+    it('admits 총무 through its Home block alone, in any case (#211)', () => {
+      ['general_operations_viewer', 'GENERAL_OPERATIONS_EDITOR'].forEach(role =>
+        expect(withRoles([role]).hasWebAccess()).withContext(role).toBeTrue(),
+      );
+    });
+
     it('keeps out a member, an unknown ministry role and a user without roles', () => {
       [['member'], ['worship_viewer'], ['default-roles-hanmaum'], []].forEach(roles =>
         expect(withRoles(roles).hasWebAccess()).withContext(roles.join()).toBeFalse(),
@@ -165,11 +281,13 @@ describe('RoleService', () => {
       expect(withRoles(['member']).navGroups()).toEqual([]);
     });
 
-    it('shows a note_taker 홈, 청년, 순 and 공지사항', () => {
+    it('shows a note_taker 홈, 출석, 이벤트, 주보 and 공지사항 (#205)', () => {
       const routes = withRoles(['note_taker'])
         .navGroups()
         .flatMap(group => group.items.map(item => item.route));
-      expect(routes).toEqual(jasmine.arrayWithExactContents(['/', '/members', '/church-groups', '/announcements']));
+      expect(routes).toEqual(
+        jasmine.arrayWithExactContents(['/', '/attendance', '/event-rsvps', '/bulletins', '/announcements']),
+      );
     });
 
     it('shows a 순장 홈 and 순, and drops the empty groups', () => {
@@ -178,12 +296,14 @@ describe('RoleService', () => {
       expect(groups.map(group => group.labelKey)).toEqual(['nav.groups.people']);
     });
 
-    it('drops items whose screen is not routed yet', () => {
-      const routes = withRoles(['ADMIN'])
-        .navGroups()
-        .flatMap(group => group.items.map(item => item.route));
-      expect(routes).not.toContain('/analytics');
-      expect(routes).toContain('/newcomers');
+    it('shows 통계 to admin and pastor only', () => {
+      const routesOf = (roles: string[]) =>
+        withRoles(roles)
+          .navGroups()
+          .flatMap(group => group.items.map(item => item.route));
+      expect(routesOf(['ADMIN'])).toContain('/analytics');
+      expect(routesOf(['pastor'])).toContain('/analytics');
+      expect(routesOf(['note_taker'])).not.toContain('/analytics');
     });
 
     it('renders every remaining item as a route the app declares', () => {
@@ -203,6 +323,14 @@ describe('RoleService', () => {
   });
 
   describe('homeBlocks', () => {
+    it('shows only Guide Home to a Guide-only reader or editor and preserves additional role blocks', () => {
+      for (const role of ['GUIDE_VIEWER', 'guide_editor']) expect([...withRoles([role]).homeBlocks()]).toEqual(['guide']);
+      const newcomer = withRoles(['GUIDE_VIEWER', 'NEWCOMER_EDITOR']);
+      expect([...newcomer.homeBlocks()]).toEqual(jasmine.arrayWithExactContents(['guide', 'quickRecords']));
+      const leader = withRoles(['GUIDE_EDITOR', 'GROUP_LEADER']);
+      expect(leader.showsHomeBlock('guide')).toBeTrue(); expect(leader.showsHomeBlock('sundayCheckins')).toBeTrue();
+    });
+
     it('gives an admin every block the matrix grants 관리자', () => {
       const blocks = withRoles(['ADMIN']).homeBlocks();
       expect(blocks.has('pendingApprovals')).toBeTrue();
@@ -227,9 +355,102 @@ describe('RoleService', () => {
     it('drops blocks no endpoint backs yet, for every role', () => {
       ['ADMIN', 'PASTOR', 'USER'].forEach(role => {
         const roles = withRoles([role]);
-        expect(roles.showsHomeBlock('longAbsent')).toBeFalse();
         expect(roles.showsHomeBlock('statistics')).toBeFalse();
       });
+    });
+
+    it('shows 장기결석자 to admin and pastor only, in any case (#277)', () => {
+      ['ADMIN', 'admin', 'PASTOR', 'pastor'].forEach(role => {
+        expect(withRoles([role]).showsHomeBlock('longAbsent')).withContext(role).toBeTrue();
+      });
+      expect(withRoles(['pastor', 'guide_viewer']).showsHomeBlock('longAbsent')).toBeTrue();
+      [
+        'USER', 'member', 'leader', 'group_leader', 'note_taker', 'general_operations_editor',
+        'training_editor', 'newcomer_editor', 'guide_editor',
+      ].forEach(role => {
+        expect(withRoles([role]).showsHomeBlock('longAbsent')).withContext(role).toBeFalse();
+      });
+    });
+
+    it('keeps analytics, both tabs, to admin and pastor (#277)', () => {
+      ['ADMIN', 'pastor'].forEach(role => {
+        expect(withRoles([role]).canRead('analytics')).withContext(role).toBeTrue();
+        expect(withRoles([role]).canWrite('analytics')).withContext(role).toBeTrue();
+      });
+      ['USER', 'group_leader', 'note_taker', 'general_operations_editor', 'guide_editor'].forEach(role => {
+        expect(withRoles([role]).canRead('analytics')).withContext(role).toBeFalse();
+      });
+    });
+
+    it('hides 순별 참석 and 최근 활동 from a note_taker, in any case (#207)', () => {
+      ['note_taker', 'NOTE_TAKER'].forEach(role => {
+        const roles = withRoles([role]);
+        expect(roles.showsHomeBlock('groupAttendance')).toBeFalse();
+        expect(roles.showsHomeBlock('recentActivity')).toBeFalse();
+        expect(roles.showsHomeBlock('overview')).toBeTrue();
+        expect(roles.showsHomeBlock('upcomingEvents')).toBeTrue();
+      });
+    });
+
+    it('keeps every block for a note_taker who is also admin or pastor (#207)', () => {
+      ['ADMIN', 'pastor'].forEach(superRole => {
+        const roles = withRoles(['note_taker', superRole]);
+        expect(roles.showsHomeBlock('groupAttendance')).toBeTrue();
+        expect(roles.showsHomeBlock('recentActivity')).toBeTrue();
+      });
+    });
+
+    it('gives 총무 only 응답 대기, 일요일 순별 참석 현황 and 순별 체크인 (#211, #206)', () => {
+      ['general_operations_viewer', 'GENERAL_OPERATIONS_EDITOR'].forEach(role => {
+        const blocks = withRoles([role]).homeBlocks();
+        expect([...blocks]).withContext(role).toEqual(
+          jasmine.arrayWithExactContents(['awaitingRsvps', 'sundayGroupCounts', 'sundayCheckins']),
+        );
+      });
+    });
+
+    it('shows 일요일 순별 참석 현황 to admin and pastor but not to a 순장 or note_taker (#211)', () => {
+      expect(withRoles(['ADMIN']).showsHomeBlock('sundayGroupCounts')).toBeTrue();
+      expect(withRoles(['pastor']).showsHomeBlock('sundayGroupCounts')).toBeTrue();
+      expect(withRoles(['group_leader']).showsHomeBlock('sundayGroupCounts')).toBeFalse();
+      expect(withRoles(['note_taker']).showsHomeBlock('sundayGroupCounts')).toBeFalse();
+    });
+
+    it('shows 이번 주 순별 체크인 to 순장, 총무, admin and pastor only (#206)', () => {
+      ['group_leader', 'leader', 'general_operations_viewer', 'ADMIN', 'pastor'].forEach(role =>
+        expect(withRoles([role]).showsHomeBlock('sundayCheckins')).withContext(role).toBeTrue(),
+      );
+      ['NEWCOMER_VIEWER', 'NEWCOMER_EDITOR', 'note_taker', 'member'].forEach(role =>
+        expect(withRoles([role]).showsHomeBlock('sundayCheckins')).withContext(role).toBeFalse(),
+      );
+    });
+
+    it('keeps every block for a 총무 who is also admin (#211)', () => {
+      const roles = withRoles(['general_operations_viewer', 'ADMIN']);
+      expect(roles.showsHomeBlock('overview')).toBeTrue();
+      expect(roles.showsHomeBlock('recentActivity')).toBeTrue();
+      expect(roles.showsHomeBlock('sundayGroupCounts')).toBeTrue();
+    });
+
+    it('gives the 새가족 roles only 빠른 기록 (#202)', () => {
+      ['newcomer_viewer', 'NEWCOMER_EDITOR'].forEach(role => {
+        const blocks = withRoles([role]).homeBlocks();
+        expect([...blocks]).withContext(role).toEqual(['quickRecords']);
+      });
+    });
+
+    it('shows 빠른 기록 to admin and pastor but not to a 순장 or 총무 (#202)', () => {
+      expect(withRoles(['ADMIN']).showsHomeBlock('quickRecords')).toBeTrue();
+      expect(withRoles(['pastor']).showsHomeBlock('quickRecords')).toBeTrue();
+      expect(withRoles(['group_leader']).showsHomeBlock('quickRecords')).toBeFalse();
+      expect(withRoles(['general_operations_viewer']).showsHomeBlock('quickRecords')).toBeFalse();
+    });
+
+    it('keeps every block for a 새가족 role who is also admin (#202)', () => {
+      const roles = withRoles(['newcomer_editor', 'ADMIN']);
+      expect(roles.showsHomeBlock('overview')).toBeTrue();
+      expect(roles.showsHomeBlock('awaitingRsvps')).toBeTrue();
+      expect(roles.showsHomeBlock('quickRecords')).toBeTrue();
     });
 
     it('covers every registry entry — no block decides its own visibility', () => {

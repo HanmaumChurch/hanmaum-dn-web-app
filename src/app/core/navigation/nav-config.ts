@@ -33,7 +33,7 @@ export interface NavItem {
    */
   readonly feature: FeatureId;
   /**
-   * The screen behind this entry is not routed yet (e.g. analytics). The entry
+   * The screen behind this entry is not routed yet. The entry
    * stays here so the structure is complete
    * and reviewable; it is filtered out of the rendered navigation until the
    * route exists, because a nav item that lands on the `**` redirect is worse
@@ -62,9 +62,12 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   {
     labelKey: 'nav.groups.activity',
     items: [
+      { labelKey: 'nav.items.guide', feature: 'guide', icon: 'pi pi-building', route: '/guide' },
       { labelKey: 'nav.items.attendance', feature: 'attendance', icon: 'pi pi-check-square', route: '/attendance' },
       { labelKey: 'nav.items.eventRsvps', feature: 'eventRsvps', icon: 'pi pi-calendar-plus', route: '/event-rsvps' },
       { labelKey: 'nav.items.ministry', feature: 'ministry', icon: 'pi pi-sitemap', route: '/ministry' },
+      { labelKey: 'nav.items.serveOpportunities', feature: 'serveOpportunities', icon: 'pi pi-calendar-plus', route: '/serve/opportunities' },
+      { labelKey: 'nav.items.bulletins', feature: 'bulletin', icon: 'pi pi-book', route: '/bulletins' },
     ],
   },
   {
@@ -72,13 +75,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     items: [
       { labelKey: 'nav.items.announcements', feature: 'announcements', icon: 'pi pi-megaphone', route: '/announcements' },
       { labelKey: 'nav.items.archive', feature: 'archive', icon: 'pi pi-clock', route: '/archive' },
-      {
-        labelKey: 'nav.items.analytics',
-        icon: 'pi pi-chart-bar',
-        route: '/analytics',
-        feature: 'analytics',
-        pending: true,
-      },
+      { labelKey: 'nav.items.analytics', feature: 'analytics', icon: 'pi pi-chart-bar', route: '/analytics' },
     ],
   },
 ];

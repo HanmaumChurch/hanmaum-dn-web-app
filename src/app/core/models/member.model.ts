@@ -1,4 +1,5 @@
 import { UserTraining, MinistryHistory, SummaryTraining } from './member-activity.model';
+import type { NewcomerLifecycleStatus } from './newcomer.model';
 
 /** Lightweight DTO — used in list view */
 export interface MemberSummary {
@@ -10,7 +11,6 @@ export interface MemberSummary {
   baptism: Baptism | null;
   groupPublicId?: string | null;
   groupName: string | null;
-  churchRole?: string | null;
   role?: 'ADMIN' | 'MEMBER';
   updatedAt?: string;
   /** Latest completed training name (highest sort order), or null. */
@@ -25,6 +25,12 @@ export interface MemberSummary {
   isGroupLeader?: boolean;
   /** Day the member took over as group leader. Null/absent when isGroupLeader is false. */
   groupLeaderSince?: string | null;
+  /** How the record came in (#46): typed in by an admin, the 새가족 form, or an app sign-up. */
+  origin?: MemberOrigin;
+  /** Lifecycle of the 새가족 record behind it; null unless `origin` is NEWCOMER_FORM. */
+  newcomerStatus?: NewcomerLifecycleStatus | null;
+  /** True once an app account (Keycloak user) is linked to the record. */
+  appLinked?: boolean;
 }
 
 /** One 순장 tenure. `endDate` is null while it is still running. */
@@ -54,7 +60,6 @@ export interface Member {
   registrationDate: string | null;
   memberStatus: MemberStatus;
   role?: 'ADMIN' | 'MEMBER';
-  churchRole: string | null;
   /** publicId of the member's church group — used to pre-select the group on edit. */
   groupPublicId: string | null;
   groupName: string | null;
@@ -94,7 +99,6 @@ export interface CreateMemberRequest {
   city?: string;
   occupation?: string;
   registrationDate?: string;
-  churchRole?: string;
   /** publicId of the church group to assign. */
   groupPublicId?: string;
   profileImageUrl?: string;
@@ -117,7 +121,6 @@ export interface UpdateMemberRequest {
   occupation?: string;
   registrationDate?: string;
   memberStatus?: MemberStatus;
-  churchRole?: string;
   /** publicId of the church group to assign. */
   groupPublicId?: string;
   profileImageUrl?: string;
@@ -138,7 +141,15 @@ export interface ChurchGroupSummary {
   leaderSince?: string | null;
 }
 
+/** `MemberSummaryDto.origin` and the `origin` filter of `GET /v1/members` (#46). */
+export type MemberOrigin  = 'MANUAL' | 'NEWCOMER_FORM' | 'APP';
 export type MemberStatus = 'PENDING' | 'ACTIVE' | 'INACTIVE' | 'DELETED' | 'REJECTED';
+
+/** `GET /v1/members/count` (#207). */
+export interface MemberCountDto {
+  count: number;
+}
+
 export type Gender      = 'M' | 'F';
 export type Baptism     = 'UNBAPTIZED' | 'INFANT_BAPTIZED' | 'CONFIRMATION' | 'GENERAL_BAPTIZED';
 

@@ -29,6 +29,11 @@ yarn-error.log
 .sass-cache/
 /connect.lock
 /coverage
+/test-results
+/e2e/test-results
+/playwright-report
+/blob-report
+/playwright/.auth
 /libpeerconnection.log
 testem.log
 /typings
@@ -46,7 +51,7 @@ src/environments/environment.local.ts
 # Local tooling & docs (not tracked)
 .claude/
 .superpowers/
-AGENTS.md
 CONTRIBUTING.md
 design-specs/
-tasks/
+tasks/*
+!tasks/lessons.md

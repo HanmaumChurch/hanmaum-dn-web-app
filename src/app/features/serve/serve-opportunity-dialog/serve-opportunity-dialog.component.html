@@ -1,0 +1,205 @@
+<!-- Figma: 07 · Screens & Prototype › 단기 사역 › 사역 올리기 dialog -->
+<p-dialog
+  [visible]="visible()"
+  (visibleChange)="onVisibleChange($event)"
+  [modal]="true"
+  [closable]="!saving()"
+  [closeOnEscape]="true"
+  [dismissableMask]="true"
+  [style]="{ width: 'min(92vw, 560px)' }"
+  [draggable]="false"
+  [resizable]="false"
+  [pt]="dialogPt"
+>
+  <ng-template #header>
+    <h2 class="type-h3 text-ink-strong" data-testid="serve-dialog-title">{{ 'serve.dialog.header' | translate }}</h2>
+  </ng-template>
+
+  <form #formEl [formGroup]="form" tabindex="-1" [attr.aria-busy]="saving()"
+    class="flex flex-col gap-[var(--space-16)] outline-none" data-testid="serve-form" (ngSubmit)="submit()">
+    @if (failure(); as failure) {
+      <div
+        role="alert"
+        class="flex flex-col items-start gap-[var(--space-12)] rounded-[var(--radius-md)] bg-[var(--color-badge-deleted-bg)] p-[var(--space-12)]"
+        data-testid="serve-save-failure">
+        <p class="type-body-sm flex items-start gap-[var(--space-8)] text-[var(--color-badge-deleted-fg)]">
+          <i class="pi pi-times mt-[2px] shrink-0" aria-hidden="true"></i>
+          <span>{{ 'serve.dialog.failure.' + failure | translate }}</span>
+        </p>
+        @if (failure === 'unclear') {
+          <p-button
+            size="small"
+            severity="secondary"
+            [outlined]="true"
+            [label]="'serve.dialog.refreshList' | translate"
+            data-testid="serve-refresh-list"
+            (onClick)="refreshList.emit()" />
+        }
+      </div>
+    }
+
+    <p class="type-body text-ink-muted">{{ 'serve.dialog.intro' | translate }}</p>
+
+    <!-- 제목 -->
+    <div class="flex flex-col gap-[var(--space-4)]">
+      <label for="serve-title" class="type-caption text-ink-muted">
+        {{ 'serve.dialog.title' | translate }} <span class="text-[var(--color-badge-deleted-fg)]">*</span>
+      </label>
+      <textarea id="serve-title" pTextarea rows="1" [autoResize]="true" formControlName="title" class="w-full resize-none break-words [overflow-wrap:anywhere]" (keydown.enter)="$event.preventDefault()"
+        [placeholder]="'serve.dialog.titlePlaceholder' | translate"
+        [invalid]="invalid('title')" [attr.aria-invalid]="invalid('title')"></textarea>
+      @if (errorKey('title'); as key) {
+        <small class="type-caption flex items-center gap-[var(--space-4)] text-[var(--color-badge-deleted-fg)]" data-testid="serve-error-title">
+          <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>{{ key | translate: { max: tooLongMax('title') } }}
+        </small>
+      }
+    </div>
+
+    <!-- 카테고리 · 모집 인원 -->
+    <div class="grid grid-cols-1 gap-[var(--space-16)] sm:grid-cols-2">
+      <div class="flex min-w-0 flex-col gap-[var(--space-4)]">
+        <label for="serve-category" class="type-caption text-ink-muted">
+          {{ 'serve.dialog.category' | translate }} <span class="text-[var(--color-badge-deleted-fg)]">*</span>
+        </label>
+        <p-select
+          inputId="serve-category"
+          formControlName="category"
+          [options]="categoryOptions()"
+          optionLabel="label"
+          optionValue="value"
+          appendTo="body"
+          [placeholder]="'serve.dialog.categoryPlaceholder' | translate"
+          [invalid]="invalid('category')"
+          class="w-full"
+          data-testid="serve-category" />
+        @if (errorKey('category'); as key) {
+          <small class="type-caption flex items-center gap-[var(--space-4)] text-[var(--color-badge-deleted-fg)]" data-testid="serve-error-category">
+            <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>{{ key | translate }}
+          </small>
+        }
+      </div>
+      <div class="flex min-w-0 flex-col gap-[var(--space-4)]">
+        <label for="serve-capacity" class="type-caption text-ink-muted">
+          {{ 'serve.dialog.capacity' | translate }} <span class="text-[var(--color-badge-deleted-fg)]">*</span>
+        </label>
+        <input id="serve-capacity" pInputText formControlName="capacity" inputmode="numeric" class="w-full"
+          [placeholder]="'serve.dialog.capacityPlaceholder' | translate"
+          [invalid]="invalid('capacity')" [attr.aria-invalid]="invalid('capacity')" />
+        @if (errorKey('capacity'); as key) {
+          <small class="type-caption flex items-center gap-[var(--space-4)] text-[var(--color-badge-deleted-fg)]" data-testid="serve-error-capacity">
+            <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>{{ key | translate }}
+          </small>
+        }
+      </div>
+    </div>
+
+    <!-- 날짜 · 시간 (Berlin) -->
+    <div class="grid grid-cols-1 gap-[var(--space-16)] sm:grid-cols-2">
+      <div class="flex min-w-0 flex-col gap-[var(--space-4)]">
+        <label for="serve-date" class="type-caption text-ink-muted">
+          {{ 'serve.dialog.date' | translate }} <span class="text-[var(--color-badge-deleted-fg)]">*</span>
+        </label>
+        <p-datepicker
+          inputId="serve-date"
+          formControlName="date"
+          dateFormat="yy-mm-dd"
+          [showIcon]="true"
+          [readonlyInput]="true"
+          appendTo="body"
+          [invalid]="invalid('date')"
+          styleClass="w-full"
+          data-testid="serve-date" />
+      </div>
+      <div class="flex min-w-0 flex-col gap-[var(--space-4)]">
+        <label for="serve-time" class="type-caption text-ink-muted">
+          {{ 'serve.dialog.time' | translate }} <span class="text-[var(--color-badge-deleted-fg)]">*</span>
+        </label>
+        <input id="serve-time" pInputText formControlName="time" inputmode="text" autocomplete="off" class="w-full"
+          [placeholder]="'serve.dialog.timePlaceholder' | translate"
+          [invalid]="invalid('time')" [attr.aria-invalid]="invalid('time')" />
+      </div>
+    </div>
+    @if (errorKey('time'); as key) {
+      <small class="type-caption -mt-[var(--space-12)] flex items-center gap-[var(--space-4)] text-[var(--color-badge-deleted-fg)]" data-testid="serve-error-startsAt">
+        <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>{{ key | translate }}
+      </small>
+    }
+
+    <!-- 장소 · 담당자 -->
+    <div class="grid grid-cols-1 gap-[var(--space-16)] sm:grid-cols-2">
+      <div class="flex min-w-0 flex-col gap-[var(--space-4)]">
+        <label for="serve-location" class="type-caption text-ink-muted">
+          {{ 'serve.dialog.location' | translate }} <span class="text-[var(--color-badge-deleted-fg)]">*</span>
+        </label>
+        <textarea id="serve-location" pTextarea rows="1" [autoResize]="true" formControlName="location" class="w-full resize-none break-words [overflow-wrap:anywhere]" (keydown.enter)="$event.preventDefault()"
+          [invalid]="invalid('location')" [attr.aria-invalid]="invalid('location')"></textarea>
+        @if (errorKey('location'); as key) {
+          <small class="type-caption flex items-center gap-[var(--space-4)] text-[var(--color-badge-deleted-fg)]" data-testid="serve-error-location">
+            <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>{{ key | translate: { max: tooLongMax('location') } }}
+          </small>
+        }
+      </div>
+      <div class="flex min-w-0 flex-col gap-[var(--space-4)]">
+        <label for="serve-contact" class="type-caption text-ink-muted">
+          {{ 'serve.dialog.contactPerson' | translate }} <span class="text-[var(--color-badge-deleted-fg)]">*</span>
+        </label>
+        <textarea id="serve-contact" pTextarea rows="1" [autoResize]="true" formControlName="contactPerson" class="w-full resize-none break-words [overflow-wrap:anywhere]" (keydown.enter)="$event.preventDefault()"
+          [invalid]="invalid('contactPerson')" [attr.aria-invalid]="invalid('contactPerson')"></textarea>
+        @if (errorKey('contactPerson'); as key) {
+          <small class="type-caption flex items-center gap-[var(--space-4)] text-[var(--color-badge-deleted-fg)]" data-testid="serve-error-contactPerson">
+            <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>{{ key | translate: { max: tooLongMax('contactPerson') } }}
+          </small>
+        }
+      </div>
+    </div>
+
+    <!-- 신청 자격 -->
+    <div class="flex flex-col gap-[var(--space-4)]">
+      <span id="serve-eligibility-label" class="type-caption text-ink-muted">{{ 'serve.dialog.eligibility' | translate }}</span>
+      <app-segmented-control
+        [options]="eligibilityOptions()"
+        [value]="eligibility()"
+        (valueChange)="setEligibility($event)"
+        [disabled]="saving()"
+        [ariaLabel]="'serve.dialog.eligibility' | translate"
+        data-testid="serve-eligibility" />
+      @if (errorKey('eligibility'); as key) {
+        <small class="type-caption flex items-center gap-[var(--space-4)] text-[var(--color-badge-deleted-fg)]" data-testid="serve-error-eligibility">
+          <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>{{ key | translate }}
+        </small>
+      }
+    </div>
+
+    @if (needsQualification()) {
+      <div class="flex flex-col gap-[var(--space-4)]">
+        <label for="serve-qualification" class="type-caption text-ink-muted">
+          {{ 'serve.dialog.qualificationText' | translate }} <span class="text-[var(--color-badge-deleted-fg)]">*</span>
+        </label>
+        <textarea id="serve-qualification" pTextarea rows="2" formControlName="qualificationText" class="w-full"
+          [invalid]="invalid('qualificationText')" [attr.aria-invalid]="invalid('qualificationText')"></textarea>
+        @if (errorKey('qualificationText'); as key) {
+          <small class="type-caption flex items-center gap-[var(--space-4)] text-[var(--color-badge-deleted-fg)]" data-testid="serve-error-qualificationText">
+            <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>{{ key | translate: { max: tooLongMax('qualificationText') } }}
+          </small>
+        }
+      </div>
+    }
+
+    <!-- 설명 (선택) -->
+    <div class="flex flex-col gap-[var(--space-4)]">
+      <label for="serve-description" class="type-caption text-ink-muted">{{ 'serve.dialog.description' | translate }}</label>
+      <textarea id="serve-description" pTextarea rows="3" formControlName="description" class="min-h-[72px] w-full"
+        [invalid]="invalid('description')" [attr.aria-invalid]="invalid('description')"></textarea>
+      @if (errorKey('description'); as key) {
+        <small class="type-caption flex items-center gap-[var(--space-4)] text-[var(--color-badge-deleted-fg)]" data-testid="serve-error-description">
+          <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>{{ key | translate: { max: tooLongMax('description') } }}
+        </small>
+      }
+    </div>
+  </form>
+
+  <ng-template #footer>
+    <p-button [label]="'serve.dialog.cancel' | translate" severity="secondary" [outlined]="true" [disabled]="saving()" data-testid="serve-cancel" (onClick)="close()" />
+    <p-button [label]="'serve.dialog.save' | translate" [loading]="saving()" (onClick)="submit()" data-testid="serve-save" />
+  </ng-template>
+</p-dialog>

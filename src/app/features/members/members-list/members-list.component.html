@@ -92,6 +92,24 @@
       [options]="baptismOptions()"
       [value]="baptism()"
       (valueChange)="onBaptismChange($event)" />
+    <app-filter-select
+      appFilters
+      [label]="'members.filters.origin' | translate"
+      [options]="originOptions()"
+      [value]="origin()"
+      (valueChange)="onOriginChange($event)" />
+    <app-filter-select
+      appFilters
+      [label]="'members.filters.newcomerStatus' | translate"
+      [options]="newcomerStatusOptions()"
+      [value]="newcomerStatus()"
+      (valueChange)="onNewcomerStatusChange($event)" />
+    <app-filter-select
+      appFilters
+      [label]="'members.filters.appLinked' | translate"
+      [options]="appLinkedOptions()"
+      [value]="appLinked()"
+      (valueChange)="onAppLinkedChange($event)" />
     <!-- Figma DatePicker (605:147): 180px with its own calendar button, full width on phone. -->
     <div appFilters class="flex w-full items-center gap-[var(--space-4)] tablet:w-auto" data-testid="updated-range">
       <p-datepicker
@@ -210,14 +228,28 @@
                     class="pi pi-spinner pi-spin text-ink-muted"
                     [attr.aria-label]="'members.actions.approving' | translate"></i>
                 } @else if (selectingId() === member.publicId) {
-                  <p-select
-                    size="small"
-                    optionLabel="label"
-                    optionValue="value"
-                    [options]="groupOptions()"
-                    [placeholder]="'members.actions.selectGroupPlaceholder' | translate"
-                    [ariaLabel]="'members.actions.selectGroup' | translate"
-                    (onChange)="chooseGroup(member, $event.value)" />
+                  @let rowError = approveError()?.publicId === member.publicId ? approveError() : null;
+                  <span class="flex flex-col gap-[var(--space-4)]">
+                    <p-select
+                      appendTo="body"
+                      size="small"
+                      optionLabel="label"
+                      optionValue="value"
+                      [options]="groupOptions()"
+                      [placeholder]="'members.actions.selectGroupPlaceholder' | translate"
+                      [ariaLabel]="'members.actions.selectGroup' | translate"
+                      [invalid]="!!rowError"
+                      [pt]="{ label: { 'aria-invalid': rowError ? 'true' : null, 'aria-describedby': rowError ? 'approve-group-error-' + member.publicId : null } }"
+                      (onChange)="chooseGroup(member, $event.value)" />
+                    @if (rowError) {
+                      <small
+                        [id]="'approve-group-error-' + member.publicId"
+                        class="type-caption whitespace-normal text-[var(--color-badge-deleted-fg)]"
+                        data-testid="approve-group-error">
+                        {{ rowError.messageKey | translate }}
+                      </small>
+                    }
+                  </span>
                   <p-button
                     size="small"
                     severity="secondary"
