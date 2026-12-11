@@ -2193,6 +2193,22 @@
     "forbidden": "단기 사역을 볼 권한이 없습니다",
     "forbiddenHint": "권한이 필요하면 관리자에게 문의해 주세요.",
     "registrations": "{{count}}/{{capacity}}명",
+    "detail": {
+      "back": "목록으로 돌아가기",
+      "information": "사역 정보",
+      "participants": "참여자",
+      "participantsCount": "참여자 {{count}}/{{capacity}}명",
+      "empty": "아직 신청한 사람이 없습니다",
+      "emptyHint": "신청하면 여기에 이름이 표시됩니다.",
+      "loadFailed": "사역을 불러오지 못했습니다",
+      "participantsFailed": "참여자를 불러오지 못했습니다",
+      "notFound": "사역을 찾을 수 없습니다",
+      "notFoundHint": "삭제되었거나 존재하지 않는 사역입니다.",
+      "started": "이미 시작된 사역입니다",
+      "startedHint": "참여자 이름은 더 이상 볼 수 없습니다.",
+      "forbidden": "접근 권한이 없습니다",
+      "forbiddenHint": "관리자에게 권한을 요청해 주세요."
+    },
     "category": {
       "CLEANING": "청소·정리",
       "WORSHIP": "찬양·예배",
