@@ -279,12 +279,14 @@ describe('ChurchGroupsService', () => {
       const led: ChurchGroupSummary = { ...group1, leaderPublicId: 'L', leaderName: '서준' };
       const m = service.buildMatrix([], [led]);
       expect(m.divisions[0].groups[0].leader).toBe('서준');
+      expect(m.divisions[0].groups[0].leaderPublicId).toBe('L');
     });
 
     it('falls back to the member flagged isGroupLeader when the group has no leaderName', () => {
       const leader = makeMember({ publicId: 'L', groupPublicId: 'g1', lastName: '서', firstName: '준', isGroupLeader: true });
       const m = service.buildMatrix([leader], [group1]);
       expect(m.divisions[0].groups[0].leader).toBe('서준');
+      expect(m.divisions[0].groups[0].leaderPublicId).toBe('L');
     });
 
     it('omits the 순장 from the group body cells', () => {
@@ -299,6 +301,7 @@ describe('ChurchGroupsService', () => {
       const member = makeMember({ publicId: 'x', groupPublicId: 'g1' });
       const m = service.buildMatrix([member], [group1]);
       expect(m.divisions[0].groups[0].leader).toBe('');
+      expect(m.divisions[0].groups[0].leaderPublicId).toBeNull();
     });
 
     it('cell displayName is lastName+firstName', () => {

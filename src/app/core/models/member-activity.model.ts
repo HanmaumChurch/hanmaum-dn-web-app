@@ -86,6 +86,14 @@ export interface UserTraining {
   name: string;
   status: TrainingStatus;
   completedAt: string | null;   // ISO date 'YYYY-MM-DD', null unless completed
+  /** ISO date 'YYYY-MM-DD'. Absent on older payloads. */
+  startedOn?: string | null;
+  /** 신청일. ISO date 'YYYY-MM-DD'. Absent on older payloads. */
+  appliedOn?: string | null;
+  /** 양육자, as written in `user_training.mentor_name_raw`. */
+  mentorNameRaw?: string | null;
+  /** 기타. */
+  note?: string | null;
 }
 
 /** A single item in the `PUT /members/{id}/trainings` request body. */
@@ -93,6 +101,17 @@ export interface MemberTrainingItem {
   trainingPublicId: string;
   status: TrainingStatus;
   completedAt: string | null;
+  /**
+   * ISO date 'YYYY-MM-DD'. Omitted entirely when the form does not edit it,
+   * so the 청년 수정 PUT body stays unchanged.
+   */
+  startedOn?: string | null;
+  /** 신청일. Omitted when this caller does not edit it; null clears the column. */
+  appliedOn?: string | null;
+  /** 양육자. Omitted when this caller does not edit it; null clears the column. */
+  mentorNameRaw?: string | null;
+  /** 기타. Omitted when this caller does not edit it; null clears the column. */
+  note?: string | null;
 }
 
 /** A member's training as shown on the grid chip (`GET /members` → summary). */
@@ -108,6 +127,14 @@ export interface TrainingFormValue {
   /** Picked on a calendar (Figma 555:26766); any day, not pinned to the 1st. */
   completedAt: Date | null;
   status: TrainingStatus;
+  /** Local calendar date. Undefined means this form does not edit the start date. */
+  startedOn?: Date | null;
+  /** 신청일. Undefined means this form does not edit it. */
+  appliedOn?: Date | null;
+  /** 양육자. Undefined means this form does not edit it. Blank clears the column. */
+  mentorName?: string | null;
+  /** 기타. Undefined means this form does not edit it. Blank clears the column. */
+  note?: string | null;
 }
 
 // --- CATALOG LOOKUPS ---
@@ -259,7 +286,12 @@ export function mapUserTrainingToFormValue(
 ): TrainingFormValue | null {
   const entry = catalogEntryByName(catalog, ut.name);
   if (!entry) return null;
-  return { code: entry.code, completedAt: isoToLocalDate(ut.completedAt), status: ut.status };
+  return {
+    code: entry.code,
+    completedAt: isoToLocalDate(ut.completedAt),
+    status: ut.status,
+    startedOn: isoToLocalDate(ut.startedOn ?? null),
+  };
 }
 
 /** Maps an edit-form value + catalog to a PUT item, or null if it can't be resolved. */
@@ -271,7 +303,21 @@ export function mapFormValueToItem(
   if (!entry) return null;
   const completedAt =
     value.status === 'COMPLETED' ? localDateToIso(value.completedAt) : null;
-  return { trainingPublicId: entry.publicId, status: value.status, completedAt };
+  const item: MemberTrainingItem = { trainingPublicId: entry.publicId, status: value.status, completedAt };
+  // Undefined: the form never set the field — leave the key off the PUT body.
+  if (value.startedOn !== undefined) {
+    item.startedOn = localDateToIso(value.startedOn);
+  }
+  if (value.appliedOn !== undefined) {
+    item.appliedOn = localDateToIso(value.appliedOn);
+  }
+  if (value.mentorName !== undefined) {
+    item.mentorNameRaw = value.mentorName?.trim() || null;
+  }
+  if (value.note !== undefined) {
+    item.note = value.note?.trim() || null;
+  }
+  return item;
 }
 
 /** {month, year} → first-of-month ISO 'YYYY-MM-01', or null. Reuses the training helper. */

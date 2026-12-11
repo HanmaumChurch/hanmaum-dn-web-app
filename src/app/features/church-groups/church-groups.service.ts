@@ -129,6 +129,8 @@ export interface GroupColumn {
   division: string | null;
   name: string;
   leader: string;
+  /** publicId of the 순장, or null when the column has none. */
+  leaderPublicId: string | null;
   members: MatrixCell[];
 }
 
@@ -190,22 +192,26 @@ export class ChurchGroupsService {
       category: this.computeCategory(m),
     });
 
-    const leaderOf = (group: ChurchGroupSummary): string => {
-      if (group.leaderName) return group.leaderName;
-      const leader = members.find(
-        m => m.groupPublicId === group.publicId && m.isGroupLeader,
-      );
-      return leader ? leader.lastName + leader.firstName : '';
+    const leaderOf = (group: ChurchGroupSummary): Pick<GroupColumn, 'leader' | 'leaderPublicId'> => {
+      if (group.leaderName || group.leaderPublicId) {
+        return { leader: group.leaderName ?? '', leaderPublicId: group.leaderPublicId ?? null };
+      }
+      const flagged = members.find(m => m.groupPublicId === group.publicId && m.isGroupLeader);
+      return flagged
+        ? { leader: flagged.lastName + flagged.firstName, leaderPublicId: flagged.publicId }
+        : { leader: '', leaderPublicId: null };
     };
 
     // Every column comes from the church_groups table — including 새가족.
     const columns = new Map<string, GroupColumn>();
     for (const g of groups) {
+      const leader = leaderOf(g);
       columns.set(g.publicId, {
         publicId: g.publicId,
         division: g.division,
         name: g.name,
-        leader: leaderOf(g),
+        leader: leader.leader,
+        leaderPublicId: leader.leaderPublicId,
         members: [],
       });
     }

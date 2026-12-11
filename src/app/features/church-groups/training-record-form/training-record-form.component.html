@@ -1,0 +1,275 @@
+<div [class]="memberId() ? 'scroll-mt-[var(--space-16)]' : 'flex min-h-px flex-1 flex-col gap-gutter'">
+  @if (!memberId()) {
+    <app-page-header
+      hasBack
+      [eyebrow]="'groups.record.eyebrow' | translate"
+      [heading]="heading()"
+      [subtitle]="caption()"
+      (back)="goBack()" />
+  }
+
+  @if (loading()) {
+    <app-skeleton variant="card" />
+  } @else if (loadError()) {
+    <app-empty-state
+      variant="error"
+      [heading]="'groups.record.loadFailed' | translate"
+      [actionLabel]="'groups.record.retry' | translate"
+      actionIcon="pi pi-refresh"
+      (action)="reload()" />
+  } @else {
+    <section
+      [class]="memberId()
+        ? 'bg-surface border-line-subtle shadow-elevation-sm flex flex-col gap-[var(--space-16)] rounded-[var(--radius-lg)] border p-[var(--space-16)]'
+        : 'bg-surface border-line-subtle shadow-elevation-sm flex flex-col gap-[var(--space-16)] rounded-[var(--radius-lg)] border p-card'">
+      <div class="flex items-start justify-between gap-[var(--space-12)]">
+        <div class="flex min-w-0 flex-col gap-[var(--space-4)]">
+          <h2 class="type-h3 text-ink-strong">
+            @if (memberId()) {
+              {{ heading() }}
+            }
+            {{ 'groups.record.cardTitle' | translate }}
+          </h2>
+          @if (memberId() && (gender() || caption())) {
+            <p class="type-caption text-ink-muted flex items-center gap-[var(--space-4)] font-normal" data-testid="record-basics">
+              @if (gender(); as g) {
+                <i
+                  data-testid="record-gender"
+                  role="img"
+                  [attr.aria-label]="'groups.record.gender.' + g | translate"
+                  [class]="g === 'M'
+                    ? 'pi pi-mars text-[14px] leading-none text-[var(--blue-700)]'
+                    : 'pi pi-venus text-[14px] leading-none text-[var(--red-700)]'"></i>
+              }
+              @if (caption(); as line) {
+                <span>{{ line }}</span>
+              }
+            </p>
+          }
+        </div>
+        <p-button
+          type="button"
+          class="shrink-0"
+          size="small"
+          icon="pi pi-plus"
+          [label]="'groups.record.add' | translate"
+          [disabled]="records().length >= maxTrainings()"
+          (onClick)="addTraining()" />
+      </div>
+
+      @if (records().length === 0) {
+        <p class="type-body-sm text-ink-muted">{{ 'groups.record.emptyHeading' | translate }}</p>
+      } @else {
+        <ul class="record-list flex flex-col">
+          @for (row of records(); track row.code; let i = $index; let last = $last) {
+            <li
+              class="flex items-center gap-[var(--space-12)] py-[var(--space-12)]"
+              [class.border-line-subtle]="!last"
+              [class.border-b]="!last"
+              data-testid="record-row">
+              <span class="w-[120px] shrink-0 truncate text-[13px] font-semibold text-ink-strong">
+                {{ courseLabel(row.code) }}
+              </span>
+              <div class="record-fields" data-testid="record-fields">
+                  <span class="record-cell">
+                    <span class="type-caption text-ink-muted shrink-0 font-normal">{{ 'groups.record.appliedOn' | translate }}</span>
+                    <span class="record-value text-[13px] text-ink-strong">{{ displayDate(row.appliedOn) }}</span>
+                  </span>
+                  <span class="record-cell">
+                    <span class="type-caption text-ink-muted shrink-0 font-normal">{{ 'groups.record.startedOn' | translate }}</span>
+                    <span class="record-value text-[13px] text-ink-strong">{{ displayDate(row.startedOn) }}</span>
+                  </span>
+                  <span class="record-cell">
+                    <span class="type-caption text-ink-muted shrink-0 font-normal">{{ 'groups.record.completedAt' | translate }}</span>
+                    <span class="record-value text-[13px] text-ink-strong">{{ displayDate(row.completedAt) }}</span>
+                  </span>
+                  <span class="record-cell">
+                    <span class="type-caption text-ink-muted shrink-0 font-normal">{{ 'groups.record.status' | translate }}</span>
+                    <span [class]="'status-badge record-pill shrink-0 ' + statusClass(row.status)">
+                      {{ statusLabel(row.status) }}
+                    </span>
+                  </span>
+                  <span class="record-cell">
+                    @if (showsMentor(row.code)) {
+                      <span class="type-caption text-ink-muted shrink-0 font-normal">{{ mentorLabel() }}</span>
+                      <span class="record-value text-[13px] text-ink-strong" [attr.title]="row.mentorName">{{ displayText(row.mentorName) }}</span>
+                    } @else if (showsCohort(row.code)) {
+                      <span class="type-caption text-ink-muted shrink-0 font-normal">{{ 'groups.record.cohort' | translate }}</span>
+                      <span class="record-value text-[13px] text-ink-strong" [attr.title]="row.cohort">{{ displayText(row.cohort) }}</span>
+                    }
+                  </span>
+                  <span class="record-cell">
+                    <span class="type-caption text-ink-muted shrink-0 font-normal">{{ 'groups.record.note' | translate }}</span>
+                    <span class="record-value text-[13px] text-ink-strong" [attr.title]="row.note">{{ displayText(row.note) }}</span>
+                  </span>
+                </div>
+                <div class="flex shrink-0 items-center gap-[var(--space-8)]">
+                  <button
+                    type="button"
+                    class="record-action"
+                    [attr.aria-label]="'groups.record.edit' | translate"
+                    (click)="editTraining(i)">
+                    <i class="pi pi-pencil text-[16px]" aria-hidden="true"></i>
+                  </button>
+                  <button
+                    type="button"
+                    class="record-action record-action-danger"
+                    [attr.aria-label]="'groups.record.remove' | translate"
+                    (click)="confirmRemove(i)">
+                    <i class="pi pi-trash text-[16px]" aria-hidden="true"></i>
+                  </button>
+                </div>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <p-dialog
+      [visible]="editorMode() != null"
+      (visibleChange)="onEditorVisible($event)"
+      [modal]="true"
+      [draggable]="false"
+      [resizable]="false"
+      [style]="{ width: 'min(92vw, 960px)' }"
+      [pt]="dialogPt">
+      <ng-template #header>
+        <h2 class="type-h3 text-ink-strong" data-testid="record-editor-title">{{ editorTitle() }}</h2>
+      </ng-template>
+
+      <form
+        class="flex flex-col gap-[var(--space-16)]"
+        data-testid="record-editor"
+        [formGroup]="editor"
+        (ngSubmit)="saveEditor()">
+        <div class="grid grid-cols-1 gap-[var(--space-16)] tablet:grid-cols-2">
+          <div class="flex min-w-0 flex-col gap-[var(--space-4)]">
+            <label for="record-course" class="type-caption text-ink-muted font-normal">
+              {{ 'groups.record.course' | translate }}
+            </label>
+            <p-select
+              inputId="record-course"
+              formControlName="code"
+              [options]="availableTrainingOptions()"
+              optionLabel="label"
+              optionValue="value"
+              [ariaLabel]="'groups.record.course' | translate"
+              appendTo="body"
+              styleClass="w-full" />
+          </div>
+          <div class="flex min-w-0 flex-col gap-[var(--space-4)]">
+            <label for="record-status" class="type-caption text-ink-muted font-normal">
+              {{ 'groups.record.status' | translate }}
+            </label>
+            <p-select
+              inputId="record-status"
+              formControlName="status"
+              [options]="trainingStatusOptions()"
+              optionLabel="label"
+              optionValue="value"
+              [ariaLabel]="'groups.record.status' | translate"
+              appendTo="body"
+              styleClass="w-full" />
+          </div>
+        </div>
+        <div [class]="dateRowClass">
+          <div class="flex min-w-0 flex-col gap-[var(--space-4)]">
+            <label for="record-applied" class="type-caption text-ink-muted font-normal">
+              {{ 'groups.record.appliedOn' | translate }}
+            </label>
+            <p-datepicker
+              inputId="record-applied"
+              formControlName="appliedOn"
+              dateFormat="yy.mm.dd"
+              [showIcon]="true"
+              [ariaLabel]="'groups.record.appliedOn' | translate"
+              appendTo="body"
+              styleClass="w-full"
+              (onBlur)="commitTypedDate('appliedOn', $event)" />
+          </div>
+          <div class="flex min-w-0 flex-col gap-[var(--space-4)]">
+            <label for="record-started" class="type-caption text-ink-muted font-normal">
+              {{ 'groups.record.startedOn' | translate }}
+            </label>
+            <p-datepicker
+              inputId="record-started"
+              formControlName="startedOn"
+              dateFormat="yy.mm.dd"
+              [showIcon]="true"
+              [ariaLabel]="'groups.record.startedOn' | translate"
+              appendTo="body"
+              styleClass="w-full"
+              (onBlur)="commitTypedDate('startedOn', $event)" />
+          </div>
+          <div class="flex min-w-0 flex-col gap-[var(--space-4)]" data-testid="record-completed-field">
+            <label for="record-completed" class="type-caption text-ink-muted font-normal">
+              {{ 'groups.record.completedAt' | translate }}
+            </label>
+            <p-datepicker
+              inputId="record-completed"
+              formControlName="completedAt"
+              dateFormat="yy.mm.dd"
+              [showIcon]="true"
+              [ariaLabel]="'groups.record.completedAt' | translate"
+              appendTo="body"
+              styleClass="w-full"
+              (onBlur)="commitTypedDate('completedAt', $event)" />
+          </div>
+        </div>
+        <div [class]="noteRowClass()">
+          @if (editorShowsMentor()) {
+            <div class="flex min-w-0 flex-col gap-[var(--space-4)]">
+              <label for="record-mentor" class="type-caption text-ink-muted font-normal">
+                {{ mentorLabel() }}
+              </label>
+              <input
+                pInputText
+                id="record-mentor"
+                type="text"
+                class="w-full"
+                formControlName="mentorName"
+                [attr.aria-label]="mentorLabel()" />
+            </div>
+          }
+          @if (editorShowsCohort()) {
+            <div class="flex min-w-0 flex-col gap-[var(--space-4)]">
+              <label for="record-cohort" class="type-caption text-ink-muted font-normal">
+                {{ 'groups.record.cohort' | translate }}
+              </label>
+              <input
+                pInputText
+                id="record-cohort"
+                type="text"
+                class="w-full"
+                formControlName="cohort"
+                [attr.aria-label]="'groups.record.cohort' | translate" />
+            </div>
+          }
+          <div class="flex min-w-0 flex-col gap-[var(--space-4)]">
+            <label for="record-note" class="type-caption text-ink-muted font-normal">
+              {{ 'groups.record.note' | translate }}
+            </label>
+            <input pInputText id="record-note" type="text" class="w-full" formControlName="note" />
+          </div>
+        </div>
+      </form>
+
+      <ng-template #footer>
+        <p-button
+          type="button"
+          severity="secondary"
+          [outlined]="true"
+          [label]="'groups.record.cancel' | translate"
+          (onClick)="cancelEditor()" />
+        <p-button
+          type="button"
+          [loading]="saving()"
+          [label]="'groups.record.save' | translate"
+          (onClick)="saveEditor()" />
+      </ng-template>
+    </p-dialog>
+  }
+</div>
+
+<p-toast />
+<p-confirmDialog [style]="{ width: '400px', maxWidth: 'calc(100vw - 32px)' }" />

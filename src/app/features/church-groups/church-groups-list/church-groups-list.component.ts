@@ -8,6 +8,7 @@ import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
 
 import { ChurchGroupSummary } from '../../../core/models/member.model';
+import { SUPER_ROLES } from '../../../core/navigation/feature-access';
 import { RoleService } from '../../../core/services/role.service';
 import { BreakpointService } from '../../../core/ui/breakpoint.service';
 import { EmptyStateComponent } from '../../../core/ui/empty-state/empty-state.component';
@@ -21,6 +22,7 @@ import {
   TrainingTableComponent,
   TrainingTableDivision,
 } from '../../../core/ui/training-table/training-table.component';
+import { TrainingRecordFormComponent } from '../training-record-form/training-record-form.component';
 import { MEMBER_PILL_STAGES, MemberPillStage } from '../../../core/ui/variant-tokens';
 import {
   ChurchGroupMatrix,
@@ -56,7 +58,9 @@ export interface StageChip {
  * be shared. Filtering never hides a member: non-matching cells are greyed out.
  * With 예비순장 active, 제자반수료 cells become dashed candidates and a click
  * sets or clears 예비순장 — only for a role that may write 양육 (#214); everyone
- * else gets the plain filter. Chip counts and the hint count every division.
+ * else gets the plain filter. An admin or pastor otherwise opens the member
+ * record under the table, on this same page (`?record=`). Chip counts and the
+ * hint count every division.
  */
 @Component({
   selector: 'app-church-groups-list',
@@ -64,7 +68,7 @@ export interface StageChip {
   imports: [
     NgTemplateOutlet, TranslatePipe, ToastModule,
     EmptyStateComponent, FilterChipComponent, MemberPillComponent, PageHeaderComponent,
-    SegmentedControlComponent, SkeletonComponent, TrainingTableComponent,
+    SegmentedControlComponent, SkeletonComponent, TrainingTableComponent, TrainingRecordFormComponent,
   ],
   providers: [MessageService],
   templateUrl: './church-groups-list.component.html',
@@ -82,6 +86,9 @@ export class ChurchGroupsListComponent implements OnInit {
   readonly layout = inject(BreakpointService).current;
 
   readonly canWrite = computed(() => this.roles.canWrite('churchGroups'));
+
+  /** admin / pastor may open a member record from the table. training_editor may not. */
+  readonly canEditRecords = computed(() => this.roles.hasAnyRole(SUPER_ROLES));
 
   /** Recomputes the translated labels when the language changes. */
   private readonly lang = toSignal(this.translate.onLangChange);
@@ -117,6 +124,16 @@ export class ChurchGroupsListComponent implements OnInit {
 
   /** 예비순장 active for a writer: 제자반수료 cells can be promoted, 예비순장 cells cleared. */
   readonly assignMode = computed(() => this.stageFilter() === 'next-leader' && this.canWrite());
+
+  /**
+   * Member whose record is open under the table. Hidden for roles that may not
+   * edit, and while 예비순장 assignment is the click action.
+   */
+  readonly recordId = computed(() => {
+    if (!this.canEditRecords() || this.assignMode()) return null;
+    const id = this.queryParams()?.get('record');
+    return id ? id : null;
+  });
 
   readonly totalMembers = computed(() => this.cells().length);
   readonly groupCount = computed(() =>
@@ -222,7 +239,26 @@ export class ChurchGroupsListComponent implements OnInit {
   }
 
   onCellActivated(cell: TrainingTableCell): void {
-    if (this.assignMode() && cell.interactive && cell.id) this.toggleNextLeader(cell.id);
+    if (this.assignMode() && cell.interactive && cell.id) {
+      this.toggleNextLeader(cell.id);
+      return;
+    }
+    if (this.assignMode() || !this.canEditRecords() || !cell.id) return;
+    const record = this.recordId() === cell.id ? null : cell.id;
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { record },
+      queryParamsHandling: 'merge',
+    });
+  }
+
+  /** Drops `?record=` and leaves the stage filter where it is. */
+  closeRecord(): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { record: null },
+      queryParamsHandling: 'merge',
+    });
   }
 
   /**
@@ -268,13 +304,16 @@ export class ChurchGroupsListComponent implements OnInit {
   private leaderCell(group: GroupColumn): TrainingTableCell | null {
     if (!group.leader) return null;
     const filter = this.stageFilter();
+    const id = group.leaderPublicId;
+    const interactive = this.canEditRecords() && !this.assignMode() && id !== null;
     return {
-      id: null,
+      id,
       label: group.leader,
       stage: LEADER_STAGE,
       stageLabel: this.stageLabel(LEADER_STAGE),
       state: filter && filter !== LEADER_STAGE ? 'dimmed' : 'default',
-      interactive: false,
+      interactive,
+      actionLabel: interactive ? this.editAction(group.leader) : undefined,
     };
   }
 
@@ -287,19 +326,28 @@ export class ChurchGroupsListComponent implements OnInit {
       stageLabel: this.stageLabel(stage),
     };
     const filter = this.stageFilter();
-    if (!filter) return { ...base, state: 'default', interactive: false };
-    if (this.assignMode() && stage === 'discipleship') {
-      return { ...base, state: 'candidate', interactive: true, actionLabel: this.action('assign', cell) };
+    if (this.assignMode()) {
+      if (stage === 'discipleship') {
+        return { ...base, state: 'candidate', interactive: true, actionLabel: this.action('assign', cell) };
+      }
+      if (stage === filter) {
+        return { ...base, state: 'default', interactive: true, actionLabel: this.action('unassign', cell) };
+      }
+      return { ...base, state: 'dimmed', interactive: false };
     }
-    if (stage === filter) {
-      const assign = this.assignMode();
-      return { ...base, state: 'default', interactive: assign, actionLabel: assign ? this.action('unassign', cell) : undefined };
+    const state = filter && stage !== filter ? 'dimmed' : 'default';
+    if (this.canEditRecords()) {
+      return { ...base, state, interactive: true, actionLabel: this.editAction(cell.displayName) };
     }
-    return { ...base, state: 'dimmed', interactive: false };
+    return { ...base, state, interactive: false };
   }
 
   private action(kind: 'assign' | 'unassign', cell: MatrixCell): string {
     return this.translate.instant(`groups.action.${kind}`, { name: cell.displayName });
+  }
+
+  private editAction(name: string): string {
+    return this.translate.instant('groups.action.edit', { name });
   }
 
   private stageLabel(stage: MemberPillStage): string {

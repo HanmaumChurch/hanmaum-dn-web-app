@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { FeatureId } from '../navigation/feature-access';
+import { FeatureId, SUPER_ROLES } from '../navigation/feature-access';
 import { RoleService } from '../services/role.service';
 
 /**
@@ -14,4 +14,9 @@ export function featureGuard(feature: FeatureId, mode: 'read' | 'write' = 'read'
     const granted = mode === 'write' ? roles.canWrite(feature) : roles.canRead(feature);
     return granted || inject(Router).createUrlTree(['/forbidden']);
   };
+}
+
+/** 양육 기록 edit page: only `admin` and `pastor`, not the 양육팀 roles. */
+export function superRoleGuard(): CanActivateFn {
+  return () => inject(RoleService).hasAnyRole(SUPER_ROLES) || inject(Router).createUrlTree(['/forbidden']);
 }
