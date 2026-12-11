@@ -95,38 +95,44 @@ test('Serve opportunities', async ({ page, st }) => {
   await visible('serve-toast', page.getByText('Opportunity posted.', { exact: true }));
   await count('serve-row-after-save', page.getByTestId('serve-row'), 2);
   await visible('serve-row-new', page.getByTestId('serve-row').getByText('Church cleanup', { exact: true }));
-});
 
-test('Read the participants of an existing serve opportunity', async ({ page, st }) => {
-  await login(page, st);
-  const listResponse = page.waitForResponse(response =>
-    response.request().method() === 'GET' && new URL(response.url()).pathname === '/api/v1/serve/opportunities');
-  await openFromNav(page, 'Short-term serve', '/serve/opportunities');
-  const list = await listResponse;
-  test.skip(list.status() === 403, 'The staging tester has no access to the serve list.');
-  expect(list.ok()).toBe(true);
-  const { data: items } = await list.json() as { data: Opportunity[] };
-  const opportunity = items.find(item => item.registrationCount > 0) ?? items[0];
-  test.skip(!opportunity, 'No upcoming serve opportunities exist on staging.');
+  await page.unroute('**/api/v1/serve/opportunities');
+  await test.step('Read participants from staging when the tester has an upcoming opportunity', async () => {
+    const listResponse = page.waitForResponse(response =>
+      response.request().method() === 'GET' && new URL(response.url()).pathname === '/api/v1/serve/opportunities');
+    await page.reload();
+    const list = await listResponse;
+    if (list.status() === 403) {
+      test.info().annotations.push({ type: 'live data unavailable', description: 'The staging tester cannot read the serve list.' });
+      return;
+    }
+    expect(list.ok()).toBe(true);
+    const { data: items } = await list.json() as { data: Opportunity[] };
+    const opportunity = items.find(item => item.registrationCount > 0) ?? items[0];
+    if (!opportunity) {
+      test.info().annotations.push({ type: 'live data unavailable', description: 'No upcoming serve opportunities exist on staging.' });
+      return;
+    }
 
-  const participantsResponse = page.waitForResponse(response =>
-    response.request().method() === 'GET' && new URL(response.url()).pathname
-      === `/api/v1/serve/opportunities/admin/${opportunity.publicId}/registrations`);
-  const row = page.locator(`[data-serve-opportunity="${opportunity.publicId}"]`);
-  await row.getByRole('link').press('Enter');
-  const participants = await participantsResponse;
-  expect(participants.status()).toBe(200);
-  expect(participants.headers()['cache-control']).toContain('no-store');
-  const { data } = await participants.json() as { data: { name: string }[] };
+    const participantsResponse = page.waitForResponse(response =>
+      response.request().method() === 'GET' && new URL(response.url()).pathname
+        === `/api/v1/serve/opportunities/admin/${opportunity.publicId}/registrations`);
+    const row = page.locator(`[data-serve-opportunity="${opportunity.publicId}"]`);
+    await row.getByRole('link').press('Enter');
+    const participants = await participantsResponse;
+    expect(participants.status()).toBe(200);
+    expect(participants.headers()['cache-control']).toContain('no-store');
+    const { data } = await participants.json() as { data: { name: string }[] };
 
-  await expect(page).toHaveURL(new RegExp(`/serve/opportunities/${opportunity.publicId}$`));
-  const card = page.getByTestId('serve-participants');
-  await expect(card.getByRole('heading', { name: `Participants ${data.length}/${opportunity.capacity}` })).toBeVisible();
-  const names = card.getByTestId('serve-participant').locator('span.type-body');
-  await expect(names).toHaveCount(data.length);
-  // Compare in memory so member names never appear in assertion output.
-  const rendered = await names.allTextContents();
-  expect(rendered.every((name, index) => name.trim() === data[index].name)).toBe(true);
-  await page.getByRole('button', { name: 'Back to opportunities', exact: true }).click();
-  await expect(page).toHaveURL(/\/serve\/opportunities$/);
+    await expect(page).toHaveURL(new RegExp(`/serve/opportunities/${opportunity.publicId}$`));
+    const card = page.getByTestId('serve-participants');
+    await expect(card.getByRole('heading', { name: `Participants ${data.length}/${opportunity.capacity}` })).toBeVisible();
+    const names = card.getByTestId('serve-participant').locator('span.type-body');
+    await expect(names).toHaveCount(data.length);
+    // Compare in memory so member names never appear in assertion output.
+    const rendered = await names.allTextContents();
+    expect(rendered.every((name, index) => name.trim() === data[index].name)).toBe(true);
+    await page.getByRole('button', { name: 'Back to opportunities', exact: true }).click();
+    await expect(page).toHaveURL(/\/serve\/opportunities$/);
+  });
 });
