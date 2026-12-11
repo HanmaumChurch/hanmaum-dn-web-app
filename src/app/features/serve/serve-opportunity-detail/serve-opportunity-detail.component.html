@@ -1,0 +1,140 @@
+<div class="[overflow-wrap:anywhere]">
+  @let view = state();
+  <app-page-header
+    hasBack
+    [backLabel]="'serve.detail.back' | translate"
+    [eyebrow]="'serve.eyebrow' | translate"
+    [heading]="view.kind === 'loaded' ? view.detail.title : ('serve.title' | translate)"
+    [subtitle]="view.kind === 'loaded' ? startsAt() + ' · ' + view.detail.location : undefined"
+    (back)="goBack()" />
+
+  @switch (view.kind) {
+    @case ('loading') {
+      <div aria-busy="true"><app-skeleton variant="card" /></div>
+    }
+    @case ('forbidden') {
+      <app-empty-state
+        variant="error"
+        iconClass="pi pi-ban"
+        [heading]="'serve.detail.forbidden' | translate"
+        [description]="'serve.detail.forbiddenHint' | translate"
+        data-testid="serve-detail-forbidden" />
+    }
+    @case ('notFound') {
+      <app-empty-state
+        variant="error"
+        [heading]="'serve.detail.notFound' | translate"
+        [description]="'serve.detail.notFoundHint' | translate"
+        [actionLabel]="'serve.detail.back' | translate"
+        (action)="goBack()" />
+    }
+    @case ('failed') {
+      <app-empty-state
+        variant="error"
+        [heading]="'serve.detail.loadFailed' | translate"
+        [description]="'serve.loadFailedHint' | translate"
+        [actionLabel]="'serve.retry' | translate"
+        (action)="load()" />
+    }
+    @case ('loaded') {
+      @let detail = view.detail;
+      @let registrations = view.registrations;
+      <div class="grid items-start gap-gutter md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <section
+          class="bg-surface border-line-subtle shadow-elevation-sm flex min-w-0 flex-col gap-[var(--space-16)] rounded-[var(--radius-lg)] border p-card"
+          [attr.aria-label]="'serve.detail.information' | translate">
+          <app-section-header [heading]="'serve.detail.information' | translate" />
+          <dl class="flex flex-col gap-[var(--space-12)]">
+            <div class="flex flex-col gap-[var(--space-4)]">
+              <dt class="type-overline text-ink-muted">{{ 'serve.dialog.date' | translate }}</dt>
+              <dd class="type-body text-ink">{{ startsAt() }}</dd>
+            </div>
+            <div class="flex flex-col gap-[var(--space-4)]">
+              <dt class="type-overline text-ink-muted">{{ 'serve.dialog.location' | translate }}</dt>
+              <dd class="type-body text-ink">{{ detail.location }}</dd>
+            </div>
+            <div class="flex flex-col gap-[var(--space-4)]">
+              <dt class="type-overline text-ink-muted">{{ 'serve.dialog.contactPerson' | translate }}</dt>
+              <dd class="type-body text-ink">{{ detail.contactPerson }}</dd>
+            </div>
+            <div class="flex flex-col gap-[var(--space-4)]">
+              <dt class="type-overline text-ink-muted">{{ 'serve.dialog.category' | translate }}</dt>
+              <dd class="type-body text-ink">{{ 'serve.category.' + detail.category | translate }}</dd>
+            </div>
+            <div class="flex flex-col gap-[var(--space-4)]">
+              <dt class="type-overline text-ink-muted">{{ 'serve.dialog.eligibility' | translate }}</dt>
+              <dd class="type-body text-ink">{{ 'serve.eligibility.' + detail.eligibility | translate }}</dd>
+            </div>
+            @if (detail.qualificationText?.trim(); as qualification) {
+              <div class="flex flex-col gap-[var(--space-4)]">
+                <dt class="type-overline text-ink-muted">{{ 'serve.dialog.qualificationText' | translate }}</dt>
+                <dd class="type-body text-ink whitespace-pre-wrap">{{ qualification }}</dd>
+              </div>
+            }
+            @if (detail.description?.trim(); as description) {
+              <div class="flex flex-col gap-[var(--space-4)]">
+                <dt class="type-overline text-ink-muted">{{ 'serve.dialog.description' | translate }}</dt>
+                <dd class="type-body text-ink whitespace-pre-wrap">{{ description }}</dd>
+              </div>
+            }
+          </dl>
+        </section>
+
+        <section
+          class="bg-surface border-line-subtle shadow-elevation-sm flex min-w-0 flex-col gap-[var(--space-16)] rounded-[var(--radius-lg)] border p-card"
+          [attr.aria-label]="'serve.detail.participants' | translate"
+          [attr.aria-busy]="registrations.kind === 'loading'"
+          data-testid="serve-participants">
+          @if (registrations.kind === 'loaded') {
+            <app-section-header
+              [heading]="'serve.detail.participantsCount' | translate: { count: registrations.entries.length, capacity: detail.capacity }" />
+          } @else {
+            <app-section-header [heading]="'serve.detail.participants' | translate" />
+          }
+          @switch (registrations.kind) {
+            @case ('loading') {
+              <div class="flex flex-col gap-[var(--space-24)] py-[var(--space-16)]">
+                <app-skeleton width="55%" />
+                <app-skeleton width="42%" />
+                <app-skeleton width="49%" />
+              </div>
+            }
+            @case ('started') {
+              <app-empty-state
+                [heading]="'serve.detail.started' | translate"
+                [description]="'serve.detail.startedHint' | translate"
+                [actionLabel]="'serve.detail.back' | translate"
+                (action)="goBack()" />
+            }
+            @case ('failed') {
+              <app-empty-state
+                variant="error"
+                [heading]="'serve.detail.participantsFailed' | translate"
+                [description]="'serve.loadFailedHint' | translate"
+                [actionLabel]="'serve.retry' | translate"
+                (action)="load()" />
+            }
+            @case ('loaded') {
+              @if (registrations.entries.length) {
+                <ul>
+                  @for (entry of registrations.entries; track entry.memberPublicId) {
+                    <li
+                      class="border-line-subtle flex items-center gap-[var(--space-12)] border-b py-[var(--space-12)]"
+                      data-testid="serve-participant">
+                      <app-avatar decorative [name]="entry.name" />
+                      <span class="type-body text-ink min-w-0">{{ entry.name }}</span>
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <app-empty-state
+                  [heading]="'serve.detail.empty' | translate"
+                  [description]="'serve.detail.emptyHint' | translate" />
+              }
+            }
+          }
+        </section>
+      </div>
+    }
+  }
+</div>

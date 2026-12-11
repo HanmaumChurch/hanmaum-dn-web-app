@@ -2193,6 +2193,22 @@
     "forbidden": "You do not have access to short-term serve",
     "forbiddenHint": "Ask an administrator if you need access.",
     "registrations": "{{count}}/{{capacity}}",
+    "detail": {
+      "back": "Back to opportunities",
+      "information": "Opportunity information",
+      "participants": "Participants",
+      "participantsCount": "Participants {{count}}/{{capacity}}",
+      "empty": "No one has signed up yet",
+      "emptyHint": "Names will appear here when people sign up.",
+      "loadFailed": "Could not load the opportunity",
+      "participantsFailed": "Could not load participants",
+      "notFound": "Opportunity not found",
+      "notFoundHint": "This opportunity may have been removed.",
+      "started": "This opportunity has already started",
+      "startedHint": "Participant names are no longer available.",
+      "forbidden": "Access denied",
+      "forbiddenHint": "Ask an administrator if you need access."
+    },
     "category": {
       "CLEANING": "Cleaning",
       "WORSHIP": "Worship",
