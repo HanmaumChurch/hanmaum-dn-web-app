@@ -6,8 +6,8 @@ import { ConfirmationService, MessageService } from 'primeng/api';
 import { of, throwError } from 'rxjs';
 
 import { MemberTrainingItem, TrainingCatalogEntry, UserTraining } from '../../../core/models/member-activity.model';
-import { Member } from '../../../core/models/member.model';
 import { MemberService } from '../../members/member.service';
+import { ChurchGroupsService, TrainingRecord } from '../church-groups.service';
 import { TrainingRecordFormComponent, ageInYears } from './training-record-form.component';
 
 const KO = {
@@ -106,7 +106,7 @@ const MEMBER = {
   birthDate: '1994-06-01',
   groupName: '믿음',
   trainings: TRAININGS,
-} as Member;
+} as TrainingRecord;
 
 describe('ageInYears', () => {
   const today = new Date(2026, 11, 8);
@@ -130,16 +130,18 @@ describe('TrainingRecordFormComponent', () => {
     queryParamMap: convertToParamMap({}),
   };
   let memberService: jasmine.SpyObj<MemberService>;
+  let groups: jasmine.SpyObj<ChurchGroupsService>;
 
   beforeEach(() => {
     routeSnapshot.paramMap = convertToParamMap({ publicId: 'm1' });
     routeSnapshot.queryParamMap = convertToParamMap({});
-    memberService = jasmine.createSpyObj<MemberService>('MemberService', [
-      'getMember', 'getTrainingCatalog', 'replaceMemberTrainings',
-    ]);
-    memberService.getMember.and.returnValue(of(MEMBER));
+    memberService = jasmine.createSpyObj<MemberService>('MemberService', ['getTrainingCatalog']);
     memberService.getTrainingCatalog.and.returnValue(of(CATALOG));
-    memberService.replaceMemberTrainings.and.returnValue(of(MEMBER));
+    groups = jasmine.createSpyObj<ChurchGroupsService>('ChurchGroupsService', [
+      'getTrainingRecord', 'replaceTrainingRecord',
+    ]);
+    groups.getTrainingRecord.and.returnValue(of(MEMBER));
+    groups.replaceTrainingRecord.and.returnValue(of(MEMBER));
 
     TestBed.configureTestingModule({
       imports: [TrainingRecordFormComponent],
@@ -148,6 +150,7 @@ describe('TrainingRecordFormComponent', () => {
         provideNoopAnimations(),
         provideTranslateService({ fallbackLang: 'ko' }),
         { provide: MemberService, useValue: memberService },
+        { provide: ChurchGroupsService, useValue: groups },
         { provide: ActivatedRoute, useValue: { snapshot: routeSnapshot } },
       ],
     });
@@ -238,7 +241,7 @@ describe('TrainingRecordFormComponent', () => {
   });
 
   it('shows a red venus icon for a sister', () => {
-    memberService.getMember.and.returnValue(of({ ...MEMBER, gender: 'F' }));
+    groups.getTrainingRecord.and.returnValue(of({ ...MEMBER, gender: 'F' }));
     const fixture = TestBed.createComponent(TrainingRecordFormComponent);
     fixture.componentRef.setInput('memberId', 'm1');
     fixture.detectChanges();
@@ -282,7 +285,7 @@ describe('TrainingRecordFormComponent', () => {
   });
 
   it('opens 양육 추가 in the same dialog', () => {
-    memberService.getMember.and.returnValue(of({ ...MEMBER, trainings: [TRAININGS[1]] }));
+    groups.getTrainingRecord.and.returnValue(of({ ...MEMBER, trainings: [TRAININGS[1]] }));
     const fixture = render();
     fixture.componentInstance.addTraining();
     fixture.detectChanges();
@@ -366,14 +369,14 @@ describe('TrainingRecordFormComponent', () => {
     fixture.componentInstance.confirmRemove(0);
 
     expect(fixture.componentInstance.records().length).toBe(2);
-    expect(memberService.replaceMemberTrainings).not.toHaveBeenCalled();
+    expect(groups.replaceTrainingRecord).not.toHaveBeenCalled();
     const options = spy.calls.mostRecent().args[0];
     expect(options.acceptButtonStyleClass).toBe('p-button-danger');
     expect(options.header).toBe('양육 삭제');
     expect(options.message).toContain('큐베세');
     options.accept?.();
 
-    expect(memberService.replaceMemberTrainings).toHaveBeenCalledOnceWith('m1', [
+    expect(groups.replaceTrainingRecord).toHaveBeenCalledOnceWith('m1', [
       {
         trainingPublicId: 'p-ONE_ON_ONE',
         status: 'IN_PROGRESS',
@@ -400,7 +403,7 @@ describe('TrainingRecordFormComponent', () => {
 
     expect(fixture.componentInstance.editorMode()).toBeNull();
     expect(fixture.componentInstance.records().length).toBe(2);
-    expect(memberService.replaceMemberTrainings).not.toHaveBeenCalled();
+    expect(groups.replaceTrainingRecord).not.toHaveBeenCalled();
     expect(closed).not.toHaveBeenCalled();
   });
 
@@ -415,7 +418,7 @@ describe('TrainingRecordFormComponent', () => {
 
     fixture.componentInstance.saveEditor();
 
-    expect(memberService.replaceMemberTrainings).toHaveBeenCalledOnceWith('m1', [
+    expect(groups.replaceTrainingRecord).toHaveBeenCalledOnceWith('m1', [
       {
         trainingPublicId: 'p-QT_BASIC_SEMINAR',
         status: 'COMPLETED',
@@ -444,14 +447,14 @@ describe('TrainingRecordFormComponent', () => {
     fixture.componentInstance.saveEditor();
     expect(fixture.componentInstance.records()[1].mentorName).toBe('김양육');
     expect(fixture.componentInstance.records()[0].mentorName).toBe('');
-    const second = memberService.replaceMemberTrainings.calls.mostRecent().args[1] as MemberTrainingItem[];
+    const second = groups.replaceTrainingRecord.calls.mostRecent().args[1] as MemberTrainingItem[];
     expect(second[1].mentorNameRaw).toBe('김양육');
     expect(second[0].mentorNameRaw).toBeUndefined();
     expect(navigate).not.toHaveBeenCalled();
   });
 
   it('loads 신청일, 양육자, and 기타 from the member and writes them back', () => {
-    memberService.getMember.and.returnValue(of({
+    groups.getTrainingRecord.and.returnValue(of({
       ...MEMBER,
       trainings: [{
         ...TRAININGS[1],
@@ -476,7 +479,7 @@ describe('TrainingRecordFormComponent', () => {
     fixture.componentInstance.editor.get('note')!.setValue('');
     fixture.componentInstance.saveEditor();
 
-    expect(memberService.replaceMemberTrainings).toHaveBeenCalledOnceWith('m1', [
+    expect(groups.replaceTrainingRecord).toHaveBeenCalledOnceWith('m1', [
       {
         trainingPublicId: 'p-ONE_ON_ONE',
         status: 'IN_PROGRESS',
@@ -490,7 +493,7 @@ describe('TrainingRecordFormComponent', () => {
   });
 
   it('stays on the editor and toasts when the PUT fails', () => {
-    memberService.replaceMemberTrainings.and.returnValue(throwError(() => new Error('500')));
+    groups.replaceTrainingRecord.and.returnValue(throwError(() => new Error('500')));
     const fixture = render();
     const messages = fixture.debugElement.injector.get(MessageService);
     spyOn(messages, 'add');
@@ -499,7 +502,7 @@ describe('TrainingRecordFormComponent', () => {
 
     fixture.componentInstance.saveEditor();
 
-    expect(memberService.replaceMemberTrainings).toHaveBeenCalled();
+    expect(groups.replaceTrainingRecord).toHaveBeenCalled();
     expect(fixture.componentInstance.editorMode()).toBe(1);
     expect(fixture.componentInstance.records()[1].status).toBe('IN_PROGRESS');
     expect(messages.add).toHaveBeenCalledWith(jasmine.objectContaining({
@@ -520,7 +523,7 @@ describe('TrainingRecordFormComponent', () => {
 
     fixture.componentInstance.saveEditor();
 
-    const saved = memberService.replaceMemberTrainings.calls.mostRecent().args[1] as MemberTrainingItem[];
+    const saved = groups.replaceTrainingRecord.calls.mostRecent().args[1] as MemberTrainingItem[];
     expect(saved[0].startedOn).toBe('2024-03-02');
     expect(saved[0].completedAt).toBe('2024-06-01');
   });
@@ -532,7 +535,7 @@ describe('TrainingRecordFormComponent', () => {
 
     fixture.componentInstance.goBack();
 
-    expect(memberService.replaceMemberTrainings).not.toHaveBeenCalled();
+    expect(groups.replaceTrainingRecord).not.toHaveBeenCalled();
     expect(navigate).toHaveBeenCalledOnceWith(['/church-groups'], { queryParams: { stage: 'qbs' } });
   });
 });

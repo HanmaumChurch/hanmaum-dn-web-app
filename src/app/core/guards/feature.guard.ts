@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { FeatureId, SUPER_ROLES } from '../navigation/feature-access';
+import { FeatureId } from '../navigation/feature-access';
 import { RoleService } from '../services/role.service';
 
 /**
@@ -16,7 +16,10 @@ export function featureGuard(feature: FeatureId, mode: 'read' | 'write' = 'read'
   };
 }
 
-/** 양육 기록 edit page: only `admin` and `pastor`, not the 양육팀 roles. */
-export function superRoleGuard(): CanActivateFn {
-  return () => inject(RoleService).hasAnyRole(SUPER_ROLES) || inject(Router).createUrlTree(['/forbidden']);
+/**
+ * 양육 기록: admin, pastor, and training_editor. A training_viewer may open the
+ * table and is sent to /forbidden if a route uses this guard for the record.
+ */
+export function trainingRecordGuard(): CanActivateFn {
+  return () => inject(RoleService).canWrite('churchGroups') || inject(Router).createUrlTree(['/forbidden']);
 }

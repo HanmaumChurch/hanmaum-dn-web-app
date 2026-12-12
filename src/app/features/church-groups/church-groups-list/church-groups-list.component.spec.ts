@@ -91,18 +91,19 @@ describe('ChurchGroupsListComponent', () => {
   let service: jasmine.SpyObj<ChurchGroupsService>;
   let queryParamMap: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
   let canWrite: boolean;
-  let canEdit: boolean;
   let breakpoint: ReturnType<typeof signal<Breakpoint>>;
 
   beforeEach(() => {
     canWrite = true;
-    canEdit = false;
     breakpoint = signal<Breakpoint>('desktop');
     service = jasmine.createSpyObj<ChurchGroupsService>('ChurchGroupsService', [
-      'loadDashboardData', 'buildMatrix', 'setNextGroupLeader',
+      'loadDashboardData', 'buildMatrix', 'setNextGroupLeader', 'getTrainingRecord', 'replaceTrainingRecord',
     ]);
     service.loadDashboardData.and.returnValue(of({ members: MEMBERS, groups: GROUPS }));
     service.buildMatrix.and.callFake(fakeMatrix);
+    service.getTrainingRecord.and.returnValue(of({
+      publicId: 'b', lastName: '이', firstName: '영희', gender: null, birthDate: null, groupName: '온유', trainings: [],
+    }));
     queryParamMap = new BehaviorSubject(convertToParamMap({}));
 
     TestBed.configureTestingModule({
@@ -119,7 +120,7 @@ describe('ChurchGroupsListComponent', () => {
             getTrainingCatalog: () => of([]),
           },
         },
-        { provide: RoleService, useValue: { canWrite: () => canWrite, hasAnyRole: () => canEdit } },
+        { provide: RoleService, useValue: { canWrite: () => canWrite } },
         { provide: BreakpointService, useValue: { current: breakpoint.asReadonly() } },
       ],
     });
@@ -165,7 +166,7 @@ describe('ChurchGroupsListComponent', () => {
 
   it('shows every cell in its default state without a filter', () => {
     const c = render().componentInstance;
-    expect(cells(c, 'g1')).toEqual([['a', 'default', false], ['b', 'default', false], ['c', 'default', false]]);
+    expect(cells(c, 'g1')).toEqual([['a', 'default', true], ['b', 'default', true], ['c', 'default', true]]);
     expect(c.filterHint()).toBeNull();
   });
 
@@ -173,14 +174,14 @@ describe('ChurchGroupsListComponent', () => {
     const c = render().componentInstance;
     const columns = c.divisions().flatMap(d => d.columns);
     expect(columns.find(col => col.key === 'g1')!.leader).toEqual(jasmine.objectContaining({
-      label: '김유람', stage: 'discipleship', state: 'default', interactive: false,
+      label: '김유람', stage: 'discipleship', state: 'default', interactive: true,
     }));
     expect(columns.find(col => col.key === 'g2')!.leader).toBeNull();
   });
 
   it('greys out non-matching cells for a plain stage filter', () => {
     const c = render('qbs').componentInstance;
-    expect(cells(c, 'g1')).toEqual([['a', 'dimmed', false], ['b', 'dimmed', false], ['c', 'default', false]]);
+    expect(cells(c, 'g1')).toEqual([['a', 'dimmed', true], ['b', 'dimmed', true], ['c', 'default', true]]);
     expect(c.divisions().flatMap(d => d.columns).find(col => col.key === 'g1')!.leader!.state).toBe('dimmed');
     expect(c.filterHint()).toBe('큐베세수료 1명 강조');
   });
@@ -229,8 +230,10 @@ describe('ChurchGroupsListComponent', () => {
     expect(c.stageChips().find(ch => ch.stage === 'next-leader')!.count).toBe(2);
   });
 
-  it('does nothing on a cell click outside 예비순장 mode', () => {
+  it('leaves the table read-only for a 양육 viewer', () => {
+    canWrite = false;
     const c = render('qbs').componentInstance;
+    expect(cells(c, 'g1')).toEqual([['a', 'dimmed', false], ['b', 'dimmed', false], ['c', 'default', false]]);
     const router = TestBed.inject(Router);
     spyOn(router, 'navigate').and.resolveTo(true);
     c.onCellActivated({ id: 'b', label: '이영희', stage: 'discipleship', stageLabel: '제자반수료', state: 'dimmed', interactive: false });
@@ -239,7 +242,6 @@ describe('ChurchGroupsListComponent', () => {
   });
 
   it('opens a member record from a name when the role may edit records', () => {
-    canEdit = true;
     const c = render().componentInstance;
     expect(cells(c, 'g1')).toEqual([['a', 'default', true], ['b', 'default', true], ['c', 'default', true]]);
     const leader = c.divisions().flatMap(d => d.columns).find(col => col.key === 'g1')!.leader!;
@@ -260,7 +262,6 @@ describe('ChurchGroupsListComponent', () => {
   });
 
   it('closes the record when the same name is clicked again', () => {
-    canEdit = true;
     queryParamMap.next(convertToParamMap({ record: 'b', stage: 'qbs' }));
     const c = render().componentInstance;
     const router = TestBed.inject(Router);
@@ -277,7 +278,6 @@ describe('ChurchGroupsListComponent', () => {
   });
 
   it('still opens a dimmed cell on this page and leaves the stage filter to merge', () => {
-    canEdit = true;
     const c = render('qbs').componentInstance;
     const dimmed = c.divisions().flatMap(d => d.columns).find(col => col.key === 'g1')!.cells[1];
     expect(dimmed.state).toBe('dimmed');
@@ -293,7 +293,6 @@ describe('ChurchGroupsListComponent', () => {
   });
 
   it('shows the record under the table from ?record= and clears it without leaving', () => {
-    canEdit = true;
     queryParamMap.next(convertToParamMap({ record: 'b', stage: 'qbs' }));
     const fixture = render();
     expect(fixture.componentInstance.recordId()).toBe('b');
@@ -308,7 +307,6 @@ describe('ChurchGroupsListComponent', () => {
   });
 
   it('keeps 예비순장 assignment and does not navigate while assign mode is active', () => {
-    canEdit = true;
     service.setNextGroupLeader.and.returnValue(of(void 0));
     const c = render('next-leader').componentInstance;
     expect(cells(c, 'g1')).toEqual([['a', 'default', true], ['b', 'candidate', true], ['c', 'dimmed', false]]);

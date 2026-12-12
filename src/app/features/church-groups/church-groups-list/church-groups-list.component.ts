@@ -8,7 +8,6 @@ import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
 
 import { ChurchGroupSummary } from '../../../core/models/member.model';
-import { SUPER_ROLES } from '../../../core/navigation/feature-access';
 import { RoleService } from '../../../core/services/role.service';
 import { BreakpointService } from '../../../core/ui/breakpoint.service';
 import { EmptyStateComponent } from '../../../core/ui/empty-state/empty-state.component';
@@ -58,9 +57,10 @@ export interface StageChip {
  * be shared. Filtering never hides a member: non-matching cells are greyed out.
  * With 예비순장 active, 제자반수료 cells become dashed candidates and a click
  * sets or clears 예비순장 — only for a role that may write 양육 (#214); everyone
- * else gets the plain filter. An admin or pastor otherwise opens the member
- * record under the table, on this same page (`?record=`). Chip counts and the
- * hint count every division.
+ * else gets the plain filter. A role that may write 양육 (admin, pastor,
+ * training_editor) otherwise opens the member record under the table, on this
+ * same page (`?record=`). A training_viewer sees the table and nothing else.
+ * Chip counts and the hint count every division.
  */
 @Component({
   selector: 'app-church-groups-list',
@@ -87,8 +87,11 @@ export class ChurchGroupsListComponent implements OnInit {
 
   readonly canWrite = computed(() => this.roles.canWrite('churchGroups'));
 
-  /** admin / pastor may open a member record from the table. training_editor may not. */
-  readonly canEditRecords = computed(() => this.roles.hasAnyRole(SUPER_ROLES));
+  /**
+   * admin, pastor, and training_editor open a record from a name.
+   * training_viewer keeps the table read-only.
+   */
+  readonly canEditRecords = computed(() => this.roles.canWrite('churchGroups'));
 
   /** Recomputes the translated labels when the language changes. */
   private readonly lang = toSignal(this.translate.onLangChange);

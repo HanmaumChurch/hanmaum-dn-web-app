@@ -79,7 +79,8 @@ Rollen werden über Gruppen vergeben, nie direkt am User (server#240,
    체크인 명단, solange `attendance/logs` serverseitig nur `ADMIN` erlaubt
    (server#224). Schreiben ohne 403 erst mit server#306.
 6. **양육팀-Rollen** heißen `training_viewer` und `training_editor` (#214).
-   Nur der Editor setzt 예비순장; für den Viewer bleibt der 예비순장-Chip ein
-   reiner Filter. Auf 홈 fehlen ihnen 순별 참석, 현황 und 최근 활동, weil sie
-   keine 청년-Daten lesen. Serverseitig fehlen die Rollen noch (server#307),
-   bis dahin antwortet der Server ihnen mit 403.
+   Beide sehen nur 홈 und die 양육-Tabelle auf `/church-groups`. Der Viewer
+   liest die Tabelle; der 예비순장-Chip bleibt ein Filter, und ein Name öffnet
+   keine 양육 기록. Der Editor setzt 예비순장 und bearbeitet die 양육 기록.
+   Auf 홈 fehlen ihnen 순별 참석, 현황 und 최근 활동, weil sie keine 청년-Daten
+   lesen.

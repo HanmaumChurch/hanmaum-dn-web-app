@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree, provideRouter } from '@angular/router';
 import { AuthService } from '../services/auth.service';
-import { featureGuard, superRoleGuard } from './feature.guard';
+import { featureGuard, trainingRecordGuard } from './feature.guard';
 
 describe('featureGuard', () => {
   function run(
@@ -48,12 +48,12 @@ describe('featureGuard', () => {
   });
 });
 
-describe('superRoleGuard', () => {
+describe('trainingRecordGuard', () => {
   function run(roles: string[]) {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     TestBed.inject(AuthService).roles.set(roles);
     return TestBed.runInInjectionContext(() =>
-      superRoleGuard()({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot),
+      trainingRecordGuard()({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot),
     );
   }
 
@@ -65,21 +65,22 @@ describe('superRoleGuard', () => {
     expect(run(['pastor'])).toBeTrue();
   });
 
-  it('sends TRAINING_EDITOR to /forbidden', () => {
-    const result = run(['TRAINING_EDITOR']);
-    expect(result instanceof UrlTree).toBeTrue();
-    expect(TestBed.inject(Router).serializeUrl(result as UrlTree)).toBe('/forbidden');
+  it('lets TRAINING_EDITOR through', () => {
+    expect(run(['TRAINING_EDITOR'])).toBeTrue();
   });
 
-  it('sends training_editor to /forbidden', () => {
-    const result = run(['training_editor']);
-    expect(result instanceof UrlTree).toBeTrue();
-    expect(TestBed.inject(Router).serializeUrl(result as UrlTree)).toBe('/forbidden');
+  it('lets training_editor through', () => {
+    expect(run(['training_editor'])).toBeTrue();
   });
 
-  it('sends a training_viewer to /forbidden', () => {
+  it('sends a training viewer to /forbidden', () => {
     const result = run(['training_viewer']);
     expect(result instanceof UrlTree).toBeTrue();
+    expect(TestBed.inject(Router).serializeUrl(result as UrlTree)).toBe('/forbidden');
+  });
+
+  it('sends a group leader to /forbidden', () => {
+    const result = run(['group_leader']);
     expect(TestBed.inject(Router).serializeUrl(result as UrlTree)).toBe('/forbidden');
   });
 });

@@ -3,8 +3,8 @@ import { Observable, forkJoin, map } from 'rxjs';
 import { ApiService } from '../../core/services/api.service';
 import { TrainingCatalogService } from '../../core/services/training-catalog.service';
 import { PageResponse } from '../../core/models/api-response.model';
-import { Baptism, ChurchGroupSummary } from '../../core/models/member.model';
-import { SummaryTraining } from '../../core/models/member-activity.model';
+import { Baptism, ChurchGroupSummary, Gender } from '../../core/models/member.model';
+import { MemberTrainingItem, SummaryTraining, UserTraining } from '../../core/models/member-activity.model';
 import { MemberStageInput, memberPillStage } from '../../core/models/member-stage';
 import { MemberPillStage } from '../../core/ui/variant-tokens';
 
@@ -17,6 +17,17 @@ export type MemberCategory =
   | 'QBS_COMPLETED'
   | 'UNBAPTIZED'
   | 'DEFAULT';
+
+/** The 양육 기록 card. Contact and account fields are not on this payload. */
+export interface TrainingRecord {
+  publicId: string;
+  lastName: string;
+  firstName: string;
+  gender?: Gender | null;
+  birthDate?: string | null;
+  groupName?: string | null;
+  trainings: UserTraining[];
+}
 
 export interface CategoryConfig {
   label: string;
@@ -249,6 +260,19 @@ export class ChurchGroupsService {
     const rowCount = Math.max(0, ...columnLengths);
 
     return { divisions, rowCount };
+  }
+
+  /**
+   * One member's 양육 기록. Open to admin, pastor, and `training_editor`.
+   * A `training_viewer` is rejected by the API and never calls this.
+   */
+  getTrainingRecord(publicId: string): Observable<TrainingRecord> {
+    return this.api.get<TrainingRecord>(`/v1/church-groups/members/${publicId}/record`);
+  }
+
+  /** Replaces that member's courses through the same 양육 write. */
+  replaceTrainingRecord(publicId: string, trainings: MemberTrainingItem[]): Observable<TrainingRecord> {
+    return this.api.put<TrainingRecord>(`/v1/church-groups/members/${publicId}/trainings`, { trainings });
   }
 
   /** Sets or clears 예비순장 — the 양육 write, open to `training_editor` (#214). */

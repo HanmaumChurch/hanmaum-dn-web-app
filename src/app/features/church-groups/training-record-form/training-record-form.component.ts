@@ -26,10 +26,10 @@ import {
   trainingLabel,
   trainingOptions,
 } from '../../../core/models/member-activity.model';
-import { Member } from '../../../core/models/member.model';
 import { EmptyStateComponent } from '../../../core/ui/empty-state/empty-state.component';
 import { PageHeaderComponent } from '../../../core/ui/page-header/page-header.component';
 import { SkeletonComponent } from '../../../core/ui/skeleton/skeleton.component';
+import { ChurchGroupsService, TrainingRecord } from '../church-groups.service';
 import { MemberService } from '../../members/member.service';
 
 /** One course row in the record card. 기수 stays on the row until reload. */
@@ -160,6 +160,7 @@ const RECORD_STATUSES: readonly TrainingStatus[] = ['APPLIED', 'IN_PROGRESS', 'C
 })
 export class TrainingRecordFormComponent implements OnInit {
   private readonly memberService = inject(MemberService);
+  private readonly groups = inject(ChurchGroupsService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder);
@@ -177,7 +178,7 @@ export class TrainingRecordFormComponent implements OnInit {
 
   private publicId = '';
 
-  private readonly member = signal<Member | null>(null);
+  private readonly member = signal<TrainingRecord | null>(null);
   private readonly catalog = signal<TrainingCatalogEntry[]>([]);
 
   readonly loading = signal(true);
@@ -314,7 +315,7 @@ export class TrainingRecordFormComponent implements OnInit {
     this.loading.set(true);
     this.loadError.set(false);
     forkJoin({
-      member: this.memberService.getMember(this.publicId),
+      member: this.groups.getTrainingRecord(this.publicId),
       catalog: this.memberService.getTrainingCatalog(),
     }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: ({ member, catalog }) => {
@@ -574,7 +575,7 @@ export class TrainingRecordFormComponent implements OnInit {
     if (this.saving()) return;
     const items = this.toTrainingItems(next);
     this.saving.set(true);
-    this.memberService.replaceMemberTrainings(this.publicId, items)
+    this.groups.replaceTrainingRecord(this.publicId, items)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {

@@ -332,5 +332,28 @@ describe('ChurchGroupsService', () => {
       expect(req.request.body).toEqual({ isNextGroupLeader: true });
       req.flush({ success: true, data: { publicId: 'pub-1', isNextGroupLeader: true } });
     });
+
+    it('reads and replaces a training record through the 양육 endpoints', () => {
+      const http = TestBed.inject(HttpTestingController);
+      const record = {
+        publicId: 'pub-1',
+        lastName: '김',
+        firstName: '철수',
+        gender: 'M' as const,
+        birthDate: '1994-06-01',
+        groupName: '믿음',
+        trainings: [],
+      };
+      service.getTrainingRecord('pub-1').subscribe();
+      const get = http.expectOne('/api/v1/church-groups/members/pub-1/record');
+      expect(get.request.method).toBe('GET');
+      get.flush({ success: true, data: record });
+
+      service.replaceTrainingRecord('pub-1', []).subscribe();
+      const put = http.expectOne('/api/v1/church-groups/members/pub-1/trainings');
+      expect(put.request.method).toBe('PUT');
+      expect(put.request.body).toEqual({ trainings: [] });
+      put.flush({ success: true, data: record });
+    });
   });
 });
