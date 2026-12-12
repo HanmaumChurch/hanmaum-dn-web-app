@@ -1,0 +1,70 @@
+import { expect, test, type Page, type Route } from '@playwright/test';
+import { fakeKeycloak } from '../long-absent/fake-backend';
+
+/**
+ * 공지 장소 (#306) against the real web app with a synthetic login and an in-memory
+ * API. The st suite never writes, so creating and clearing are only proven here.
+ */
+
+const BASE = '/api/v1/announcements';
+
+type Body = Record<string, unknown>;
+
+/** Stores what is posted and put, and answers the admin list with it. */
+async function fakeAnnouncementApi(page: Page): Promise<{ sent: Body[] }> {
+  const sent: Body[] = [];
+  let stored: Body[] = [];
+  const ok = (route: Route, data: unknown) =>
+    route.fulfill({ contentType: 'application/json', body: JSON.stringify({ success: true, message: null, data }) });
+
+  await page.route('**/api/**', async route => {
+    const request = route.request();
+    const path = new URL(request.url()).pathname;
+    const method = request.method();
+    if (path === `${BASE}/admin` && method === 'GET') return ok(route, stored);
+    if ((path === BASE && method === 'POST') || (path === `${BASE}/a1` && method === 'PUT')) {
+      const body = request.postDataJSON() as Body;
+      sent.push(body);
+      stored = [{ ...body, id: 'a1' }];
+      return ok(route, stored[0]);
+    }
+    return route.fulfill({ status: 503, contentType: 'application/json', body: '{"status":503}' });
+  });
+  return { sent };
+}
+
+test('Creates a 공지 with a 장소 and clears it again when editing', async ({ page }) => {
+  await fakeKeycloak(page, ['pastor']);
+  const backend = await fakeAnnouncementApi(page);
+  await page.goto('/announcements');
+
+  const dialog = page.locator('.p-dialog');
+  const location = dialog.locator('#announcement-location');
+  const save = dialog.getByTestId('announcement-save');
+  const openEdit = async () => {
+    await page.locator('[data-announcement="a1"]').getByRole('button').click();
+    await page.getByRole('menuitem').first().click();
+    await expect(dialog).toBeVisible();
+  };
+
+  await page.getByTestId('announcement-add').click();
+  await dialog.locator('#announcement-title').fill('Church cleanup');
+  await dialog.locator('#announcement-body').fill('Bring gloves.');
+  await dialog.locator('#announcement-start').click();
+  await page.locator('.p-datepicker-calendar').getByText('15', { exact: true }).click();
+  await expect(page.locator('.p-datepicker-panel')).toBeHidden();
+  await location.fill('  Main hall  ');
+  await save.click();
+  await expect(dialog).toBeHidden();
+  expect(backend.sent[0]['location']).toBe('Main hall');
+
+  await openEdit();
+  await expect(location).toHaveValue('Main hall');
+  await location.fill('   ');
+  await save.click();
+  await expect(dialog).toBeHidden();
+  expect(backend.sent[1]['location']).toBeNull();
+
+  await openEdit();
+  await expect(location).toHaveValue('');
+});

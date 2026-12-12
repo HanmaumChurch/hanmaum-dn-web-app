@@ -15,6 +15,7 @@
     "e2e:long-absent": "playwright test -c e2e/playwright.long-absent.config.ts",
     "e2e:serve": "playwright test -c e2e/playwright.serve.config.ts",
     "e2e:members": "playwright test -c e2e/playwright.members.config.ts",
+    "e2e:announcements": "playwright test -c e2e/playwright.announcements.config.ts",
     "prebuild": "node scripts/generate-vercel-env.mjs",
     "lint": "ng lint"
   },

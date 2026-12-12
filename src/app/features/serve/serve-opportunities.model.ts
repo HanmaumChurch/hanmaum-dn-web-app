@@ -27,6 +27,13 @@ export interface ServeOpportunityDetail extends ServeOpportunitySummary {
   hasStarted: boolean;
 }
 
+/** Ops #100, ServeRegistrationResponse, in server registration order. */
+export interface ServeRegistration {
+  memberPublicId: string;
+  name: string;
+  registeredAt: string;
+}
+
 export interface CreateServeOpportunityRequest {
   title: string;
   category: ServeCategory;

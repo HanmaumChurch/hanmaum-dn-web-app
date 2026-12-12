@@ -57,7 +57,9 @@
               class="border-line-subtle grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-[var(--space-24)] gap-y-[var(--space-4)] border-b py-[var(--space-16)] last:border-b-0"
               data-testid="serve-row"
               [attr.data-serve-opportunity]="row.publicId">
-              <span class="type-h3 text-ink-strong col-span-2 break-words [overflow-wrap:anywhere] sm:col-span-1">{{ row.title }}</span>
+              <a
+                class="type-h3 text-ink-strong col-span-2 break-words hover:underline [overflow-wrap:anywhere] sm:col-span-1"
+                [routerLink]="[row.publicId]">{{ row.title }}</a>
               <span class="type-body-sm text-ink col-span-2 sm:col-span-1" data-testid="serve-row-date">{{ row.startsAt }}</span>
               <span class="type-body-sm text-ink-muted col-span-2 break-words [overflow-wrap:anywhere] sm:col-span-1">{{ row.location }}</span>
               <div class="flex flex-wrap items-center gap-[var(--space-8)] pt-[var(--space-4)]">

@@ -1,0 +1,155 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { provideTranslateService } from '@ngx-translate/core';
+
+import { AuthService } from '../../../core/services/auth.service';
+import { SERVE_OPPORTUNITIES_ROUTES } from '../serve-opportunities.routes';
+
+const firstId = 'c3e3a58b-5bbb-48d3-8327-3f969d800308';
+const secondId = 'c3e3a58b-5bbb-48d3-8327-3f969d800309';
+const api = '/api/v1/serve/opportunities';
+const route = '/serve/opportunities';
+const registrations = (id: string) => `${api}/admin/${id}/registrations`;
+
+@Component({ template: '' })
+class ForbiddenPage {}
+
+describe('ServeOpportunityDetailComponent', () => {
+  let harness: RouterTestingHarness;
+  let http: HttpTestingController;
+  const roles = signal(['admin']);
+
+  beforeEach(async () => {
+    roles.set(['admin']);
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideTranslateService(),
+        provideRouter([
+          { path: 'serve/opportunities', children: SERVE_OPPORTUNITIES_ROUTES },
+          { path: 'forbidden', component: ForbiddenPage },
+        ]),
+        { provide: AuthService, useValue: { roles } },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    harness = await RouterTestingHarness.create();
+  });
+
+  afterEach(() => http.verify());
+
+  function open(id = firstId) {
+    return harness.navigateByUrl(`${route}/${id}`);
+  }
+
+  function detail(id = firstId, patch = {}) {
+    http.expectOne({ method: 'GET', url: `${api}/${id}` }).flush({
+      success: true,
+      data: {
+        publicId: id, title: 'Sunday cleanup', category: 'CLEANING',
+        startsAt: '2099-01-10T09:00:00Z', location: 'Main hall', contactPerson: 'Coordinator',
+        capacity: 5, registrationCount: 2, eligibility: 'OPEN_TO_ALL',
+        qualificationText: null, description: null, hasStarted: false, ...patch,
+      },
+    });
+    harness.detectChanges();
+  }
+
+  function names() {
+    return Array.from(harness.routeNativeElement?.querySelectorAll('[data-testid="serve-participant"] span.type-body') ?? [])
+      .map(row => row.textContent?.trim());
+  }
+
+  function text() {
+    return harness.routeNativeElement?.textContent ?? '';
+  }
+
+  function entries(id: string, names: string[]) {
+    http.expectOne({ method: 'GET', url: registrations(id) }).flush({
+      success: true,
+      data: names.map((name, index) => ({
+        memberPublicId: `${id}-${index}`, name, registeredAt: '2098-12-01T10:00:00Z',
+      })),
+    });
+    harness.detectChanges();
+  }
+
+  it('lets a pastor open the detail and shows ordered names, including equal names', async () => {
+    roles.set(['pastor']);
+    await open();
+    detail();
+    expect(harness.routeNativeElement?.querySelector('[data-testid="serve-participants"]')?.getAttribute('aria-busy'))
+      .toBe('true');
+    entries(firstId, ['Person B', 'Person A', 'Person A']);
+
+    expect(names()).toEqual(['Person B', 'Person A', 'Person A']);
+    expect(text()).not.toContain('2098-12-01');
+    expect(text()).not.toContain('serve.dialog.description');
+    expect(text()).not.toContain('serve.dialog.qualificationText');
+  });
+
+  it('guards a direct link for other roles and handles an invalid ID locally', async () => {
+    roles.set(['note_taker']);
+    await open();
+    expect(TestBed.inject(Router).url).toBe('/forbidden');
+    http.expectNone(() => true);
+
+    roles.set(['admin']);
+    await open('invalid-id');
+    expect(text()).toContain('serve.detail.notFound');
+    http.expectNone(() => true);
+  });
+
+  it('cancels the old participant request when the public ID changes', async () => {
+    await open();
+    detail();
+    const previous = http.expectOne(registrations(firstId));
+
+    await open(secondId);
+    expect(previous.cancelled).toBeTrue();
+    detail(secondId);
+    entries(secondId, ['Current participant']);
+    expect(names()).toEqual(['Current participant']);
+  });
+
+  it('clears names when access is revoked on the open page', async () => {
+    await open();
+    detail();
+    entries(firstId, ['Participant']);
+    roles.set(['note_taker']);
+    harness.detectChanges();
+
+    expect(names()).toEqual([]);
+    expect(text()).toContain('serve.detail.forbidden');
+  });
+
+  for (const [status, code, key] of [
+    [403, null, 'forbidden'],
+    [404, 'SERVE_OPPORTUNITY_NOT_FOUND', 'notFound'],
+    [409, 'SERVE_OPPORTUNITY_STARTED', 'started'],
+    [500, null, 'participantsFailed'],
+  ] as const) {
+    it(`shows ${key} for a participant request returning ${status}`, async () => {
+      await open();
+      detail();
+      http.expectOne(registrations(firstId)).flush({ code }, { status, statusText: 'Request failed' });
+      harness.detectChanges();
+
+      expect(text()).toContain(`serve.detail.${key}`);
+      expect(text()).not.toContain('serve.detail.empty');
+      expect(names()).toEqual([]);
+    });
+  }
+
+  it('shows the empty state after a successful response with no registrations', async () => {
+    await open();
+    detail();
+    entries(firstId, []);
+    expect(text()).toContain('serve.detail.empty');
+  });
+});

@@ -18,6 +18,8 @@ import { ANNOUNCEMENT_CATEGORIES, AnnouncementCategory, AnnouncementDto } from '
 import { AnnouncementsService } from '../announcements.service';
 
 export const TITLE_MAX = 100;
+/** Length of the server's `location` column. */
+export const LOCATION_MAX = 255;
 
 /**
  * Figma: 공지 작성 (222:11617). One form for 추가 and 수정: 제목, 내용,
@@ -48,6 +50,7 @@ export class AnnouncementDialogComponent {
   readonly failed = output<void>();
 
   readonly titleMax = TITLE_MAX;
+  readonly locationMax = LOCATION_MAX;
   readonly saving = signal(false);
 
   readonly isEdit = computed(() => this.announcement() !== null);
@@ -59,6 +62,7 @@ export class AnnouncementDialogComponent {
   readonly form = inject(FormBuilder).group({
     title:    ['', [Validators.required, Validators.maxLength(TITLE_MAX)]],
     body:     ['', Validators.required],
+    location: ['', Validators.maxLength(LOCATION_MAX)],
     contact:  [''],
     tags:     [''],
     category: ['NOTICE' as AnnouncementCategory, Validators.required],
@@ -84,6 +88,7 @@ export class AnnouncementDialogComponent {
       untracked(() => this.form.reset({
         title: a?.title ?? '',
         body: a?.body ?? '',
+        location: a?.location ?? '',
         contact: a?.contact ?? '',
         tags: a?.tags?.join('\n') ?? '',
         category: a?.category ?? 'NOTICE',
@@ -108,6 +113,7 @@ export class AnnouncementDialogComponent {
     const fields = {
       title: v.title!.trim(),
       body: v.body!.trim(),
+      location: v.location?.trim() || null,
       contact: v.contact?.trim() ?? '',
       tags: (v.tags ?? '').split(/\r?\n/).map(tag => tag.trim()).filter(Boolean),
       category: v.category!,
@@ -121,7 +127,6 @@ export class AnnouncementDialogComponent {
       ? this.service.updateAnnouncement(a.id, {
           ...fields,
           imageUrl: a.imageUrl ?? null,
-          location: a.location ?? null,
         })
       : this.service.createAnnouncement(fields);
 

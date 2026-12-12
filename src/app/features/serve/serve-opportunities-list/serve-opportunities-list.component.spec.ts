@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { provideRouter } from '@angular/router';
 import { TranslateService, provideTranslateService } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
 import { Subject, of, throwError } from 'rxjs';
@@ -44,6 +45,7 @@ describe('ServeOpportunitiesListComponent', () => {
       imports: [ServeOpportunitiesListComponent],
       providers: [
         provideNoopAnimations(),
+        provideRouter([]),
         provideTranslateService({ fallbackLang: 'ko' }),
         { provide: ServeOpportunitiesService, useValue: service },
         { provide: RoleService, useValue: { canWrite: () => true, canRead: () => true, navGroups: signal([]) } },

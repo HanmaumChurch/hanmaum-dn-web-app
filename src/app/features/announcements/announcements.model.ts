@@ -35,6 +35,7 @@ export interface CreateAnnouncementRequest {
   tags?: string[];
   startAt: string;       // ISO OffsetDateTime
   endAt?: string | null;
+  location?: string | null;
   isPinned?: boolean;
 }
 
@@ -48,6 +49,7 @@ export interface UpdateAnnouncementRequest {
   endAt: string | null;
   /** Not in the web form; sent back unchanged so a PUT does not clear it. */
   imageUrl?: string | null;
+  /** `null` clears the 장소. */
   location?: string | null;
   isPinned: boolean;
 }

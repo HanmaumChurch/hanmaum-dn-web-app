@@ -1,4 +1,5 @@
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Subject, catchError, map, of, switchMap } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -48,7 +49,7 @@ export interface ServeOpportunityRow {
   selector: 'app-serve-opportunities-list',
   standalone: true,
   imports: [
-    TranslatePipe, ButtonModule, ToastModule,
+    RouterLink, TranslatePipe, ButtonModule, ToastModule,
     BadgeComponent, EmptyStateComponent, PageHeaderComponent, SectionHeaderComponent, SkeletonComponent,
     ServeOpportunityDialogComponent,
   ],

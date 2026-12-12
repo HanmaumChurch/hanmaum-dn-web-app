@@ -51,13 +51,14 @@ describe('AnnouncementDialogComponent', () => {
     const c = render().componentInstance;
     c.form.setValue({
       title: ' 공지 ', body: '내용', category: 'MINISTRY', isPinned: true,
-      contact: ' 담당자 0123 ', tags: ' 태그 1 \n\n태그 2 ',
+      location: ' 비전홀 ', contact: ' 담당자 0123 ', tags: ' 태그 1 \n\n태그 2 ',
       startAt: new Date(2026, 8, 1, 15), endAt: new Date(2026, 8, 3, 9),
     });
     c.submit();
     const req = service.createAnnouncement.calls.mostRecent().args[0];
     expect(req.title).toBe('공지');
     expect(req.category).toBe('MINISTRY');
+    expect(req.location).toBe('비전홀');
     expect(req.contact).toBe('담당자 0123');
     expect(req.tags).toEqual(['태그 1', '태그 2']);
     expect(req.isPinned).toBeTrue();
@@ -96,11 +97,12 @@ describe('AnnouncementDialogComponent', () => {
     expect(service.createAnnouncement).not.toHaveBeenCalled();
   });
 
-  it('fills the form for 수정 and keeps imageUrl and location on update', () => {
+  it('fills the form for 수정 and keeps imageUrl and an untouched 장소 on update', () => {
     const fixture = render(EXISTING);
     const c = fixture.componentInstance;
     expect(c.form.value.title).toBe('수련회 안내');
     expect(c.form.value.isPinned).toBeTrue();
+    expect(c.form.value.location).toBe('본당');
     expect(c.form.value.contact).toBe('교회 사무실');
     expect(c.form.value.tags).toBe('수련회\n청년부');
     c.form.patchValue({ contact: '', tags: '' });
@@ -108,6 +110,38 @@ describe('AnnouncementDialogComponent', () => {
     expect(service.updateAnnouncement).toHaveBeenCalledWith('a1', jasmine.objectContaining({
       imageUrl: 'https://img/1.png', location: '본당', endAt: null, contact: '', tags: [],
     }));
+  });
+
+  it('renders the optional 장소 field right before 문의, limited to 255 characters', () => {
+    render();
+    const inputs = Array.from(document.querySelectorAll<HTMLInputElement>('[data-testid="announcement-form"] input'))
+      .map(input => input.id);
+    expect(inputs.indexOf('announcement-location')).toBe(inputs.indexOf('announcement-contact') - 1);
+    const location = document.querySelector<HTMLInputElement>('#announcement-location')!;
+    expect(location.maxLength).toBe(255);
+    expect(location.required).toBeFalse();
+  });
+
+  it('sends a blank 장소 as null when creating and when clearing it', () => {
+    const created = render().componentInstance;
+    created.form.patchValue({ title: 't', body: 'b', startAt: new Date(2026, 8, 1) });
+    created.submit();
+    expect(service.createAnnouncement.calls.mostRecent().args[0].location).toBeNull();
+
+    const edited = render(EXISTING).componentInstance;
+    edited.form.patchValue({ location: '   ' });
+    edited.submit();
+    expect(service.updateAnnouncement.calls.mostRecent().args[1].location).toBeNull();
+  });
+
+  it('sends a changed 장소 trimmed, and keeps the input when saving fails', () => {
+    service.updateAnnouncement.and.returnValue(throwError(() => new Error('500')));
+    const c = render(EXISTING).componentInstance;
+    c.form.patchValue({ location: ' 비전홀 ' });
+    c.submit();
+    expect(service.updateAnnouncement.calls.mostRecent().args[1].location).toBe('비전홀');
+    expect(c.visible()).toBeTrue();
+    expect(c.form.value.location).toBe(' 비전홀 ');
   });
 
   it('emits saved and closes on success, failed on error', () => {
