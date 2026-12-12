@@ -126,7 +126,7 @@
     </section>
 
     <p-dialog
-      [visible]="editorMode() != null"
+      [visible]="editorMode() !== null"
       (visibleChange)="onEditorVisible($event)"
       [modal]="true"
       [draggable]="false"
