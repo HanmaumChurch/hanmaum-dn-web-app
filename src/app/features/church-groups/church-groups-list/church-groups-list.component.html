@@ -3,42 +3,48 @@
   예비순장 filter 218:7765 / 764:49670 / 764:50638.
 -->
 <div class="flex min-h-px flex-1 flex-col gap-gutter">
-  <app-page-header
-    [eyebrow]="'groups.eyebrow' | translate"
-    [heading]="'groups.title' | translate"
-    [subtitle]="'groups.subtitle' | translate: { groups: groupCount(), members: totalMembers() }" />
+  <!--
+    PageHeader already pads 24px under the subtitle (Figma 133:212).
+    The column gap would stack a second 24px before the filters.
+  -->
+  <div class="flex flex-col">
+    <app-page-header
+      [eyebrow]="'groups.eyebrow' | translate"
+      [heading]="'groups.title' | translate"
+      [subtitle]="'groups.subtitle' | translate: { groups: groupCount(), members: totalMembers() }" />
 
-  <div class="flex flex-col gap-[var(--space-8)]">
-    <!-- Desktop: one row · Tablet: 전체, then 4 × 2 · Phone: 3 × 3 -->
-    <div
-      data-testid="stage-filter"
-      [attr.data-layout]="layout()"
-      [class]="layout() === 'phone'
-        ? 'grid grid-cols-3 gap-[var(--space-8)]'
-        : layout() === 'tablet'
-          ? 'flex flex-col items-start gap-[var(--space-8)]'
-          : 'flex flex-wrap items-center gap-[var(--space-8)]'">
-      <app-filter-chip
-        [label]="'groups.all' | translate"
-        [count]="totalMembers()"
-        [selected]="!stageFilter()"
-        [fill]="layout() === 'phone'"
-        (toggled)="selectStage(null)" />
-      @if (layout() === 'tablet') {
-        <div class="grid grid-cols-[repeat(4,auto)] justify-start gap-[var(--space-8)]" data-testid="stage-grid">
+    <div class="flex flex-col gap-[var(--space-8)]">
+      <!-- Desktop: one row · Tablet: 전체, then 4 × 2 · Phone: 3 × 3 -->
+      <div
+        data-testid="stage-filter"
+        [attr.data-layout]="layout()"
+        [class]="layout() === 'phone'
+          ? 'grid grid-cols-3 gap-[var(--space-8)]'
+          : layout() === 'tablet'
+            ? 'flex flex-col items-start gap-[var(--space-8)]'
+            : 'flex flex-wrap items-center gap-[var(--space-8)]'">
+        <app-filter-chip
+          [label]="'groups.all' | translate"
+          [count]="totalMembers()"
+          [selected]="!stageFilter()"
+          [fill]="layout() === 'phone'"
+          (toggled)="selectStage(null)" />
+        @if (layout() === 'tablet') {
+          <div class="grid grid-cols-[repeat(4,auto)] justify-start gap-[var(--space-8)]" data-testid="stage-grid">
+            @for (chip of stageChips(); track chip.stage) {
+              <ng-container *ngTemplateOutlet="stageChip; context: { $implicit: chip, fill: false }" />
+            }
+          </div>
+        } @else {
           @for (chip of stageChips(); track chip.stage) {
-            <ng-container *ngTemplateOutlet="stageChip; context: { $implicit: chip, fill: false }" />
+            <ng-container *ngTemplateOutlet="stageChip; context: { $implicit: chip, fill: layout() === 'phone' }" />
           }
-        </div>
-      } @else {
-        @for (chip of stageChips(); track chip.stage) {
-          <ng-container *ngTemplateOutlet="stageChip; context: { $implicit: chip, fill: layout() === 'phone' }" />
         }
+      </div>
+      @if (filterHint(); as hint) {
+        <p class="type-caption text-ink-muted" data-testid="filter-hint">{{ hint }}</p>
       }
     </div>
-    @if (filterHint(); as hint) {
-      <p class="type-caption text-ink-muted" data-testid="filter-hint">{{ hint }}</p>
-    }
   </div>
 
   @if (loading()) {
@@ -54,23 +60,36 @@
   } @else if (divisions().length === 0) {
     <app-empty-state [heading]="'groups.empty' | translate" />
   } @else {
-    <div class="flex flex-col gap-[var(--space-12)]">
-      @if (layout() !== 'desktop') {
-        <div [class.max-w-[360px]]="layout() === 'tablet'" data-testid="division-switch">
-          <app-segmented-control
-            [options]="divisionOptions()"
-            [value]="activeDivision()"
-            [ariaLabel]="'groups.divisionSwitch' | translate"
-            (valueChange)="selectedDivision.set($event)" />
+    <!--
+      Figma "Training · Edit Record Form · Full Page · Desktop": the record card
+      sits 16px under the table, not a page-header below it.
+    -->
+    <div class="flex flex-col gap-[var(--space-16)]">
+      <div class="flex flex-col gap-[var(--space-12)]">
+        @if (layout() !== 'desktop') {
+          <div [class.max-w-[360px]]="layout() === 'tablet'" data-testid="division-switch">
+            <app-segmented-control
+              [options]="divisionOptions()"
+              [value]="activeDivision()"
+              [ariaLabel]="'groups.divisionSwitch' | translate"
+              (valueChange)="selectedDivision.set($event)" />
+          </div>
+        }
+        <app-training-table
+          [divisions]="visibleDivisions()"
+          [mode]="layout() === 'desktop' ? 'all' : 'single'"
+          [groupLabel]="'groups.rowLabel.group' | translate"
+          [leaderLabel]="'groups.rowLabel.leader' | translate"
+          [ariaLabel]="'groups.tableLabel' | translate"
+          (cellActivated)="onCellActivated($event)" />
+      </div>
+      @if (recordId(); as id) {
+        <div data-testid="training-record">
+          @for (key of [id]; track key) {
+            <app-training-record-form [memberId]="key" (closed)="closeRecord()" />
+          }
         </div>
       }
-      <app-training-table
-        [divisions]="visibleDivisions()"
-        [mode]="layout() === 'desktop' ? 'all' : 'single'"
-        [groupLabel]="'groups.rowLabel.group' | translate"
-        [leaderLabel]="'groups.rowLabel.leader' | translate"
-        [ariaLabel]="'groups.tableLabel' | translate"
-        (cellActivated)="onCellActivated($event)" />
     </div>
   }
 </div>

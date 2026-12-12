@@ -829,7 +829,66 @@
     "tableLabel": "양육 표",
     "action": {
       "assign": "{{name}} 예비순장으로 지정",
-      "unassign": "{{name}} 예비순장 해제"
+      "unassign": "{{name}} 예비순장 해제",
+      "edit": "{{name}} 양육 수정"
+    },
+    "record": {
+      "eyebrow": "양육 관리",
+      "cardTitle": "양육 기록",
+      "gender": {
+        "M": "형제",
+        "F": "자매"
+      },
+      "age": "{{age}}세",
+      "group": "{{name}}순",
+      "count": "기록 {{count}}건",
+      "course": "양육 과정",
+      "status": "상태",
+      "statusText": {
+        "IN_PROGRESS": "진행 중"
+      },
+      "appliedOn": "신청일",
+      "startedOn": "시작일",
+      "completedAt": "수료일",
+      "mentor": "양육자",
+      "cohort": "기수",
+      "note": "기타",
+      "summaryApplied": "신청 {{date}}",
+      "summaryStarted": "시작 {{date}}",
+      "editTitle": "{{course}} 기록 수정",
+      "addTitle": "{{course}} 양육 추가",
+      "addTitleEmpty": "양육 추가",
+      "short": {
+        "QT_BASIC_SEMINAR": "큐베세",
+        "QT_ADVANCED_SEMINAR": "큐심세",
+        "ONE_ON_ONE": "일대일",
+        "ONE_ON_ONE_SCHOOL": "양육자스쿨",
+        "YOUTH_POWER_DISCIPLESHIP": "제자반",
+        "BAPTISM_MEMBERSHIP": "세례교육",
+        "MINISTRY_CLASS": "사역반",
+        "PROSPECTIVE_LEADER": "예비순",
+        "BIBLE_PANORAMA": "성경파노라마",
+        "BIBLE_OVERVIEW": "성경개관",
+        "KAIROS": "카이로스",
+        "KAIROS_FT": "카이로스 FT"
+      },
+      "add": "양육 추가",
+      "edit": "수정",
+      "delete": "삭제",
+      "remove": "양육 삭제",
+      "confirmRemove": {
+        "header": "양육 삭제",
+        "message": "{{course}} 기록을 삭제할까요?",
+        "messageEmpty": "이 양육 기록을 삭제할까요?",
+        "accept": "삭제"
+      },
+      "emptyHeading": "등록된 양육이 없습니다",
+      "emptyDescription": "양육 과정을 추가하세요",
+      "save": "저장",
+      "cancel": "취소",
+      "loadFailed": "양육 기록을 불러오지 못했습니다",
+      "retry": "다시 시도",
+      "saveFailed": "저장하지 못했습니다"
     }
   },
   "attendance": {

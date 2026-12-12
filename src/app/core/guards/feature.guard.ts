@@ -15,3 +15,11 @@ export function featureGuard(feature: FeatureId, mode: 'read' | 'write' = 'read'
     return granted || inject(Router).createUrlTree(['/forbidden']);
   };
 }
+
+/**
+ * 양육 기록: admin, pastor, and training_editor. A training_viewer may open the
+ * table and is sent to /forbidden if a route uses this guard for the record.
+ */
+export function trainingRecordGuard(): CanActivateFn {
+  return () => inject(RoleService).canWrite('churchGroups') || inject(Router).createUrlTree(['/forbidden']);
+}

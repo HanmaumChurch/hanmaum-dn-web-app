@@ -133,6 +133,7 @@ describe('member-activity.model — training mapping', () => {
         code: 'ONE_ON_ONE',
         completedAt: new Date(2023, 4, 14),
         status: 'COMPLETED',
+        startedOn: null,
       });
     });
 
@@ -147,6 +148,7 @@ describe('member-activity.model — training mapping', () => {
         code: 'QT_BASIC_SEMINAR',
         completedAt: null,
         status: 'APPLIED',
+        startedOn: null,
       });
     });
 
@@ -172,6 +174,87 @@ describe('member-activity.model — training mapping', () => {
       expect(
         mapFormValueToItem({ code: 'ONE_ON_ONE', completedAt: new Date(2023, 4, 14), status: 'ENROLLED' }, CATALOG),
       ).toEqual({ trainingPublicId: 'p-ONE_ON_ONE', status: 'ENROLLED', completedAt: null });
+    });
+
+    it('writes startedOn only when the form value sets it', () => {
+      expect(
+        mapFormValueToItem(
+          {
+            code: 'QT_BASIC_SEMINAR',
+            completedAt: new Date(2023, 4, 14),
+            status: 'COMPLETED',
+            startedOn: new Date(2024, 0, 15),
+          },
+          CATALOG,
+        ),
+      ).toEqual({
+        trainingPublicId: 'p-QT_BASIC_SEMINAR',
+        status: 'COMPLETED',
+        completedAt: '2023-05-14',
+        startedOn: '2024-01-15',
+      });
+
+      const without = mapFormValueToItem(
+        { code: 'QT_BASIC_SEMINAR', completedAt: new Date(2023, 4, 14), status: 'COMPLETED' },
+        CATALOG,
+      );
+      expect(without).toEqual({
+        trainingPublicId: 'p-QT_BASIC_SEMINAR',
+        status: 'COMPLETED',
+        completedAt: '2023-05-14',
+      });
+      expect(without && Object.keys(without)).not.toContain('startedOn');
+    });
+
+    it('writes 신청일, 양육자, and 기타 only when the form sets them', () => {
+      expect(
+        mapFormValueToItem(
+          {
+            code: 'ONE_ON_ONE',
+            completedAt: null,
+            status: 'IN_PROGRESS',
+            appliedOn: new Date(2024, 0, 20),
+            mentorName: ' 박양육 ',
+            note: '주중 저녁',
+          },
+          CATALOG,
+        ),
+      ).toEqual({
+        trainingPublicId: 'p-ONE_ON_ONE',
+        status: 'IN_PROGRESS',
+        completedAt: null,
+        appliedOn: '2024-01-20',
+        mentorNameRaw: '박양육',
+        note: '주중 저녁',
+      });
+
+      const cleared = mapFormValueToItem(
+        {
+          code: 'ONE_ON_ONE',
+          completedAt: null,
+          status: 'IN_PROGRESS',
+          appliedOn: null,
+          mentorName: '  ',
+          note: '',
+        },
+        CATALOG,
+      );
+      expect(cleared).toEqual({
+        trainingPublicId: 'p-ONE_ON_ONE',
+        status: 'IN_PROGRESS',
+        completedAt: null,
+        appliedOn: null,
+        mentorNameRaw: null,
+        note: null,
+      });
+
+      const untouched = mapFormValueToItem(
+        { code: 'ONE_ON_ONE', completedAt: null, status: 'IN_PROGRESS' },
+        CATALOG,
+      );
+      expect(untouched && Object.keys(untouched)).not.toContain('appliedOn');
+      expect(untouched && Object.keys(untouched)).not.toContain('mentorNameRaw');
+      expect(untouched && Object.keys(untouched)).not.toContain('note');
     });
 
     it('returns null without a code, or when the catalog is empty', () => {

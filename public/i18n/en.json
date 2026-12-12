@@ -829,7 +829,66 @@
     "tableLabel": "Training table",
     "action": {
       "assign": "Make {{name}} next leader",
-      "unassign": "Remove {{name}} as next leader"
+      "unassign": "Remove {{name}} as next leader",
+      "edit": "Edit {{name}}'s training"
+    },
+    "record": {
+      "eyebrow": "Training",
+      "cardTitle": "Training record",
+      "gender": {
+        "M": "Brother",
+        "F": "Sister"
+      },
+      "age": "{{age}}",
+      "group": "{{name}}",
+      "count": "{{count}} records",
+      "course": "Course",
+      "status": "Status",
+      "statusText": {
+        "IN_PROGRESS": "In progress"
+      },
+      "appliedOn": "Applied",
+      "startedOn": "Started",
+      "completedAt": "Completed",
+      "mentor": "Mentor",
+      "cohort": "Cohort",
+      "note": "Note",
+      "summaryApplied": "Applied {{date}}",
+      "summaryStarted": "Started {{date}}",
+      "editTitle": "Edit {{course}}",
+      "addTitle": "Add {{course}}",
+      "addTitleEmpty": "Add training",
+      "short": {
+        "QT_BASIC_SEMINAR": "QBS",
+        "QT_ADVANCED_SEMINAR": "Advanced QT",
+        "ONE_ON_ONE": "One-to-one",
+        "ONE_ON_ONE_SCHOOL": "Mentor school",
+        "YOUTH_POWER_DISCIPLESHIP": "Discipleship",
+        "BAPTISM_MEMBERSHIP": "Baptism class",
+        "MINISTRY_CLASS": "Ministry class",
+        "PROSPECTIVE_LEADER": "Next leader",
+        "BIBLE_PANORAMA": "Bible panorama",
+        "BIBLE_OVERVIEW": "Bible overview",
+        "KAIROS": "Kairos",
+        "KAIROS_FT": "Kairos FT"
+      },
+      "add": "Add training",
+      "edit": "Edit",
+      "delete": "Delete",
+      "remove": "Remove training",
+      "confirmRemove": {
+        "header": "Remove training",
+        "message": "Remove {{course}}?",
+        "messageEmpty": "Remove this training?",
+        "accept": "Delete"
+      },
+      "emptyHeading": "No training recorded",
+      "emptyDescription": "Add a course",
+      "save": "Save",
+      "cancel": "Cancel",
+      "loadFailed": "Couldn't load this training record",
+      "retry": "Retry",
+      "saveFailed": "Couldn't save"
     }
   },
   "attendance": {
