@@ -68,3 +68,62 @@ test('Creates a 공지 with a 장소 and clears it again when editing', async ({
   await openEdit();
   await expect(location).toHaveValue('');
 });
+
+test('Preview, reject bad files, retry one creation and cancel removal', async ({ page }) => {
+  await fakeKeycloak(page, ['pastor']);
+  const attempts: string[] = [];
+  let saved: Body | undefined;
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64');
+  const imageUrl = 'data:image/png;base64,' + png.toString('base64');
+  await page.route('**/api/**', async route => {
+    const req = route.request();
+    const path = new URL(req.url()).pathname;
+    const ok = (data: unknown) => route.fulfill({ json: { success: true, data } });
+    if (path === BASE + '/admin') return ok(saved ? [saved] : []);
+    if (path.startsWith(BASE + '/with-image/')) {
+      attempts.push(path);
+      expect(req.headers()['content-type']).toContain('multipart/form-data');
+      expect(req.postDataBuffer()?.includes(png)).toBeTruthy();
+      if (attempts.length === 1) return route.fulfill({ status: 503, json: {} });
+      saved = { id: 'a1', title: 'Poster', body: 'Sunday', category: 'NOTICE', startAt: new Date().toISOString(), imageUrl };
+      return ok(saved);
+    }
+    if (path === BASE + '/a1' && req.method() === 'PUT') {
+      expect(req.postDataJSON().removeImage).toBe(true);
+      saved = { ...req.postDataJSON(), id: 'a1' };
+      return ok(saved);
+    }
+    return route.fulfill({ status: 503, json: {} });
+  });
+  await page.goto('/announcements');
+  await page.getByTestId('announcement-add').click();
+  const dialog = page.locator('.p-dialog');
+  await dialog.locator('#announcement-title').fill('Poster');
+  await dialog.locator('#announcement-body').fill('Sunday');
+  await dialog.locator('#announcement-start').click();
+  await page.locator('.p-datepicker-calendar').getByText('15', { exact: true }).click();
+  const picker = dialog.locator('#announcement-image');
+  const save = dialog.getByTestId('announcement-save');
+  await picker.setInputFiles({ name: 'bad.png', mimeType: 'image/png', buffer: Buffer.from('broken') });
+  await expect(dialog.getByRole('alert')).toBeVisible();
+  await picker.setInputFiles({ name: 'poster.png', mimeType: 'image/png', buffer: png });
+  await expect(dialog.getByTestId('image-preview')).toBeVisible();
+  await save.click();
+  await expect(dialog.getByRole('alert')).toBeVisible();
+  await expect(dialog.locator('#announcement-title')).toHaveValue('Poster');
+  await save.click();
+  await expect(dialog).toBeHidden();
+  expect(attempts).toHaveLength(2);
+  expect(attempts[1]).toBe(attempts[0]);
+  for (const cancel of [true, false]) {
+    await page.locator('[data-announcement="a1"]').getByRole('button').click();
+    await page.getByRole('menuitem').first().click();
+    await expect(dialog.getByTestId('image-preview')).toBeVisible();
+    await dialog.getByTestId('image-remove').getByRole('button').click();
+    await expect(dialog.getByTestId('image-preview')).toBeHidden();
+    if (cancel) await page.keyboard.press('Escape');
+    else await save.click();
+    await expect(dialog).toBeHidden();
+  }
+  expect(saved?.['imageUrl']).toBeNull();
+});

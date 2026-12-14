@@ -3,7 +3,9 @@
   [visible]="visible()"
   (visibleChange)="visible.set($event)"
   [modal]="true"
-  [dismissableMask]="true"
+  [dismissableMask]="!saving()"
+  [closable]="!saving()"
+  [closeOnEscape]="!saving()"
   [style]="{ width: 'min(92vw, 480px)' }"
   [draggable]="false"
   [resizable]="false"
@@ -110,10 +112,26 @@
     } @else if (hasError('startAt')) {
       <small class="type-caption text-[var(--color-badge-deleted-fg)]">{{ 'announcements.dialog.required' | translate }}</small>
     }
+    <div class="flex flex-col gap-2">
+      <label for="announcement-image" class="type-body text-ink-strong">{{ 'announcements.image.choose' | translate }}</label>
+      <input id="announcement-image" type="file" accept="image/jpeg,image/png,image/webp"
+        class="type-caption max-w-full" [disabled]="saving() || checking()" #picker (change)="chooseImage(picker)" />
+      @if (preview(); as url) {
+        <img [src]="url" [alt]="'announcements.image.preview' | translate"
+          class="w-full max-h-60 object-contain rounded-lg" data-testid="image-preview" />
+      }
+      @if (preview() || (announcement()?.imageVersion && !removed())) {
+        <p-button type="button" severity="secondary" [outlined]="true" [disabled]="saving()"
+          [label]="'announcements.image.remove' | translate" (onClick)="removeImage()" data-testid="image-remove" />
+      }
+      @if (imageError()) {
+        <small role="alert" class="type-caption text-[var(--color-badge-deleted-fg)]">{{ ('announcements.image.' + imageError()) | translate }}</small>
+      }
+    </div>
   </form>
 
   <ng-template #footer>
-    <p-button [label]="'announcements.dialog.cancel' | translate" severity="secondary" [outlined]="true" (onClick)="close()" />
-    <p-button [label]="'announcements.dialog.save' | translate" [loading]="saving()" (onClick)="submit()" data-testid="announcement-save" />
+    <p-button [label]="'announcements.dialog.cancel' | translate" severity="secondary" [outlined]="true" [disabled]="saving()" (onClick)="close()" />
+    <p-button [label]="'announcements.dialog.save' | translate" [loading]="saving()" [disabled]="saving() || checking()" (onClick)="submit()" data-testid="announcement-save" />
   </ng-template>
 </p-dialog>

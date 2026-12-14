@@ -79,10 +79,73 @@ export class AnnouncementDialogComponent {
     }));
   });
 
+  readonly preview = signal<string | null>(null);
+  readonly imageError = signal('');
+  readonly removed = signal(false);
+  readonly checking = signal(false);
+  private file?: File;
+  private localUrl?: string;
+  private selection = 0;
+  private requestId = '';
+
+  private clearLocal(): void {
+    this.selection++;
+    this.checking.set(false);
+    if (this.localUrl) URL.revokeObjectURL(this.localUrl);
+    this.localUrl = undefined;
+    this.file = undefined;
+    this.imageError.set('');
+  }
+
+  removeImage(): void {
+    this.clearLocal();
+    this.removed.set(true);
+    this.preview.set(null);
+  }
+
+  async chooseImage(input: HTMLInputElement): Promise<void> {
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file || this.saving()) return;
+    const selection = ++this.selection;
+    this.imageError.set('');
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      this.imageError.set('format');
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      this.imageError.set('size');
+      return;
+    }
+    this.checking.set(true);
+    const url = URL.createObjectURL(file);
+    try {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      if (selection !== this.selection) return;
+      this.clearLocal();
+      this.file = file;
+      this.localUrl = url;
+      this.removed.set(false);
+      this.preview.set(url);
+    } catch {
+      if (selection === this.selection) this.imageError.set('invalid');
+    } finally {
+      if (this.localUrl !== url) URL.revokeObjectURL(url);
+      if (selection === this.selection) this.checking.set(false);
+    }
+  }
+
   constructor() {
+    this.destroyRef.onDestroy(() => this.clearLocal());
     effect(() => {
       const a = this.announcement();
+      this.clearLocal();
       if (!this.visible()) return;
+      this.removed.set(false);
+      this.requestId = crypto.randomUUID();
+      this.preview.set(a?.imageUrl ?? null);
 
       // PrimeNG reads internal signals when the form writes values to its controls.
       untracked(() => this.form.reset({
@@ -107,6 +170,7 @@ export class AnnouncementDialogComponent {
   }
 
   submit(): void {
+    if (this.saving() || this.checking()) return;
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
 
     const v = this.form.getRawValue();
@@ -123,10 +187,13 @@ export class AnnouncementDialogComponent {
     };
 
     const a = this.announcement();
-    const request$: Observable<AnnouncementDto> = a
+    const request$: Observable<AnnouncementDto> = this.file
+      ? this.service.saveWithImage(a?.id, this.requestId, fields, this.file)
+      : a
       ? this.service.updateAnnouncement(a.id, {
           ...fields,
-          imageUrl: a.imageUrl ?? null,
+          imageUrl: this.preview(),
+          ...(this.removed() ? { removeImage: true } : {}),
         })
       : this.service.createAnnouncement(fields);
 
@@ -139,9 +206,13 @@ export class AnnouncementDialogComponent {
           this.saved.emit(saved);
           this.close();
         },
-        error: () => {
+        error: (error: { status?: number }) => {
           this.saving.set(false);
-          this.failed.emit();
+          if (this.file) {
+            this.imageError.set(error.status === 413 ? 'size' : error.status === 400 ? 'invalid' : 'retry');
+          } else {
+            this.failed.emit();
+          }
         },
       });
   }

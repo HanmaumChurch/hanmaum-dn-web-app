@@ -1020,6 +1020,15 @@
     }
   },
   "announcements": {
+    "image": {
+      "choose": "Image (JPEG, PNG, WebP · 10 MB max)",
+      "preview": "Image preview",
+      "remove": "Remove image",
+      "format": "Select a JPEG, PNG or WebP file.",
+      "size": "The image exceeds 10 MB.",
+      "invalid": "Cannot read this image. Choose a different file.",
+      "retry": "Upload failed. Check the image and connection, then save again."
+    },
     "eyebrow": "Admin",
     "title": "Announcements",
     "subtitle": "Write church notices and ministry or event news, and choose which stay pinned on top.",
