@@ -122,7 +122,6 @@ test('Preview, reject bad files, retry one creation and cancel removal', async (
   await expect(dialog.getByTestId('image-remove').getByRole('button')).toBeDisabled();
   await expect(dialog.locator('#announcement-title')).toBeDisabled();
   await expect(picker).toBeDisabled();
-  await page.screenshot({ animations: 'disabled', path: '/tmp/HDN-304-uncertain.png' });
   await expect(dialog.locator('.image-preview')).toHaveCSS('height', '200px');
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(dialog.locator('.image-preview')).toHaveCSS('height', '170px');
@@ -244,7 +243,6 @@ test('Approved image slots fit desktop and phone in both themes', async ({ page 
         expect(geometry.width).toBeCloseTo(Math.min(width - 32, 560), 0);
         expect(geometry.scrollWidth).toBeLessThanOrEqual(geometry.clientWidth);
         if (state === 'preview') expect((await choice.boundingBox())!.height).toBe(width === 390 ? 170 : 200);
-        await page.screenshot({ animations: 'disabled', path: `/tmp/HDN-304-${state}-${width}-${theme}.png` });
       }
     }
   }
@@ -253,7 +251,12 @@ test('Approved image slots fit desktop and phone in both themes', async ({ page 
 test('Unavailable managed or legacy links keep replace, remove and text-only saving available', async ({ page }) => {
   await fakeKeycloak(page, ['pastor']);
   const writes: Body[] = [];
-  await page.route('**/missing-image.png', route => route.fulfill({ status: 404, body: '' }));
+  let failDownload!: () => void;
+  const download = new Promise<void>(resolve => { failDownload = resolve; });
+  await page.route('**/missing-image.png', async route => {
+    await download;
+    await route.fulfill({ status: 404, body: '' });
+  });
   await page.route('**/api/**', route => {
     const request = route.request();
     const records = [
@@ -271,10 +274,15 @@ test('Unavailable managed or legacy links keep replace, remove and text-only sav
     await page.locator(`[data-announcement="${id}"]`).getByRole('button').click();
     await page.getByRole('menuitem').first().click();
     await expect(dialog.getByRole('status')).toBeVisible();
+    if (id === 'a2') {
+      await expect(dialog.getByTestId('announcement-save').getByRole('button')).toBeDisabled();
+      await expect(dialog.getByTestId('image-replace')).toHaveCount(0);
+      await expect(dialog.getByTestId('image-remove')).toHaveCount(0);
+      failDownload();
+    }
     await expect(dialog.getByTestId('image-replace').getByRole('button')).toBeEnabled();
     await expect(dialog.getByTestId('image-remove').getByRole('button')).toBeEnabled();
     await dialog.locator('#announcement-body').fill('Updated text');
-    await page.screenshot({ animations: 'disabled', path: `/tmp/HDN-304-unavailable-${id}.png` });
     await dialog.getByTestId('announcement-save').click();
     await expect(dialog).toBeHidden();
   }
