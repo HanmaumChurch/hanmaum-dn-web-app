@@ -1,12 +1,12 @@
-<!-- Figma: 공지 작성 (222:11617) -->
+<!-- HDN-304 · 공지 이미지 · J1 (2327:210758) -->
 <p-dialog
   [visible]="visible()"
-  (visibleChange)="visible.set($event)"
+  (visibleChange)="!$event && close()"
   [modal]="true"
   [dismissableMask]="!saving()"
   [closable]="!saving()"
   [closeOnEscape]="!saving()"
-  [style]="{ width: 'min(92vw, 480px)' }"
+  [style]="{ width: 'min(calc(100vw - 32px), 560px)' }"
   [draggable]="false"
   [resizable]="false"
   [pt]="dialogPt"
@@ -112,17 +112,40 @@
     } @else if (hasError('startAt')) {
       <small class="type-caption text-[var(--color-badge-deleted-fg)]">{{ 'announcements.dialog.required' | translate }}</small>
     }
-    <div class="flex flex-col gap-2">
-      <label for="announcement-image" class="type-body text-ink-strong">{{ 'announcements.image.choose' | translate }}</label>
-      <input id="announcement-image" type="file" accept="image/jpeg,image/png,image/webp"
-        class="type-caption max-w-full" [disabled]="saving() || checking() || retryOnly()" #picker (change)="chooseImage(picker)" />
-      @if (preview(); as url) {
-        <img [src]="url" [alt]="'announcements.image.preview' | translate"
-          class="w-full max-h-60 object-contain rounded-lg" data-testid="image-preview" />
+    <div class="image-field" role="group" aria-labelledby="image-heading" [attr.aria-busy]="checking() || remoteLoading() || saving()">
+      <span id="image-heading" class="type-caption text-ink-strong">{{ 'announcements.image.label' | translate }}</span>
+      <input id="announcement-image" type="file" accept="image/jpeg,image/png,image/webp" hidden
+        [disabled]="saving() || checking() || retryOnly()" #picker (change)="chooseImage(picker)" />
+      @if (checking() || remoteLoading()) {
+        <div class="image-skeleton" role="status"><span class="sr-only">{{ 'announcements.image.loading' | translate }}</span></div>
       }
-      @if (preview() || (announcement()?.imageVersion && !removed())) {
-        <p-button type="button" severity="secondary" [outlined]="true" [disabled]="saving() || retryOnly()"
-          [label]="'announcements.image.remove' | translate" (onClick)="removeImage()" data-testid="image-remove" />
+      @if (preview(); as url) {
+        @if (!linkFailed()) {
+          <img [src]="url" [alt]="'announcements.image.preview' | translate"
+            (load)="finishPreview(url, false)" (error)="finishPreview(url, true)"
+            [hidden]="checking() || remoteLoading()" class="image-preview" data-testid="image-preview" />
+        }
+      }
+      @if (!checking() && !remoteLoading()) {
+        @if (preview() || linkFailed()) {
+          @if (linkFailed()) {
+            <div class="image-preview image-broken type-caption text-ink-muted" role="status">
+              <i class="pi pi-image" aria-hidden="true"></i>{{ 'announcements.image.broken' | translate }}
+            </div>
+          }
+          <div class="image-actions">
+            <p-button type="button" severity="secondary" size="small" [style]="{ minHeight: 'var(--announcement-action-height)' }" [outlined]="true" [disabled]="saving() || retryOnly()"
+              [label]="'announcements.image.replace' | translate" (onClick)="picker.click()" data-testid="image-replace" />
+            <p-button type="button" severity="secondary" size="small" [style]="{ minHeight: 'var(--announcement-action-height)' }" [outlined]="true" [disabled]="saving() || retryOnly()"
+              [label]="'announcements.image.remove' | translate" (onClick)="removeImage()" data-testid="image-remove" />
+          </div>
+        } @else {
+          <button type="button" class="image-picker" (click)="picker.click()" [disabled]="saving()" data-testid="image-pick">
+            <i class="pi pi-image text-ink-muted" aria-hidden="true"></i>
+            <span class="type-h3 text-ink-strong">{{ 'announcements.image.choose' | translate }}</span>
+            <span class="type-body-sm text-ink-muted">{{ 'announcements.image.hint' | translate }}</span>
+          </button>
+        }
       }
       @if (imageError()) {
         <small role="alert" class="type-caption text-[var(--color-badge-deleted-fg)]">{{ ('announcements.image.' + imageError()) | translate }}</small>
@@ -131,7 +154,7 @@
   </form>
 
   <ng-template #footer>
-    <p-button [label]="'announcements.dialog.cancel' | translate" severity="secondary" [outlined]="true" [disabled]="saving()" (onClick)="close()" />
-    <p-button [label]="'announcements.dialog.save' | translate" [loading]="saving()" [disabled]="saving() || checking()" (onClick)="submit()" data-testid="announcement-save" />
+    <p-button [style]="{ minHeight: 'var(--announcement-footer-height)' }" [label]="'announcements.dialog.cancel' | translate" severity="secondary" [outlined]="true" [disabled]="saving()" (onClick)="close()" />
+    <p-button [style]="{ minHeight: 'var(--announcement-footer-height)' }" [label]="'announcements.dialog.save' | translate" [loading]="saving()" [disabled]="saving() || checking() || remoteLoading()" (onClick)="submit()" data-testid="announcement-save" />
   </ng-template>
 </p-dialog>

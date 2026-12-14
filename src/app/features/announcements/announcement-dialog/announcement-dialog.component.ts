@@ -28,12 +28,15 @@ export const LOCATION_MAX = 255;
  */
 @Component({
   selector: 'app-announcement-dialog',
+  // Disabled J1 fields can leave focus on the document after a failed save.
+  host: { '(document:keydown.escape)': 'closePending()' },
   standalone: true,
   imports: [
     ReactiveFormsModule, TranslatePipe,
     ButtonModule, CheckboxModule, DatePickerModule, DialogModule, InputTextModule, SelectModule, TextareaModule,
   ],
   templateUrl: './announcement-dialog.component.html',
+  styleUrl: './announcement-dialog.component.scss',
 })
 export class AnnouncementDialogComponent {
   private readonly service    = inject(AnnouncementsService);
@@ -88,8 +91,22 @@ export class AnnouncementDialogComponent {
   private localUrl?: string;
   private selection = 0;
   private requestId = '';
+  private pending?: { id: string; file: File; form: ReturnType<AnnouncementDialogComponent['form']['getRawValue']> };
+  readonly remoteLoading = signal(false);
+  readonly linkFailed = signal(false);
+  private linkTimer?: ReturnType<typeof setTimeout>;
+
+  finishPreview(url: string, failed: boolean): void {
+    if (url !== this.preview() || !this.remoteLoading()) return;
+    clearTimeout(this.linkTimer);
+    this.remoteLoading.set(false);
+    this.linkFailed.set(failed);
+  }
 
   private clearLocal(): void {
+    clearTimeout(this.linkTimer);
+    this.remoteLoading.set(false);
+    this.linkFailed.set(false);
     this.selection++;
     this.checking.set(false);
     if (this.localUrl) URL.revokeObjectURL(this.localUrl);
@@ -149,8 +166,30 @@ export class AnnouncementDialogComponent {
       this.removed.set(false);
       this.retryOnly.set(false);
       untracked(() => this.form.enable({ emitEvent: false }));
+      // J1: keep the original attempt in memory across dialog closes. Editing
+      // an existing post must neither overwrite nor consume this pending create.
+      if (!a && this.pending) {
+        this.requestId = this.pending.id;
+        this.file = this.pending.file;
+        this.localUrl = URL.createObjectURL(this.file);
+        this.preview.set(this.localUrl);
+        this.retryOnly.set(true);
+        this.imageError.set('uncertain');
+        untracked(() => {
+          this.form.reset(this.pending!.form, { emitEvent: false });
+          this.form.disable({ emitEvent: false });
+        });
+        return;
+      }
       this.requestId = crypto.randomUUID();
-      this.preview.set(a?.imageUrl ?? null);
+      const url = a?.imageUrl ?? null;
+      this.preview.set(url);
+      if (url) {
+        this.remoteLoading.set(true);
+        this.linkTimer = setTimeout(() => this.finishPreview(url, true), 15000);
+      } else if (a?.imageVersion) {
+        this.linkFailed.set(true);
+      }
 
       // PrimeNG reads internal signals when the form writes values to its controls.
       untracked(() => this.form.reset({
@@ -211,16 +250,25 @@ export class AnnouncementDialogComponent {
       .subscribe({
         next: saved => {
           this.saving.set(false);
+          if (!a) this.pending = undefined;
           this.saved.emit(saved);
           this.close();
         },
-        error: (error: { status?: number }) => {
+        error: (error: { status?: number; error?: { message?: string } }) => {
           this.saving.set(false);
-          const rejected = [400, 413, 415].includes(error.status ?? 0);
-          if (!a && this.file && !rejected) this.retryOnly.set(true);
+          // A generic gateway 503 is ambiguous. Only a confirmed storage
+          // rejection from the API guarantees that creation never ran.
+          const storageRejected = error.status === 503 &&
+            error.error?.message === 'Image storage unavailable. Please retry.';
+          const rejected = [400, 401, 403, 413, 415].includes(error.status ?? 0) || storageRejected;
+          if (!a && this.file && !rejected) {
+            this.pending ??= { id: this.requestId, file: this.file, form: v };
+            this.retryOnly.set(true);
+          }
           if (!this.retryOnly()) this.form.enable({ emitEvent: false });
           if (this.file) {
             if (this.retryOnly()) this.imageError.set('uncertain');
+            else if (error.status === 401 || error.status === 403) this.failed.emit();
             else if (error.status === 413) this.imageError.set('size');
             else if (error.status === 415) this.imageError.set('format');
             else this.imageError.set(error.status === 400 ? 'validation' : 'retry');
@@ -231,7 +279,13 @@ export class AnnouncementDialogComponent {
       });
   }
 
-  close(): void { this.visible.set(false); }
+  closePending(): void {
+    if (this.visible() && this.retryOnly()) this.close();
+  }
+
+  close(): void {
+    if (!this.saving()) this.visible.set(false);
+  }
 }
 
 /** 종료일 may be the same day as 시작일, not earlier. */

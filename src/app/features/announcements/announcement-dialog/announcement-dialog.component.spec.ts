@@ -259,4 +259,55 @@ describe('AnnouncementDialogComponent', () => {
     });
   }
 
+
+  it('restores a pending creation after closing and editing another post, only until confirmed', async () => {
+    spyOn(HTMLImageElement.prototype, 'decode').and.resolveTo();
+    const fixture = render();
+    const c = fixture.componentInstance;
+    const reopen = (item: AnnouncementDto | null) => {
+      c.close();
+      fixture.detectChanges();
+      fixture.componentRef.setInput('announcement', item);
+      c.visible.set(true);
+      fixture.detectChanges();
+    };
+    c.form.patchValue({ title: 'Retry me', body: 'Sunday', startAt: new Date(2026, 8, 1) });
+    await c.chooseImage(picker(imageFile()));
+    service.saveWithImage.and.returnValue(throwError(() => ({ status: 0 })));
+    c.submit();
+    const original = service.saveWithImage.calls.mostRecent().args;
+    reopen(EXISTING);
+    expect(c.form.enabled).toBeTrue();
+    expect(c.form.value.title).toBe(EXISTING.title);
+    c.finishPreview(EXISTING.imageUrl!, true);
+    expect(c.linkFailed()).toBeTrue();
+    c.submit();
+    expect(service.updateAnnouncement.calls.mostRecent().args[1].imageUrl).toBe(EXISTING.imageUrl!);
+    reopen(null);
+    expect(c.form.disabled).toBeTrue();
+    expect(c.form.value.title).toBe('Retry me');
+    expect(c.imageError()).toBe('uncertain');
+    service.saveWithImage.and.returnValue(of(EXISTING));
+    c.submit();
+    expect(service.saveWithImage.calls.mostRecent().args).toEqual(original);
+    reopen(null);
+    expect(c.form.enabled).toBeTrue();
+    expect(c.preview()).toBeNull();
+    expect(c.form.value.title).toBe('');
+  });
+
+  it('allows correction for a confirmed storage failure', async () => {
+    spyOn(HTMLImageElement.prototype, 'decode').and.resolveTo();
+    const c = render().componentInstance;
+    c.form.patchValue({ title: 'Poster', body: 'Sunday', startAt: new Date(2026, 8, 1) });
+    await c.chooseImage(picker(imageFile()));
+    service.saveWithImage.and.returnValue(throwError(() => ({
+      status: 503, error: { message: 'Image storage unavailable. Please retry.' },
+    })));
+    c.submit();
+    expect(c.form.enabled).toBeTrue();
+    expect(c.imageError()).toBe('retry');
+    c.removeImage();
+    expect(c.preview()).toBeNull();
+  });
 });

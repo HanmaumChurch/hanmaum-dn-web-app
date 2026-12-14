@@ -1021,7 +1021,12 @@
   },
   "announcements": {
     "image": {
-      "choose": "Image (JPEG, PNG, WebP · 10 MB max)",
+      "label": "Image (optional)",
+      "choose": "Click to select an image",
+      "hint": "JPEG · PNG · WebP, up to 10 MB",
+      "replace": "Replace image",
+      "loading": "Loading image",
+      "broken": "Image could not be loaded.",
       "preview": "Image preview",
       "remove": "Remove image",
       "format": "Select a JPEG, PNG or WebP file.",
