@@ -113,7 +113,7 @@
     } @else if (hasError('startAt')) {
       <small class="type-caption text-[var(--color-badge-deleted-fg)]">{{ 'announcements.dialog.required' | translate }}</small>
     }
-    <div class="flex flex-col gap-[var(--space-8)]" [attr.aria-busy]="checking() || saving()">
+    <div class="flex flex-col gap-[var(--space-8)]" [attr.aria-busy]="checking() || remoteLoading() || saving()">
       <label for="announcement-image" class="type-caption text-ink-strong">{{ 'announcements.image.label' | translate }}</label>
       <input id="announcement-image" type="file" accept="image/jpeg,image/png,image/webp" class="hidden"
         [disabled]="saving() || checking() || retryOnly()" #picker (change)="chooseImage(picker)" />
@@ -123,18 +123,22 @@
         </div>
       } @else if (hasImage()) {
         <div class="image-preview">
-          @if (preview() && !previewUnavailable()) {
+          @if (remoteLoading()) {
+            <span class="type-caption text-ink-muted" role="status">{{ 'announcements.image.checking' | translate }}</span>
+          }
+          @if (preview() && !linkFailed()) {
             <img [src]="preview()!" [alt]="'announcements.image.preview' | translate"
-              (error)="previewUnavailable.set(true)" class="h-full w-full object-contain" data-testid="image-preview" />
+              (load)="finishPreview(preview()!, false)" (error)="finishPreview(preview()!, true)"
+              [hidden]="remoteLoading()" class="h-full w-full object-contain" data-testid="image-preview" />
           } @else {
             <span class="image-icon" aria-hidden="true"></span>
             <p class="type-caption text-ink-muted" role="status">{{ 'announcements.image.unavailable' | translate }}</p>
           }
         </div>
         <div class="flex gap-[var(--space-8)]">
-          <p-button type="button" size="small" severity="secondary" [outlined]="true" [disabled]="saving() || retryOnly()"
+          <p-button type="button" size="small" [style]="{ minHeight: 'var(--announcement-action-height)' }" severity="secondary" [outlined]="true" [disabled]="saving() || retryOnly()"
             [label]="'announcements.image.replace' | translate" (onClick)="picker.click()" data-testid="image-replace" />
-          <p-button type="button" size="small" severity="secondary" [outlined]="true" [disabled]="saving() || retryOnly()"
+          <p-button type="button" size="small" [style]="{ minHeight: 'var(--announcement-action-height)' }" severity="secondary" [outlined]="true" [disabled]="saving() || retryOnly()"
             [label]="'announcements.image.remove' | translate" (onClick)="removeImage()" data-testid="image-remove" />
         </div>
       } @else {
@@ -155,7 +159,7 @@
   </form>
 
   <ng-template #footer>
-    <p-button [label]="'announcements.dialog.cancel' | translate" severity="secondary" [outlined]="true" [disabled]="saving()" (onClick)="close()" />
-    <p-button [label]="'announcements.dialog.save' | translate" [loading]="saving()" [disabled]="saving() || checking()" (onClick)="submit()" data-testid="announcement-save" />
+    <p-button [style]="{ minHeight: 'var(--announcement-footer-height)' }" [label]="'announcements.dialog.cancel' | translate" severity="secondary" [outlined]="true" [disabled]="saving()" (onClick)="close()" />
+    <p-button [style]="{ minHeight: 'var(--announcement-footer-height)' }" [label]="'announcements.dialog.save' | translate" [loading]="saving()" [disabled]="saving() || checking()" (onClick)="submit()" data-testid="announcement-save" />
   </ng-template>
 </p-dialog>

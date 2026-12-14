@@ -1,3 +1,9 @@
+// Keep image actions and footer controls reachable on phone.
+:host { --announcement-footer-height: 36px; --announcement-action-height: 32px; }
+@media (max-width: 600px) {
+  :host { --announcement-footer-height: 44px; --announcement-action-height: 44px; }
+}
+
 // Geometry from the approved image slot; colors and spacing use shared tokens.
 .image-preview {
   height: 170px;

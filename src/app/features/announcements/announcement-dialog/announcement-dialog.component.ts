@@ -87,7 +87,17 @@ export class AnnouncementDialogComponent {
   readonly removed = signal(false);
   readonly checking = signal(false);
   readonly retryOnly = signal(false);
-  readonly previewUnavailable = signal(false);
+  readonly remoteLoading = signal(false);
+  readonly linkFailed = signal(false);
+  readonly previewUnavailable = this.linkFailed;
+  private linkTimer?: ReturnType<typeof setTimeout>;
+
+  finishPreview(url: string, failed: boolean): void {
+    if (url !== this.preview() || !this.remoteLoading()) return;
+    clearTimeout(this.linkTimer);
+    this.remoteLoading.set(false);
+    this.linkFailed.set(failed);
+  }
   readonly hasImage = computed(() => !!this.preview() || (!!this.announcement()?.imageVersion && !this.removed()));
   // J1: one unresolved creation survives closing and editing other records.
   // Component lifetime only; never persist files or signed URLs on the device.
@@ -98,6 +108,8 @@ export class AnnouncementDialogComponent {
   private requestId = '';
 
   private clearLocal(): void {
+    clearTimeout(this.linkTimer);
+    this.remoteLoading.set(false);
     this.selection++;
     this.checking.set(false);
     if (this.localUrl) URL.revokeObjectURL(this.localUrl);
@@ -179,8 +191,14 @@ export class AnnouncementDialogComponent {
           this.imageError.set('uncertain');
           this.form.disable({ emitEvent: false });
         } else {
-          this.preview.set(a?.imageUrl ?? null);
-          this.previewUnavailable.set(!!a?.imageVersion && !a.imageUrl);
+          const url = a?.imageUrl ?? null;
+          this.preview.set(url);
+          if (url) {
+            this.remoteLoading.set(true);
+            this.linkTimer = setTimeout(() => this.finishPreview(url, true), 15000);
+          } else {
+            this.linkFailed.set(!!a?.imageVersion);
+          }
         }
       });
     });
@@ -263,9 +281,13 @@ export class AnnouncementDialogComponent {
           this.saved.emit(saved);
           this.close();
         },
-        error: (error: { status?: number }) => {
+        error: (error: { status?: number; error?: { message?: string } }) => {
           this.saving.set(false);
-          const rejected = [400, 413, 415].includes(error.status ?? 0);
+          // A confirmed storage rejection precedes creation; gateway and network
+          // failures can arrive after the announcement has already been saved.
+          const storageRejected = error.status === 503
+            && error.error?.message === 'Image storage unavailable. Please retry.';
+          const rejected = [400, 401, 403, 413, 415].includes(error.status ?? 0) || storageRejected;
           if (!a && imageFile && (!rejected || pending)) {
             this.pending = { requestId, fields: imageFields, file: imageFile };
             this.retryOnly.set(true);
@@ -273,6 +295,7 @@ export class AnnouncementDialogComponent {
           if (!this.retryOnly()) this.form.enable({ emitEvent: false });
           if (this.file) {
             if (this.retryOnly()) this.imageError.set('uncertain');
+            else if (error.status === 401 || error.status === 403) this.failed.emit();
             else if (error.status === 413) this.imageError.set('size');
             else if (error.status === 415) this.imageError.set('format');
             else this.imageError.set(error.status === 400 ? 'validation' : 'retry');

@@ -50,6 +50,7 @@ test('Creates a 공지 with a 장소 and clears it again when editing', async ({
   await page.getByTestId('announcement-add').click();
   await dialog.locator('#announcement-title').fill('Church cleanup');
   await dialog.locator('#announcement-body').fill('Bring gloves.');
+  await dialog.locator('#announcement-start').evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await dialog.locator('#announcement-start').click();
   await page.locator('.p-datepicker-calendar').getByText('15', { exact: true }).click();
   await expect(page.locator('.p-datepicker-panel')).toBeHidden();
@@ -106,6 +107,7 @@ test('Preview, reject bad files, retry one creation and cancel removal', async (
   const dialog = page.locator('.p-dialog');
   await dialog.locator('#announcement-title').fill('Poster');
   await dialog.locator('#announcement-body').fill('Sunday');
+  await dialog.locator('#announcement-start').evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await dialog.locator('#announcement-start').click();
   await page.locator('.p-datepicker-calendar').getByText('15', { exact: true }).click();
   const picker = dialog.locator('#announcement-image');
@@ -121,6 +123,13 @@ test('Preview, reject bad files, retry one creation and cancel removal', async (
   await expect(dialog.locator('#announcement-title')).toBeDisabled();
   await expect(picker).toBeDisabled();
   await page.screenshot({ animations: 'disabled', path: '/tmp/HDN-304-uncertain.png' });
+  await expect(dialog.locator('.image-preview')).toHaveCSS('height', '200px');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(dialog.locator('.image-preview')).toHaveCSS('height', '170px');
+  await expect(dialog.getByTestId('image-remove').getByRole('button')).toHaveCSS('min-height', '44px');
+  await expect(save.getByRole('button')).toHaveCSS('min-height', '44px');
+  expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await page.setViewportSize({ width: 1440, height: 1000 });
   // J1 keeps the identical request after Escape and reopening the create dialog.
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
@@ -174,6 +183,7 @@ test('Upload locks closing, double submission and keyboard focus until the respo
   const dialog = page.getByRole('dialog');
   await dialog.locator('#announcement-title').fill('Slow upload');
   await dialog.locator('#announcement-body').fill('Body');
+  await dialog.locator('#announcement-start').evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await dialog.locator('#announcement-start').click();
   await page.locator('.p-datepicker-calendar').getByText('15', { exact: true }).click();
   await expect(page.locator('.p-datepicker-panel')).toBeHidden();
