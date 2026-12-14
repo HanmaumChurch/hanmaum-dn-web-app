@@ -115,13 +115,13 @@
     <div class="flex flex-col gap-2">
       <label for="announcement-image" class="type-body text-ink-strong">{{ 'announcements.image.choose' | translate }}</label>
       <input id="announcement-image" type="file" accept="image/jpeg,image/png,image/webp"
-        class="type-caption max-w-full" [disabled]="saving() || checking()" #picker (change)="chooseImage(picker)" />
+        class="type-caption max-w-full" [disabled]="saving() || checking() || retryOnly()" #picker (change)="chooseImage(picker)" />
       @if (preview(); as url) {
         <img [src]="url" [alt]="'announcements.image.preview' | translate"
           class="w-full max-h-60 object-contain rounded-lg" data-testid="image-preview" />
       }
       @if (preview() || (announcement()?.imageVersion && !removed())) {
-        <p-button type="button" severity="secondary" [outlined]="true" [disabled]="saving() || creationWithImageStarted()"
+        <p-button type="button" severity="secondary" [outlined]="true" [disabled]="saving() || retryOnly()"
           [label]="'announcements.image.remove' | translate" (onClick)="removeImage()" data-testid="image-remove" />
       }
       @if (imageError()) {

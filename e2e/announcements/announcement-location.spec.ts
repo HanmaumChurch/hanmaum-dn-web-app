@@ -84,8 +84,10 @@ test('Preview, reject bad files, retry one creation and cancel removal', async (
     if (path === BASE + '/admin') return ok(saved ? [saved] : []);
     if (path.startsWith(BASE + '/with-image/')) {
       attempts.push({ path, contentType: req.headers()['content-type'], containsImage: req.postDataBuffer()?.includes(png) ?? false });
-      if (attempts.length === 1) return route.fulfill({ status: 503, json: {} });
-      saved = { id: 'a1', title: 'Poster', body: 'Sunday', category: 'NOTICE', startAt: new Date().toISOString(), imageUrl };
+      if (!saved) {
+        saved = { id: 'a1', title: 'Poster', body: 'Sunday', category: 'NOTICE', startAt: new Date().toISOString(), imageUrl };
+        return route.abort('connectionreset');
+      }
       return ok(saved);
     }
     if (path === BASE + '/a1/with-image') {
@@ -116,6 +118,8 @@ test('Preview, reject bad files, retry one creation and cancel removal', async (
   await expect(dialog.getByRole('alert')).toBeVisible();
   await expect(dialog.locator('#announcement-title')).toHaveValue('Poster');
   await expect(dialog.getByTestId('image-remove').getByRole('button')).toBeDisabled();
+  await expect(dialog.locator('#announcement-title')).toBeDisabled();
+  await expect(picker).toBeDisabled();
   await save.click();
   await expect(dialog).toBeHidden();
   expect(attempts).toHaveLength(2);

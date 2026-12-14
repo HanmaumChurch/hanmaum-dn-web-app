@@ -222,7 +222,7 @@ describe('AnnouncementDialogComponent', () => {
     });
   }
 
-  for (const [status, reason] of [[413, 'size'], [400, 'validation'], [503, 'retry']] as const) {
+  for (const [status, reason] of [[413, 'size'], [400, 'validation'], [415, 'format'], [503, 'uncertain'], [0, 'uncertain']] as const) {
     it(`keeps the image and request ID on HTTP ${status} for a retry`, async () => {
       spyOn(HTMLImageElement.prototype, 'decode').and.returnValue(Promise.resolve());
       service.saveWithImage.and.returnValue(throwError(() => ({ status })));
@@ -236,8 +236,14 @@ describe('AnnouncementDialogComponent', () => {
       expect(c.saving()).toBeFalse();
       expect(c.preview()).toBe(preview);
       expect(c.form.value.title).toBe('Poster');
-      c.removeImage();
-      expect(c.preview()).toBe(preview);
+      if (reason === 'uncertain') {
+        expect(c.form.disabled).toBeTrue();
+        c.removeImage();
+        await c.chooseImage(picker(imageFile()));
+        expect(c.preview()).toBe(preview);
+      } else {
+        expect(c.form.enabled).toBeTrue();
+      }
       c.submit();
       expect(service.createAnnouncement).not.toHaveBeenCalled();
       const calls = service.saveWithImage.calls.allArgs();
@@ -245,6 +251,11 @@ describe('AnnouncementDialogComponent', () => {
       expect(calls[0][1]).toMatch(/^[0-9a-f-]{36}$/);
       expect(calls[1][1]).toBe(calls[0][1]);
       expect(calls[1][3]).toBe(calls[0][3]);
+      expect(calls[1][2]).toEqual(calls[0][2]);
+      if (reason !== 'uncertain') {
+        c.removeImage();
+        expect(c.preview()).toBeNull();
+      }
     });
   }
 
