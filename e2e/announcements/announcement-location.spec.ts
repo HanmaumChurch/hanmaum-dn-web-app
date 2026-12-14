@@ -195,7 +195,6 @@ test('Upload locks closing, double submission and keyboard focus until the respo
   await expect(dialog.locator('#announcement-title')).toBeDisabled();
   await expect(dialog.getByTestId('announcement-save').getByRole('button')).toBeDisabled();
   await expect(dialog.getByTestId('image-remove').getByRole('button')).toBeDisabled();
-  await page.screenshot({ animations: 'disabled', path: '/tmp/HDN-304-uploading.png' });
   await page.keyboard.press('Escape');
   for (const key of ['Tab', 'Tab', 'Shift+Tab']) {
     await page.keyboard.press(key);
