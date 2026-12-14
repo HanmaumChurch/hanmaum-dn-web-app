@@ -1021,7 +1021,7 @@
   },
   "announcements": {
     "image": {
-      "choose": "Image (JPEG, PNG, WebP · 10 MB max)",
+      "choose": "Click to select an image",
       "preview": "Image preview",
       "remove": "Remove image",
       "format": "Select a JPEG, PNG or WebP file.",
@@ -1029,7 +1029,14 @@
       "invalid": "Cannot read this image. Choose a different file.",
       "uncertain": "The announcement may already be saved. Save again to confirm the same submission, then edit it from the list.",
       "validation": "Could not save. Check the announcement fields and image, then try again.",
-      "retry": "Upload failed. Check the image and connection, then save again."
+      "retry": "Upload failed. Check the image and connection, then save again.",
+      "label": "Image (optional)",
+      "tap": "Tap to select an image",
+      "hint": "JPEG · PNG · WebP, up to 10 MB",
+      "replace": "Replace image",
+      "unavailable": "The image could not be loaded.",
+      "checking": "Checking image…",
+      "saving": "Saving and uploading…"
     },
     "eyebrow": "Admin",
     "title": "Announcements",

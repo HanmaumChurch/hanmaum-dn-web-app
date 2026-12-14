@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, effect, inject, input, model, output, signal, untracked } from '@angular/core';
+import { Component, DestroyRef, ElementRef, computed, effect, inject, input, model, output, signal, untracked, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -14,7 +14,7 @@ import { TextareaModule } from 'primeng/textarea';
 
 import { injectAppLang } from '../../../core/i18n/language';
 import { endOfDay, startOfDay } from '../../event-rsvps/event-rsvp-list/event-rsvp-dialog.component';
-import { ANNOUNCEMENT_CATEGORIES, AnnouncementCategory, AnnouncementDto } from '../announcements.model';
+import { ANNOUNCEMENT_CATEGORIES, AnnouncementCategory, AnnouncementDto, CreateAnnouncementRequest } from '../announcements.model';
 import { AnnouncementsService } from '../announcements.service';
 
 export const TITLE_MAX = 100;
@@ -22,7 +22,7 @@ export const TITLE_MAX = 100;
 export const LOCATION_MAX = 255;
 
 /**
- * Figma: 공지 작성 (222:11617). One form for 추가 and 수정: 제목, 내용,
+ * Figma: HDN-304 image dialog (2327:210758), approved J1. One form for 추가 and 수정: 제목, 내용,
  * 카테고리 with 상단 고정 beside it, and the 게시 기간 as two dates.
  * 종료일 is optional — without it the 공지 stays up.
  */
@@ -33,6 +33,7 @@ export const LOCATION_MAX = 255;
     ReactiveFormsModule, TranslatePipe,
     ButtonModule, CheckboxModule, DatePickerModule, DialogModule, InputTextModule, SelectModule, TextareaModule,
   ],
+  styleUrl: './announcement-dialog.component.scss',
   templateUrl: './announcement-dialog.component.html',
 })
 export class AnnouncementDialogComponent {
@@ -52,11 +53,13 @@ export class AnnouncementDialogComponent {
   readonly titleMax = TITLE_MAX;
   readonly locationMax = LOCATION_MAX;
   readonly saving = signal(false);
+  private readonly formEl = viewChild<ElementRef<HTMLFormElement>>('formEl');
 
   readonly isEdit = computed(() => this.announcement() !== null);
 
   readonly dialogPt = {
     header: { style: { paddingBottom: 'var(--space-16)' } },
+    footer: { style: { paddingTop: '0' } },
   };
 
   readonly form = inject(FormBuilder).group({
@@ -84,6 +87,11 @@ export class AnnouncementDialogComponent {
   readonly removed = signal(false);
   readonly checking = signal(false);
   readonly retryOnly = signal(false);
+  readonly previewUnavailable = signal(false);
+  readonly hasImage = computed(() => !!this.preview() || (!!this.announcement()?.imageVersion && !this.removed()));
+  // J1: one unresolved creation survives closing and editing other records.
+  // Component lifetime only; never persist files or signed URLs on the device.
+  private pending?: { requestId: string; fields: CreateAnnouncementRequest; file: File };
   private file?: File;
   private localUrl?: string;
   private selection = 0;
@@ -96,10 +104,11 @@ export class AnnouncementDialogComponent {
     this.localUrl = undefined;
     this.file = undefined;
     this.imageError.set('');
+    this.previewUnavailable.set(false);
   }
 
   removeImage(): void {
-    if (this.saving() || this.retryOnly()) return;
+    if (this.saving() || this.checking() || this.retryOnly()) return;
     this.clearLocal();
     this.removed.set(true);
     this.preview.set(null);
@@ -144,27 +153,60 @@ export class AnnouncementDialogComponent {
     this.destroyRef.onDestroy(() => this.clearLocal());
     effect(() => {
       const a = this.announcement();
-      this.clearLocal();
-      if (!this.visible()) return;
-      this.removed.set(false);
-      this.retryOnly.set(false);
-      untracked(() => this.form.enable({ emitEvent: false }));
-      this.requestId = crypto.randomUUID();
-      this.preview.set(a?.imageUrl ?? null);
-
-      // PrimeNG reads internal signals when the form writes values to its controls.
-      untracked(() => this.form.reset({
-        title: a?.title ?? '',
-        body: a?.body ?? '',
-        location: a?.location ?? '',
-        contact: a?.contact ?? '',
-        tags: a?.tags?.join('\n') ?? '',
-        category: a?.category ?? 'NOTICE',
-        isPinned: a?.isPinned ?? false,
-        startAt: a ? new Date(a.startAt) : null,
-        endAt: a?.endAt ? new Date(a.endAt) : null,
-      }));
+      const visible = this.visible();
+      if (untracked(() => this.saving())) return;
+      untracked(() => {
+        this.clearLocal();
+        if (!visible) return;
+        const pending = !a ? this.pending : undefined;
+        this.removed.set(false);
+        this.retryOnly.set(!!pending);
+        this.form.enable({ emitEvent: false });
+        this.requestId = pending?.requestId ?? crypto.randomUUID();
+        const fields = pending?.fields ?? a;
+        this.form.reset({
+          title: fields?.title ?? '', body: fields?.body ?? '',
+          location: fields?.location ?? '', contact: fields?.contact ?? '',
+          tags: fields?.tags?.join('\n') ?? '', category: fields?.category ?? 'NOTICE',
+          isPinned: fields?.isPinned ?? false,
+          startAt: fields ? new Date(fields.startAt) : null,
+          endAt: fields?.endAt ? new Date(fields.endAt) : null,
+        });
+        if (pending) {
+          this.file = pending.file;
+          this.localUrl = URL.createObjectURL(pending.file);
+          this.preview.set(this.localUrl);
+          this.imageError.set('uncertain');
+          this.form.disable({ emitEvent: false });
+        } else {
+          this.preview.set(a?.imageUrl ?? null);
+          this.previewUnavailable.set(!!a?.imageVersion && !a.imageUrl);
+        }
+      });
     });
+    this.lockWhileSaving();
+  }
+
+  private lockWhileSaving(): void {
+    const stop = (event: Event): void => {
+      if (!this.saving()) return;
+      const key = event instanceof KeyboardEvent ? event.key : null;
+      const mask = event.type === 'mousedown'
+        && (event.target as Element).classList.contains('p-dialog-mask');
+      if (key !== 'Escape' && key !== 'Tab' && !mask) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (key === 'Tab') this.formEl()?.nativeElement.focus({ preventScroll: true });
+    };
+    const pullBack = (event: Event): void => {
+      if (!this.saving()) return;
+      const form = this.formEl()?.nativeElement;
+      if (form && !form.closest('.p-dialog')?.contains(event.target as Node)) form.focus({ preventScroll: true });
+    };
+    for (const [type, listener] of [['keydown', stop], ['mousedown', stop], ['focusin', pullBack]] as const) {
+      window.addEventListener(type, listener, { capture: true });
+      this.destroyRef.onDestroy(() => window.removeEventListener(type, listener, { capture: true }));
+    }
   }
 
   endBeforeStart(): boolean { return this.form.hasError('endBeforeStart'); }
@@ -192,8 +234,12 @@ export class AnnouncementDialogComponent {
     };
 
     const a = this.announcement();
-    const request$: Observable<AnnouncementDto> = this.file
-      ? this.service.saveWithImage(a?.id, this.requestId, fields, this.file)
+    const pending = !a && this.retryOnly() ? this.pending : undefined;
+    const imageFile = pending?.file ?? this.file;
+    const imageFields = pending?.fields ?? fields;
+    const requestId = pending?.requestId ?? this.requestId;
+    const request$: Observable<AnnouncementDto> = imageFile
+      ? this.service.saveWithImage(a?.id, requestId, imageFields, imageFile)
       : a
       ? this.service.updateAnnouncement(a.id, {
           ...fields,
@@ -206,18 +252,24 @@ export class AnnouncementDialogComponent {
     // original announcement without applying any subsequent edits.
     this.form.disable({ emitEvent: false });
     this.saving.set(true);
+    this.formEl()?.nativeElement.focus({ preventScroll: true });
     request$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: saved => {
           this.saving.set(false);
+          if (!a) this.pending = undefined;
+          this.retryOnly.set(false);
           this.saved.emit(saved);
           this.close();
         },
         error: (error: { status?: number }) => {
           this.saving.set(false);
           const rejected = [400, 413, 415].includes(error.status ?? 0);
-          if (!a && this.file && !rejected) this.retryOnly.set(true);
+          if (!a && imageFile && (!rejected || pending)) {
+            this.pending = { requestId, fields: imageFields, file: imageFile };
+            this.retryOnly.set(true);
+          }
           if (!this.retryOnly()) this.form.enable({ emitEvent: false });
           if (this.file) {
             if (this.retryOnly()) this.imageError.set('uncertain');
@@ -231,7 +283,7 @@ export class AnnouncementDialogComponent {
       });
   }
 
-  close(): void { this.visible.set(false); }
+  close(): void { if (!this.saving()) this.visible.set(false); }
 }
 
 /** 종료일 may be the same day as 시작일, not earlier. */

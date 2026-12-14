@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideTranslateService } from '@ngx-translate/core';
-import { of, throwError } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 
 import { AnnouncementDto } from '../announcements.model';
 import { AnnouncementsService } from '../announcements.service';
@@ -258,5 +258,101 @@ describe('AnnouncementDialogComponent', () => {
       }
     });
   }
+
+  it('restores an uncertain creation after closing and editing another record, then clears it on confirmation', async () => {
+    spyOn(HTMLImageElement.prototype, 'decode').and.returnValue(Promise.resolve());
+    const revoke = spyOn(URL, 'revokeObjectURL').and.callThrough();
+    service.saveWithImage.and.returnValue(throwError(() => ({ status: 0 })));
+    const fixture = render();
+    const c = fixture.componentInstance;
+    c.form.patchValue({ title: 'Original', body: 'Snapshot', startAt: new Date(2026, 8, 1) });
+    await c.chooseImage(picker(imageFile()));
+    c.submit();
+    const original = service.saveWithImage.calls.mostRecent().args;
+    const preview = c.preview();
+    c.close();
+    fixture.detectChanges();
+    expect(revoke).toHaveBeenCalledWith(preview!);
+    fixture.componentRef.setInput('announcement', EXISTING);
+    c.visible.set(true);
+    fixture.detectChanges();
+    expect(c.form.enabled).toBeTrue();
+    c.form.patchValue({ title: 'Edited separately' });
+    c.submit();
+    expect(service.updateAnnouncement).toHaveBeenCalled();
+    fixture.detectChanges();
+    fixture.componentRef.setInput('announcement', null);
+    c.visible.set(true);
+    fixture.detectChanges();
+    expect(c.form.getRawValue().title).toBe('Original');
+    expect(c.form.disabled).toBeTrue();
+    expect(c.retryOnly()).toBeTrue();
+    expect(c.preview()).toMatch(/^blob:/);
+    expect(c.preview()).not.toBe(preview);
+    // Even a later explicit rejection cannot disprove the first uncertain result.
+    service.saveWithImage.and.returnValue(throwError(() => ({ status: 413 })));
+    c.submit();
+    expect(c.retryOnly()).toBeTrue();
+    expect(c.imageError()).toBe('uncertain');
+    service.saveWithImage.and.returnValue(of(EXISTING));
+    c.submit();
+    expect(service.saveWithImage.calls.mostRecent().args).toEqual(original);
+    fixture.detectChanges();
+    c.visible.set(true);
+    fixture.detectChanges();
+    expect(c.retryOnly()).toBeFalse();
+    expect(c.form.enabled).toBeTrue();
+    expect(c.form.value.title).toBe('');
+    expect(c.preview()).toBeNull();
+  });
+
+  it('cancels a local selection without writing and ignores decoding completed after closing', async () => {
+    let finish!: () => void;
+    spyOn(HTMLImageElement.prototype, 'decode').and.returnValue(new Promise<void>(resolve => { finish = resolve; }));
+    const fixture = render(EXISTING);
+    const c = fixture.componentInstance;
+    const pending = c.chooseImage(picker(imageFile()));
+    c.close();
+    fixture.detectChanges();
+    c.visible.set(true);
+    fixture.detectChanges();
+    finish();
+    await pending;
+    expect(c.preview()).toBe(EXISTING.imageUrl!);
+    expect(c.checking()).toBeFalse();
+    expect(service.saveWithImage).not.toHaveBeenCalled();
+    expect(service.updateAnnouncement).not.toHaveBeenCalled();
+  });
+
+  it('keeps a managed image without a URL and can explicitly remove it', () => {
+    const c = render({ ...EXISTING, imageUrl: null, imageVersion: 'v1' }).componentInstance;
+    expect(c.hasImage()).toBeTrue();
+    expect(c.previewUnavailable()).toBeTrue();
+    c.submit();
+    expect(service.updateAnnouncement.calls.mostRecent().args[1].removeImage).toBeUndefined();
+    c.removeImage();
+    c.submit();
+    expect(service.updateAnnouncement.calls.mostRecent().args[1].removeImage).toBeTrue();
+  });
+
+  it('locks duplicate saves and every close path during a slow upload', async () => {
+    spyOn(HTMLImageElement.prototype, 'decode').and.returnValue(Promise.resolve());
+    const response = new Subject<AnnouncementDto>();
+    service.saveWithImage.and.returnValue(response);
+    const fixture = render();
+    const c = fixture.componentInstance;
+    c.form.patchValue({ title: 'Poster', body: 'Sunday', startAt: new Date(2026, 8, 1) });
+    await c.chooseImage(picker(imageFile()));
+    c.submit();
+    fixture.detectChanges();
+    c.submit();
+    c.close();
+    expect(c.visible()).toBeTrue();
+    expect(c.form.disabled).toBeTrue();
+    expect(service.saveWithImage).toHaveBeenCalledTimes(1);
+    response.error({ status: 400 });
+    expect(c.saving()).toBeFalse();
+    expect(c.form.enabled).toBeTrue();
+  });
 
 });

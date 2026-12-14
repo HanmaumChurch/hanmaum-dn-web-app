@@ -1,12 +1,13 @@
-<!-- Figma: 공지 작성 (222:11617) -->
+<!-- Figma: HDN-304, approved J1 (2327:210758). -->
 <p-dialog
+  (keydown.escape)="close()"
   [visible]="visible()"
   (visibleChange)="visible.set($event)"
   [modal]="true"
   [dismissableMask]="!saving()"
   [closable]="!saving()"
   [closeOnEscape]="!saving()"
-  [style]="{ width: 'min(92vw, 480px)' }"
+  [style]="{ width: 'min(calc(100vw - 32px), 560px)' }"
   [draggable]="false"
   [resizable]="false"
   [pt]="dialogPt"
@@ -17,7 +18,7 @@
     </h2>
   </ng-template>
 
-  <form [formGroup]="form" class="flex flex-col gap-[var(--space-16)]" data-testid="announcement-form">
+  <form #formEl tabindex="-1" [attr.aria-busy]="saving()" [formGroup]="form" class="flex flex-col gap-[var(--space-16)]" data-testid="announcement-form">
     <p class="type-body text-ink-muted">{{ 'announcements.dialog.subtitle' | translate }}</p>
 
     <div class="flex flex-col gap-[var(--space-4)]">
@@ -36,7 +37,7 @@
         {{ 'announcements.dialog.body' | translate }}
         <span class="text-[var(--color-badge-deleted-fg)]">*</span>
       </label>
-      <textarea id="announcement-body" pTextarea rows="4" formControlName="body" class="w-full"></textarea>
+      <textarea id="announcement-body" pTextarea rows="3" formControlName="body" class="w-full announcement-textarea"></textarea>
       @if (hasError('body')) {
         <small class="type-caption text-[var(--color-badge-deleted-fg)]">{{ 'announcements.dialog.required' | translate }}</small>
       }
@@ -73,7 +74,7 @@
 
     <div class="flex flex-col gap-[var(--space-4)]">
       <label for="announcement-tags" class="type-caption text-ink-muted">{{ 'announcements.dialog.tags' | translate }}</label>
-      <textarea id="announcement-tags" pTextarea rows="2" formControlName="tags" class="w-full" aria-describedby="announcement-tags-hint"></textarea>
+      <textarea id="announcement-tags" pTextarea rows="3" formControlName="tags" class="w-full announcement-textarea" aria-describedby="announcement-tags-hint"></textarea>
       <small id="announcement-tags-hint" class="type-caption text-ink-muted">{{ 'announcements.dialog.tagsHint' | translate }}</small>
     </div>
 
@@ -112,17 +113,40 @@
     } @else if (hasError('startAt')) {
       <small class="type-caption text-[var(--color-badge-deleted-fg)]">{{ 'announcements.dialog.required' | translate }}</small>
     }
-    <div class="flex flex-col gap-2">
-      <label for="announcement-image" class="type-body text-ink-strong">{{ 'announcements.image.choose' | translate }}</label>
-      <input id="announcement-image" type="file" accept="image/jpeg,image/png,image/webp"
-        class="type-caption max-w-full" [disabled]="saving() || checking() || retryOnly()" #picker (change)="chooseImage(picker)" />
-      @if (preview(); as url) {
-        <img [src]="url" [alt]="'announcements.image.preview' | translate"
-          class="w-full max-h-60 object-contain rounded-lg" data-testid="image-preview" />
+    <div class="flex flex-col gap-[var(--space-8)]" [attr.aria-busy]="checking() || saving()">
+      <label for="announcement-image" class="type-caption text-ink-strong">{{ 'announcements.image.label' | translate }}</label>
+      <input id="announcement-image" type="file" accept="image/jpeg,image/png,image/webp" class="hidden"
+        [disabled]="saving() || checking() || retryOnly()" #picker (change)="chooseImage(picker)" />
+      @if (checking()) {
+        <div class="image-preview animate-pulse" role="status">
+          {{ 'announcements.image.checking' | translate }}
+        </div>
+      } @else if (hasImage()) {
+        <div class="image-preview">
+          @if (preview() && !previewUnavailable()) {
+            <img [src]="preview()!" [alt]="'announcements.image.preview' | translate"
+              (error)="previewUnavailable.set(true)" class="h-full w-full object-contain" data-testid="image-preview" />
+          } @else {
+            <span class="image-icon" aria-hidden="true"></span>
+            <p class="type-caption text-ink-muted" role="status">{{ 'announcements.image.unavailable' | translate }}</p>
+          }
+        </div>
+        <div class="flex gap-[var(--space-8)]">
+          <p-button type="button" size="small" severity="secondary" [outlined]="true" [disabled]="saving() || retryOnly()"
+            [label]="'announcements.image.replace' | translate" (onClick)="picker.click()" data-testid="image-replace" />
+          <p-button type="button" size="small" severity="secondary" [outlined]="true" [disabled]="saving() || retryOnly()"
+            [label]="'announcements.image.remove' | translate" (onClick)="removeImage()" data-testid="image-remove" />
+        </div>
+      } @else {
+        <button type="button" class="image-choice" [disabled]="saving() || retryOnly()" (click)="picker.click()">
+          <span class="image-icon" aria-hidden="true"></span>
+          <span class="type-h3 hidden sm:block">{{ 'announcements.image.choose' | translate }}</span>
+          <span class="type-h3 sm:hidden">{{ 'announcements.image.tap' | translate }}</span>
+          <span class="type-body-sm text-ink-muted">{{ 'announcements.image.hint' | translate }}</span>
+        </button>
       }
-      @if (preview() || (announcement()?.imageVersion && !removed())) {
-        <p-button type="button" severity="secondary" [outlined]="true" [disabled]="saving() || retryOnly()"
-          [label]="'announcements.image.remove' | translate" (onClick)="removeImage()" data-testid="image-remove" />
+      @if (saving()) {
+        <p role="status" class="type-caption text-ink-muted">{{ 'announcements.image.saving' | translate }}</p>
       }
       @if (imageError()) {
         <small role="alert" class="type-caption text-[var(--color-badge-deleted-fg)]">{{ ('announcements.image.' + imageError()) | translate }}</small>

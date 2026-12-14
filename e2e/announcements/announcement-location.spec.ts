@@ -120,6 +120,14 @@ test('Preview, reject bad files, retry one creation and cancel removal', async (
   await expect(dialog.getByTestId('image-remove').getByRole('button')).toBeDisabled();
   await expect(dialog.locator('#announcement-title')).toBeDisabled();
   await expect(picker).toBeDisabled();
+  await page.screenshot({ animations: 'disabled', path: '/tmp/HDN-304-uncertain.png' });
+  // J1 keeps the identical request after Escape and reopening the create dialog.
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await page.getByTestId('announcement-add').click();
+  await expect(dialog.locator('#announcement-title')).toHaveValue('Poster');
+  await expect(dialog.locator('#announcement-title')).toBeDisabled();
+  await expect(dialog.getByTestId('image-preview')).toBeVisible();
   await save.click();
   await expect(dialog).toBeHidden();
   expect(attempts).toHaveLength(2);
@@ -148,4 +156,121 @@ test('Preview, reject bad files, retry one creation and cancel removal', async (
   expect(removals).toHaveLength(1);
   expect(removals[0]['removeImage']).toBe(true);
   expect(saved?.['imageUrl']).toBeNull();
+});
+
+test('Upload locks closing, double submission and keyboard focus until the response', async ({ page }) => {
+  await fakeKeycloak(page, ['pastor']);
+  let release!: () => void;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  let writes = 0;
+  await page.route('**/api/**', async route => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: { success: true, data: [] } });
+    writes++;
+    await gate;
+    return route.fulfill({ status: 413, json: {} });
+  });
+  await page.goto('/announcements');
+  await page.getByTestId('announcement-add').click();
+  const dialog = page.getByRole('dialog');
+  await dialog.locator('#announcement-title').fill('Slow upload');
+  await dialog.locator('#announcement-body').fill('Body');
+  await dialog.locator('#announcement-start').click();
+  await page.locator('.p-datepicker-calendar').getByText('15', { exact: true }).click();
+  await expect(page.locator('.p-datepicker-panel')).toBeHidden();
+  await dialog.locator('#announcement-image').setInputFiles({ name: 'poster.png', mimeType: 'image/png',
+    buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64') });
+  await expect(dialog.getByTestId('image-preview')).toBeVisible();
+  await dialog.getByTestId('announcement-save').click();
+  await expect(dialog.locator('form')).toHaveAttribute('aria-busy', 'true');
+  await expect(dialog.locator('#announcement-title')).toBeDisabled();
+  await expect(dialog.getByTestId('announcement-save').getByRole('button')).toBeDisabled();
+  await expect(dialog.getByTestId('image-remove').getByRole('button')).toBeDisabled();
+  await page.screenshot({ animations: 'disabled', path: '/tmp/HDN-304-uploading.png' });
+  await page.keyboard.press('Escape');
+  for (const key of ['Tab', 'Tab', 'Shift+Tab']) {
+    await page.keyboard.press(key);
+    await expect.poll(() => dialog.evaluate(el => el.contains(document.activeElement))).toBe(true);
+  }
+  await page.locator('.p-dialog-mask').click({ position: { x: 2, y: 2 } });
+  await expect(dialog).toBeVisible();
+  expect(writes).toBe(1);
+  release();
+  await expect(dialog.getByRole('alert')).toBeVisible();
+  await expect(dialog.locator('#announcement-title')).toBeEnabled();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+});
+
+test('Read-only access offers no announcement or image mutation', async ({ page }) => {
+  await fakeKeycloak(page, ['general_operations_viewer']);
+  await fakeAnnouncementApi(page);
+  await page.goto('/announcements');
+  await expect(page.getByTestId('announcement-add')).toBeHidden();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(page.locator('#announcement-image')).toHaveCount(0);
+});
+
+test('Approved image slots fit desktop and phone in both themes', async ({ page }) => {
+  await fakeKeycloak(page, ['pastor']);
+  await fakeAnnouncementApi(page);
+  await page.goto('/announcements');
+  await page.getByTestId('announcement-add').click();
+  const dialog = page.getByRole('dialog');
+  for (const state of ['empty', 'preview']) {
+    if (state === 'preview') {
+      await dialog.locator('#announcement-image').setInputFiles({ name: 'poster.png', mimeType: 'image/png',
+        buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64') });
+      await expect(dialog.getByTestId('image-preview')).toBeVisible();
+    }
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 1100 });
+      for (const theme of ['light', 'dark']) {
+        await page.evaluate(theme => document.documentElement.setAttribute('data-theme', theme), theme);
+        const choice = dialog.locator(state === 'empty' ? '.image-choice' : '.image-preview');
+        await expect.poll(() => dialog.evaluate(el => el.getBoundingClientRect().width))
+          .toBeCloseTo(Math.min(width - 32, 560), 0);
+        await dialog.locator('.p-dialog-content').evaluate(el => { el.scrollTop = el.scrollHeight; });
+        await expect(choice).toBeInViewport({ ratio: 1 });
+        const geometry = await dialog.evaluate(el => ({ width: el.getBoundingClientRect().width, scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }));
+        expect(geometry.width).toBeCloseTo(Math.min(width - 32, 560), 0);
+        expect(geometry.scrollWidth).toBeLessThanOrEqual(geometry.clientWidth);
+        if (state === 'preview') expect((await choice.boundingBox())!.height).toBe(width === 390 ? 170 : 200);
+        await page.screenshot({ animations: 'disabled', path: `/tmp/HDN-304-${state}-${width}-${theme}.png` });
+      }
+    }
+  }
+});
+
+test('Unavailable managed or legacy links keep replace, remove and text-only saving available', async ({ page }) => {
+  await fakeKeycloak(page, ['pastor']);
+  const writes: Body[] = [];
+  await page.route('**/missing-image.png', route => route.fulfill({ status: 404, body: '' }));
+  await page.route('**/api/**', route => {
+    const request = route.request();
+    const records = [
+      { id: 'a1', title: 'Managed', imageVersion: 'v1', imageUrl: null },
+      { id: 'a2', title: 'Legacy', imageUrl: '/missing-image.png' },
+    ].map(record => ({ ...record, body: 'Body', category: 'NOTICE', startAt: '2026-09-01T00:00:00Z', endAt: null, isPinned: false }));
+    if (request.method() === 'GET') return route.fulfill({ json: { success: true, data: records } });
+    const body = request.postDataJSON() as Body;
+    writes.push(body);
+    return route.fulfill({ json: { success: true, data: { ...body, id: 'a1' } } });
+  });
+  await page.goto('/announcements');
+  const dialog = page.getByRole('dialog');
+  for (const id of ['a1', 'a2']) {
+    await page.locator(`[data-announcement="${id}"]`).getByRole('button').click();
+    await page.getByRole('menuitem').first().click();
+    await expect(dialog.getByRole('status')).toBeVisible();
+    await expect(dialog.getByTestId('image-replace').getByRole('button')).toBeEnabled();
+    await expect(dialog.getByTestId('image-remove').getByRole('button')).toBeEnabled();
+    await dialog.locator('#announcement-body').fill('Updated text');
+    await page.screenshot({ animations: 'disabled', path: `/tmp/HDN-304-unavailable-${id}.png` });
+    await dialog.getByTestId('announcement-save').click();
+    await expect(dialog).toBeHidden();
+  }
+  expect(writes).toHaveLength(2);
+  expect(writes[0]['removeImage']).toBeUndefined();
+  expect(writes[1]['removeImage']).toBeUndefined();
+  expect(writes[1]['imageUrl']).toBe('/missing-image.png');
 });
