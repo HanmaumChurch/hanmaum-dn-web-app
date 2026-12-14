@@ -23,6 +23,8 @@ export interface AnnouncementDto {
   endAt: string | null;  // ISO OffsetDateTime
   imageUrl?: string | null;
   location?: string | null;
+  thumbnailUrl?: string | null;
+  imageVersion?: string | null;
   viewCount?: number;
   isPinned: boolean;
 }
@@ -47,7 +49,7 @@ export interface UpdateAnnouncementRequest {
   tags?: string[];
   startAt: string;       // ISO OffsetDateTime
   endAt: string | null;
-  /** Not in the web form; sent back unchanged so a PUT does not clear it. */
+  removeImage?: boolean;
   imageUrl?: string | null;
   /** `null` clears the 장소. */
   location?: string | null;

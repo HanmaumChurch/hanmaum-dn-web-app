@@ -165,3 +165,7 @@
   Übergabe mehrfach laufen lassen (`--repeat-each=10`, auch mit mehreren Workern), auf schließende
   Overlays warten und keinen festen Startpunkt voraussetzen, sondern in jedem Schritt prüfen, dass
   der Fokus im Dialog bleibt.
+
+### 2026-12-14 — Busy-Flag bei entwerteter Bildprüfung zurücksetzen (#304)
+- **Mistake**: Eine neue ungültige Dateiauswahl entwertete die laufende Dekodierung, ließ aber deren `checking`-Flag dauerhaft gesetzt.
+- **Rule**: Entwertet ein neuer Aufruf eine asynchrone Prüfung, muss er deren Busy-Flag auch vor frühen Rückgaben zurücksetzen. Format- und Größenfehler während einer laufenden Prüfung mit verzögertem Promise testen.
