@@ -1027,6 +1027,7 @@
       "format": "Select a JPEG, PNG or WebP file.",
       "size": "The image exceeds 10 MB.",
       "invalid": "Cannot read this image. Choose a different file.",
+      "validation": "Could not save. Check the announcement fields and image, then try again.",
       "retry": "Upload failed. Check the image and connection, then save again."
     },
     "eyebrow": "Admin",

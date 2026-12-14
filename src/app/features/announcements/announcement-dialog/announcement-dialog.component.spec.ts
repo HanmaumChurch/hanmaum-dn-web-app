@@ -18,9 +18,10 @@ describe('AnnouncementDialogComponent', () => {
   let service: jasmine.SpyObj<AnnouncementsService>;
 
   beforeEach(() => {
-    service = jasmine.createSpyObj<AnnouncementsService>('AnnouncementsService', ['createAnnouncement', 'updateAnnouncement']);
+    service = jasmine.createSpyObj<AnnouncementsService>('AnnouncementsService', ['createAnnouncement', 'updateAnnouncement', 'saveWithImage']);
     service.createAnnouncement.and.returnValue(of(EXISTING));
     service.updateAnnouncement.and.returnValue(of(EXISTING));
+    service.saveWithImage.and.returnValue(of(EXISTING));
     TestBed.configureTestingModule({
       imports: [AnnouncementDialogComponent],
       providers: [
@@ -161,4 +162,90 @@ describe('AnnouncementDialogComponent', () => {
     expect(failed).toHaveBeenCalled();
     expect(c.saving()).toBeFalse();
   });
+
+  function picker(file: File): HTMLInputElement {
+    const input = document.createElement('input');
+    input.type = 'file';
+    const files = new DataTransfer();
+    files.items.add(file);
+    input.files = files.files;
+    return input;
+  }
+
+  function imageFile(): File { return new File(['image'], 'poster.png', { type: 'image/png' }); }
+
+  for (const [reason, file] of [
+    ['format', new File(['text'], 'text.txt', { type: 'text/plain' })],
+    ['size', new File([new Uint8Array(10 * 1024 * 1024 + 1)], 'big.png', { type: 'image/png' })],
+  ] as const) {
+    it(`rejects ${reason} and releases a superseded decoding operation`, async () => {
+      let finish!: () => void;
+      spyOn(HTMLImageElement.prototype, 'decode').and.returnValue(new Promise<void>(resolve => { finish = resolve; }));
+      const c = render(EXISTING).componentInstance;
+      const pending = c.chooseImage(picker(imageFile()));
+      expect(c.checking()).toBeTrue();
+      await c.chooseImage(picker(file));
+      expect(c.imageError()).toBe(reason);
+      expect(c.checking()).toBeFalse();
+      finish();
+      await pending;
+      expect(c.preview()).toBe(EXISTING.imageUrl!);
+      expect(c.imageError()).toBe(reason);
+      c.submit();
+      expect(service.updateAnnouncement).toHaveBeenCalled();
+    });
+  }
+
+  it('rejects undecodable images without losing the text or existing preview', async () => {
+    spyOn(HTMLImageElement.prototype, 'decode').and.returnValue(Promise.reject(new Error('decode')));
+    const c = render(EXISTING).componentInstance;
+    await c.chooseImage(picker(imageFile()));
+    expect(c.imageError()).toBe('invalid');
+    expect(c.checking()).toBeFalse();
+    expect(c.form.value.title).toBe(EXISTING.title);
+    expect(c.preview()).toBe(EXISTING.imageUrl!);
+  });
+
+  for (const announcement of [null, EXISTING]) {
+    it(`saves a selected image in ${announcement ? 'edit' : 'create'} mode`, async () => {
+      spyOn(HTMLImageElement.prototype, 'decode').and.returnValue(Promise.resolve());
+      const c = render(announcement).componentInstance;
+      c.form.patchValue({ title: 'Poster', body: 'Sunday', startAt: new Date(2026, 8, 1) });
+      const file = imageFile();
+      await c.chooseImage(picker(file));
+      expect(c.preview()).toMatch(/^blob:/);
+      c.submit();
+      expect(service.saveWithImage).toHaveBeenCalledWith(announcement?.id, jasmine.any(String),
+        jasmine.objectContaining({ title: 'Poster' }), file);
+      expect(service.createAnnouncement).not.toHaveBeenCalled();
+      expect(service.updateAnnouncement).not.toHaveBeenCalled();
+    });
+  }
+
+  for (const [status, reason] of [[413, 'size'], [400, 'validation'], [503, 'retry']] as const) {
+    it(`keeps the image and request ID on HTTP ${status} for a retry`, async () => {
+      spyOn(HTMLImageElement.prototype, 'decode').and.returnValue(Promise.resolve());
+      service.saveWithImage.and.returnValue(throwError(() => ({ status })));
+      const c = render().componentInstance;
+      c.form.patchValue({ title: 'Poster', body: 'Sunday', startAt: new Date(2026, 8, 1) });
+      await c.chooseImage(picker(imageFile()));
+      const preview = c.preview();
+      c.submit();
+      expect(c.imageError()).toBe(reason);
+      expect(c.visible()).toBeTrue();
+      expect(c.saving()).toBeFalse();
+      expect(c.preview()).toBe(preview);
+      expect(c.form.value.title).toBe('Poster');
+      c.removeImage();
+      expect(c.preview()).toBe(preview);
+      c.submit();
+      expect(service.createAnnouncement).not.toHaveBeenCalled();
+      const calls = service.saveWithImage.calls.allArgs();
+      expect(calls).toHaveSize(2);
+      expect(calls[0][1]).toMatch(/^[0-9a-f-]{36}$/);
+      expect(calls[1][1]).toBe(calls[0][1]);
+      expect(calls[1][3]).toBe(calls[0][3]);
+    });
+  }
+
 });

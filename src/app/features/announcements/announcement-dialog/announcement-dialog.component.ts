@@ -83,6 +83,7 @@ export class AnnouncementDialogComponent {
   readonly imageError = signal('');
   readonly removed = signal(false);
   readonly checking = signal(false);
+  readonly creationWithImageStarted = signal(false);
   private file?: File;
   private localUrl?: string;
   private selection = 0;
@@ -98,6 +99,7 @@ export class AnnouncementDialogComponent {
   }
 
   removeImage(): void {
+    if (this.saving() || this.creationWithImageStarted()) return;
     this.clearLocal();
     this.removed.set(true);
     this.preview.set(null);
@@ -108,6 +110,7 @@ export class AnnouncementDialogComponent {
     input.value = '';
     if (!file || this.saving()) return;
     const selection = ++this.selection;
+    this.checking.set(false);
     this.imageError.set('');
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
       this.imageError.set('format');
@@ -144,6 +147,7 @@ export class AnnouncementDialogComponent {
       this.clearLocal();
       if (!this.visible()) return;
       this.removed.set(false);
+      this.creationWithImageStarted.set(false);
       this.requestId = crypto.randomUUID();
       this.preview.set(a?.imageUrl ?? null);
 
@@ -197,6 +201,9 @@ export class AnnouncementDialogComponent {
         })
       : this.service.createAnnouncement(fields);
 
+    // A failed response can follow a committed creation. Keep retries on the
+    // idempotent image endpoint instead of allowing a second text-only POST.
+    if (!a && this.file) this.creationWithImageStarted.set(true);
     this.saving.set(true);
     request$
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -209,7 +216,7 @@ export class AnnouncementDialogComponent {
         error: (error: { status?: number }) => {
           this.saving.set(false);
           if (this.file) {
-            this.imageError.set(error.status === 413 ? 'size' : error.status === 400 ? 'invalid' : 'retry');
+            this.imageError.set(error.status === 413 ? 'size' : error.status === 400 ? 'validation' : 'retry');
           } else {
             this.failed.emit();
           }

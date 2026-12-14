@@ -71,7 +71,9 @@ test('Creates a 공지 with a 장소 and clears it again when editing', async ({
 
 test('Preview, reject bad files, retry one creation and cancel removal', async ({ page }) => {
   await fakeKeycloak(page, ['pastor']);
-  const attempts: string[] = [];
+  const attempts: { path: string; contentType: string; containsImage: boolean }[] = [];
+  const removals: Body[] = [];
+  const replacements: { method: string; containsImage: boolean }[] = [];
   let saved: Body | undefined;
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64');
   const imageUrl = 'data:image/png;base64,' + png.toString('base64');
@@ -81,15 +83,17 @@ test('Preview, reject bad files, retry one creation and cancel removal', async (
     const ok = (data: unknown) => route.fulfill({ json: { success: true, data } });
     if (path === BASE + '/admin') return ok(saved ? [saved] : []);
     if (path.startsWith(BASE + '/with-image/')) {
-      attempts.push(path);
-      expect(req.headers()['content-type']).toContain('multipart/form-data');
-      expect(req.postDataBuffer()?.includes(png)).toBeTruthy();
+      attempts.push({ path, contentType: req.headers()['content-type'], containsImage: req.postDataBuffer()?.includes(png) ?? false });
       if (attempts.length === 1) return route.fulfill({ status: 503, json: {} });
       saved = { id: 'a1', title: 'Poster', body: 'Sunday', category: 'NOTICE', startAt: new Date().toISOString(), imageUrl };
       return ok(saved);
     }
+    if (path === BASE + '/a1/with-image') {
+      replacements.push({ method: req.method(), containsImage: req.postDataBuffer()?.includes(png) ?? false });
+      return ok(saved);
+    }
     if (path === BASE + '/a1' && req.method() === 'PUT') {
-      expect(req.postDataJSON().removeImage).toBe(true);
+      removals.push(req.postDataJSON());
       saved = { ...req.postDataJSON(), id: 'a1' };
       return ok(saved);
     }
@@ -111,10 +115,22 @@ test('Preview, reject bad files, retry one creation and cancel removal', async (
   await save.click();
   await expect(dialog.getByRole('alert')).toBeVisible();
   await expect(dialog.locator('#announcement-title')).toHaveValue('Poster');
+  await expect(dialog.getByTestId('image-remove').getByRole('button')).toBeDisabled();
   await save.click();
   await expect(dialog).toBeHidden();
   expect(attempts).toHaveLength(2);
-  expect(attempts[1]).toBe(attempts[0]);
+  expect(attempts[1].path).toBe(attempts[0].path);
+  for (const attempt of attempts) {
+    expect(attempt.contentType).toContain('multipart/form-data');
+    expect(attempt.containsImage).toBe(true);
+  }
+  await page.locator('[data-announcement="a1"]').getByRole('button').click();
+  await page.getByRole('menuitem').first().click();
+  await picker.setInputFiles({ name: 'replacement.png', mimeType: 'image/png', buffer: png });
+  await expect(dialog.getByTestId('image-preview')).toHaveAttribute('src', /^blob:/);
+  await save.click();
+  await expect(dialog).toBeHidden();
+  expect(replacements).toEqual([{ method: 'PUT', containsImage: true }]);
   for (const cancel of [true, false]) {
     await page.locator('[data-announcement="a1"]').getByRole('button').click();
     await page.getByRole('menuitem').first().click();
@@ -125,5 +141,7 @@ test('Preview, reject bad files, retry one creation and cancel removal', async (
     else await save.click();
     await expect(dialog).toBeHidden();
   }
+  expect(removals).toHaveLength(1);
+  expect(removals[0]['removeImage']).toBe(true);
   expect(saved?.['imageUrl']).toBeNull();
 });

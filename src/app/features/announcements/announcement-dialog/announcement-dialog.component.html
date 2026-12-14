@@ -121,7 +121,7 @@
           class="w-full max-h-60 object-contain rounded-lg" data-testid="image-preview" />
       }
       @if (preview() || (announcement()?.imageVersion && !removed())) {
-        <p-button type="button" severity="secondary" [outlined]="true" [disabled]="saving()"
+        <p-button type="button" severity="secondary" [outlined]="true" [disabled]="saving() || creationWithImageStarted()"
           [label]="'announcements.image.remove' | translate" (onClick)="removeImage()" data-testid="image-remove" />
       }
       @if (imageError()) {
