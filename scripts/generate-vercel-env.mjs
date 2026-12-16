@@ -80,6 +80,9 @@ export function resolveEnvironment(env) {
   };
 
   if (env.VERCEL_ENV === 'preview') {
+    if (environment.keycloak.realm === 'hanmaum-dn-st') {
+      environment.keycloak.url = 'https://auth.hanmaum.de';
+    }
     if (PROD_API_HOSTS.includes(hostOf(environment.apiBaseUrl))) {
       throw new Error(`Preview build points at the prod API (${environment.apiBaseUrl}). Set STAGING_API_DOMAIN.`);
     }
