@@ -16,7 +16,7 @@ function normalizeHttpsHost(value) {
 }
 
 // Hosts and realms only prod may use. A preview build that resolves to one fails (#127).
-const PROD_API_HOSTS = ['api.graceops.de'];
+const PROD_API_HOSTS = ['api.graceops.de', 'api.prod.ldn-hanmaum.de', 'dn-api.prod.hanmaum.de'];
 const PROD_REALM_SUFFIX = '-prod';
 
 // Preview reads the STAGING_* variables first, so a value that Vercel shares with

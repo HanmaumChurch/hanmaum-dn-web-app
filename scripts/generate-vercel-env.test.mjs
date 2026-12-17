@@ -4,30 +4,30 @@ import assert from 'node:assert/strict';
 import { resolveEnvironment } from './generate-vercel-env.mjs';
 
 const SHARED = {
-  API_DOMAIN: 'api.graceops.de',
-  STAGING_API_DOMAIN: 'api.staging.graceops.de',
-  AUTH_DOMAIN: 'auth.graceops.de',
+  API_DOMAIN: 'dn-api.prod.hanmaum.de',
+  STAGING_API_DOMAIN: 'dn-api.st.hanmaum.de',
+  AUTH_DOMAIN: 'auth.hanmaum.de',
   KEYCLOAK_REALM: 'hanmaum-dn-prod',
   STAGING_KEYCLOAK_REALM: 'hanmaum-dn-st',
 };
 
 test('preview prefers the STAGING_* values over shared ones (#127)', () => {
   const env = resolveEnvironment({ ...SHARED, VERCEL_ENV: 'preview' });
-  assert.equal(env.apiBaseUrl, 'https://api.staging.graceops.de/api');
+  assert.equal(env.apiBaseUrl, 'https://dn-api.st.hanmaum.de/api');
   assert.equal(env.keycloak.realm, 'hanmaum-dn-st');
   assert.equal(env.keycloak.url, 'https://auth.hanmaum.de');
 });
 
 test('production keeps the plain values', () => {
   const env = resolveEnvironment({ ...SHARED, VERCEL_ENV: 'production' });
-  assert.equal(env.apiBaseUrl, 'https://api.graceops.de/api');
+  assert.equal(env.apiBaseUrl, 'https://dn-api.prod.hanmaum.de/api');
   assert.equal(env.keycloak.realm, 'hanmaum-dn-prod');
-  assert.equal(env.keycloak.url, 'https://auth.graceops.de');
+  assert.equal(env.keycloak.url, 'https://auth.hanmaum.de');
 });
 
 test('a preview that still resolves to the prod API fails the build', () => {
   assert.throws(
-    () => resolveEnvironment({ VERCEL_ENV: 'preview', API_DOMAIN: 'api.graceops.de', KEYCLOAK_REALM: 'hanmaum-dn-st' }),
+    () => resolveEnvironment({ VERCEL_ENV: 'preview', API_DOMAIN: 'dn-api.prod.hanmaum.de', KEYCLOAK_REALM: 'hanmaum-dn-st' }),
     /prod API/,
   );
 });
@@ -36,8 +36,8 @@ test('a preview that still resolves to a prod realm fails the build', () => {
   assert.throws(
     () => resolveEnvironment({
       VERCEL_ENV: 'preview',
-      STAGING_API_DOMAIN: 'api.staging.graceops.de',
-      APP_SECURITY_KEYCLOAK_PUBLIC_ISSUER: 'https://auth.graceops.de/realms/hanmaum-dn-prod',
+      STAGING_API_DOMAIN: 'dn-api.st.hanmaum.de',
+      APP_SECURITY_KEYCLOAK_PUBLIC_ISSUER: 'https://auth.hanmaum.de/realms/hanmaum-dn-prod',
     }),
     /prod realm/,
   );
