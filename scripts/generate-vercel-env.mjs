@@ -79,6 +79,15 @@ export function resolveEnvironment(env) {
     },
   };
 
+  // Existing hosted builds can still inject the former endpoint names.
+  environment.apiBaseUrl = environment.apiBaseUrl
+    .replace(/^https:\/\/api\.staging\.graceops\.de(?=\/|$)/, 'https://dn-api.st.hanmaum.de')
+    .replace(/^https:\/\/api\.prod\.ldn-hanmaum\.de(?=\/|$)/, 'https://dn-api.prod.hanmaum.de')
+    .replace(/^https:\/\/api\.graceops\.de(?=\/|$)/, 'https://dn-api.prod.hanmaum.de');
+  if (['https://auth.graceops.de', 'https://auth.ldn-hanmaum.de'].includes(environment.keycloak.url)) {
+    environment.keycloak.url = 'https://auth.hanmaum.de';
+  }
+
   if (env.VERCEL_ENV === 'preview') {
     if (environment.keycloak.realm === 'hanmaum-dn-st') {
       environment.keycloak.url = 'https://auth.hanmaum.de';

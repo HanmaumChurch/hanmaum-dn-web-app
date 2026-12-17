@@ -60,3 +60,15 @@ test('local builds without variables fall back to the dev defaults', () => {
     keycloak: { url: 'http://localhost:8091', realm: 'hanmaum', clientId: 'hanmaum-dashboard' },
   });
 });
+
+test('old hosted configuration uses the new DN hosts without changing API paths', () => {
+  for (const host of ['api.graceops.de', 'api.prod.ldn-hanmaum.de']) {
+    const config = { API_DOMAIN: host, AUTH_DOMAIN: 'auth.ldn-hanmaum.de' };
+    const env = resolveEnvironment({ ...config, VERCEL_ENV: 'production' });
+    assert.equal(env.apiBaseUrl, 'https://dn-api.prod.hanmaum.de/api');
+    assert.equal(env.keycloak.url, 'https://auth.hanmaum.de');
+    assert.throws(() => resolveEnvironment({ ...config, VERCEL_ENV: 'preview' }), /prod API/);
+  }
+  const st = resolveEnvironment({ VERCEL_ENV: 'preview', STAGING_API_DOMAIN: 'api.staging.graceops.de' });
+  assert.equal(st.apiBaseUrl, 'https://dn-api.st.hanmaum.de/api');
+});
