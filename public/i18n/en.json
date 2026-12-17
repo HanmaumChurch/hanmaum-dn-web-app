@@ -2261,7 +2261,17 @@
     "title": "Short-term serve",
     "subtitle": "Post upcoming short-term serve opportunities and track sign-ups.",
     "add": "Post opportunity",
-    "listHeading": "Upcoming opportunities",
+    "upcoming": "Upcoming opportunities",
+    "history": "History",
+    "historyEmpty": "No deleted opportunities",
+    "historyHint": "Deleted opportunities will appear here.",
+    "cancelled": "Cancelled",
+    "edit": "Edit",
+    "editHeader": "Edit opportunity",
+    "editIntro": "Times are in Berlin time. Capacity must cover all sign-ups.",
+    "delete": "Delete opportunity",
+    "confirmDelete": "Delete “{{title}}”? Everyone signed up will be notified. The opportunity will move to History. This cannot be undone.",
+    "deleteFailed": "Could not delete the opportunity. Check the list and try again.",
     "empty": "No upcoming opportunities",
     "emptyHint": "Post the first short-term serve opportunity.",
     "loadFailed": "Could not load the list",
@@ -2297,6 +2307,7 @@
       "QUALIFICATION_REQUIRED": "Qualification required"
     },
     "toast": {
+      "updated": "Opportunity updated.",
       "created": "Opportunity posted."
     },
     "dialog": {
@@ -2310,7 +2321,7 @@
       "capacityPlaceholder": "12",
       "date": "Date",
       "time": "Time",
-      "timePlaceholder": "10:00",
+      "timePlaceholder": "HH:mm",
       "location": "Location",
       "contactPerson": "Contact person",
       "eligibility": "Eligibility",
@@ -2320,11 +2331,13 @@
       "save": "Save",
       "refreshList": "Refresh list",
       "failure": {
+        "unavailable": "This opportunity is no longer available for changes.",
         "unclear": "We could not confirm whether it was saved. Check the list before saving again.",
-        "forbidden": "You do not have permission to post opportunities.",
+        "forbidden": "You do not have permission to save opportunities.",
         "invalid": "Could not save. Check your input."
       },
       "errors": {
+        "belowRegistrations": "Capacity cannot be lower than the number of sign-ups.",
         "titleRequired": "Enter a title.",
         "qualificationTextRequired": "Enter the qualification.",
         "required": "This field is required.",
@@ -2332,7 +2345,8 @@
         "capacity": "Enter a whole number of 1 or more.",
         "server": "Check this value.",
         "startsAt": {
-          "required": "Enter a date and time.",
+          "dateRequired": "Select a date.",
+          "timeRequired": "Enter a time, for example 10:00.",
           "format": "Enter the time as HH:mm.",
           "gap": "This time does not exist because clocks go forward.",
           "ambiguous": "This time happens twice because clocks go back. Pick another time.",

@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 
 import { ApiService } from '../../core/services/api.service';
 import {
@@ -15,6 +15,20 @@ export class ServeOpportunitiesService {
 
   getOpportunities(): Observable<ServeOpportunitySummary[]> {
     return this.api.get<ServeOpportunitySummary[]>('/v1/serve/opportunities');
+  }
+
+  getHistory(): Observable<ServeOpportunitySummary[]> {
+    return this.api.get<ServeOpportunitySummary[]>('/v1/serve/opportunities/admin').pipe(
+      map(items => items.filter(item => item.cancelled)),
+    );
+  }
+
+  updateOpportunity(publicId: string, request: CreateServeOpportunityRequest): Observable<ServeOpportunityDetail> {
+    return this.api.put<ServeOpportunityDetail>(`/v1/serve/opportunities/admin/${publicId}`, request);
+  }
+
+  cancelOpportunity(publicId: string): Observable<ServeOpportunityDetail> {
+    return this.api.put<ServeOpportunityDetail>(`/v1/serve/opportunities/admin/${publicId}/cancellation`, null);
   }
 
   getOpportunity(publicId: string): Observable<ServeOpportunityDetail> {
