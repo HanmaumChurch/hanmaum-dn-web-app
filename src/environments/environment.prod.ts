@@ -2,9 +2,9 @@
 // Do not edit deployed values here; set Vercel Environment Variables instead.
 export const environment = {
   "production": true,
-  "apiBaseUrl": "https://api.graceops.de/api",
+  "apiBaseUrl": "https://dn-api.prod.hanmaum.de/api",
   "keycloak": {
-    "url": "https://auth.graceops.de",
+    "url": "https://auth.hanmaum.de",
     "realm": "hanmaum-dn-prod",
     "clientId": "hanmaum-dashboard"
   }
