@@ -1,5 +1,5 @@
 ## Was und warum
-Closes #
+Jira: [HDT-](https://hanmaum.atlassian.net/browse/HDT-)
 
 **Agent:** Builder / Bezalel / Cornerstone · **Reviewer laut Matrix:** Cornerstone / Bezalel
 

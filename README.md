@@ -62,7 +62,7 @@ API response bodies are captured in memory when their response arrives, before l
 A web story brings its acceptance criteria as E2E checks:
 
 1. Add the checks to the flow of the affected screen in `e2e/flows/`, or add a new flow file whose test title is the flow name and add that name to `FLOWS` in `e2e/support/summary.mjs`.
-2. Put a comment `// HDN-<nr> · <criterion>` above the checks.
+2. Put a comment `// HDT-<nr> · <criterion>` (Jira key; older checks use `HDN-`) above the checks.
 3. Open screens through the main navigation (`openFromNav`). Before that, register the API waits (`nextGet`) and require a successful response (`apiData`). Branch between data and the empty state only on that response, never on a missing element.
 4. Use only the helpers in `e2e/support/page.ts` (`visible`, `count`). Each check gets a stable component id, which becomes the error code.
 5. Pick elements by role, accessible name or label, with the English texts from `public/i18n/en.json`. Add a `data-testid` only where there is no semantic hook, and cover it with a component test.

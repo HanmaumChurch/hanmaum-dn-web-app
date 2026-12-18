@@ -1,11 +1,10 @@
 # KI-Entwicklungsteam – Projektkonfiguration
 # Flache "key: value"-Zeilen werden von Skripten gelesen – Format bitte beibehalten.
 
-project_key: HDN                 # Ticket-Präfix
+jira_site: hanmaum.atlassian.net # Tickets (Epics, Stories, Bugs) liegen in Jira, nicht in GitHub-Issues
+jira_project: HDT                # Jira-Projekt-Key = Ticket-Präfix in Branches (feat/HDT-182-kurz)
 product_name: Hanmaum DN
-github_owner: SJinKim            # User oder Organisation, der das GitHub Project gehört
-project_number: 7                # Nummer des GitHub Project (Board)
-stage_field: Stage
+github_owner: SJinKim            # GitHub-Login von Jin (für „Bereit zum Merge @…“)
 base_branch: dev                 # Branches abzweigen von und PRs gegen diesen Branch
 auto_merge: false                # true = nach Review (+ QA bei ui/size:M) + grüner CI automatisch mergen
 codex_cloud_review: off          # mention = Developer kommentiert "@codex review" | auto = GitHub-Integration reviewt selbst | off
@@ -14,7 +13,7 @@ staging_url: https://dn-admin-dashboard.st.graceops.de   # st-Umgebung für st-T
 tester_login: graceops-tester    # Passwort nur in Jins Keychain (graceops-tester), nie im Repo
 
 # Sprache
-language_docs: de                # Issues, Kommentare, Doku
+language_docs: de                # Tickets, Kommentare, Doku
 language_code: en                # Code, Commits, Branches
 
 # Repos desselben Produkts (eine Zeile pro Repo)

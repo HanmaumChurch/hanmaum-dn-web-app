@@ -1,1 +1,6 @@
-blank_issues_enabled: true
+# Tickets (Epics, Stories, Bugs) werden in Jira gepflegt, nicht als GitHub-Issues.
+blank_issues_enabled: false
+contact_links:
+  - name: Jira-Board HDT (Stories, Bugs, Entscheidungen)
+    url: https://hanmaum.atlassian.net/jira/software/projects/HDT/boards
+    about: Neue Stories und Bugs bitte in Jira anlegen. GitHub enthält nur Branches und PRs.
