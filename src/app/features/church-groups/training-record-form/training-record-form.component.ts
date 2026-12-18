@@ -32,7 +32,7 @@ import { SkeletonComponent } from '../../../core/ui/skeleton/skeleton.component'
 import { ChurchGroupsService, TrainingRecord } from '../church-groups.service';
 import { MemberService } from '../../members/member.service';
 
-/** One course row in the record card. 기수 stays on the row until reload. */
+/** One course row in the record card. */
 interface RecordRow {
   code: string;
   status: TrainingStatus;
@@ -44,7 +44,7 @@ interface RecordRow {
   appliedOn: Date | null;
   /** 양육자, from `user_training.mentor_name_raw`. Only 일대일 edits it. */
   mentorName: string;
-  /** 기수. Only 큐베세 and 제자반. Not on the member training API yet. */
+  /** 기수. Only 큐베세 and 제자반. */
   cohort: string;
   /** 기타, from `user_training.note`. */
   note: string;
@@ -74,9 +74,7 @@ const RECORD_STATUSES: readonly TrainingStatus[] = ['APPLIED', 'IN_PROGRESS', 'C
  * 일대일 puts 양육자 beside 기타. 큐베세 and 제자반 put 기수 beside 기타.
  * The course stays fixed while editing.
  * The status choices are 신청, 진행 중, and 수료.
- * 저장 and 삭제 write the whole set with `PUT /members/{id}/trainings`.
- * 신청일, 양육자, 기수, and 기타 are on the editor. The member API does not store them yet,
- * so they survive in this card until the next load.
+ * 저장 and 삭제 write the whole set with `PUT /church-groups/members/{id}/trainings`.
  */
 @Component({
   selector: 'app-training-record-form',
@@ -284,13 +282,10 @@ export class TrainingRecordFormComponent implements OnInit {
     this.editor.get('code')!.valueChanges
       .pipe(takeUntilDestroyed())
       .subscribe(code => {
+        if (code === this.editorCode()) return;
         this.editorCode.set(code);
-        if (!this.showsMentor(code)) {
-          this.editor.get('mentorName')!.setValue('', { emitEvent: false });
-        }
-        if (!this.showsCohort(code)) {
-          this.editor.get('cohort')!.setValue('', { emitEvent: false });
-        }
+        // Even courses with the same field have independent cohort values.
+        this.editor.patchValue({ mentorName: '', cohort: '' }, { emitEvent: false });
       });
     this.editor.get('status')!.valueChanges
       .pipe(takeUntilDestroyed())
@@ -602,6 +597,7 @@ export class TrainingRecordFormComponent implements OnInit {
         startedOn: row.startedOn,
         appliedOn: row.appliedOn,
         note: row.note,
+        ...(this.showsCohort(row.code) ? { cohort: row.cohort } : {}),
         // Other courses have no 양육자 field, so leave mentor_name_raw untouched.
         ...(this.showsMentor(row.code) ? { mentorName: row.mentorName } : {}),
       }, this.catalog()))
@@ -619,7 +615,7 @@ export class TrainingRecordFormComponent implements OnInit {
         completedAt: value.completedAt,
         appliedOn: isoToLocalDate(training.appliedOn ?? null),
         mentorName: training.mentorNameRaw?.trim() ?? '',
-        cohort: '',
+        cohort: training.cohortText?.trim() ?? '',
         note: training.note?.trim() ?? '',
       }];
     });
