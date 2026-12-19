@@ -15,6 +15,7 @@ import { ServeOpportunitiesService } from '../serve-opportunities.service';
   templateUrl: './serve-cancel-dialog.component.html',
 })
 export class ServeCancelDialogComponent {
+  readonly actionFailed = output<number>();
   private readonly service = inject(ServeOpportunitiesService);
   private readonly destroyRef = inject(DestroyRef);
   readonly opportunity = input.required<{ publicId: string; title: string }>();
@@ -41,6 +42,7 @@ export class ServeCancelDialogComponent {
         error: err => {
           this.deleting.set(false);
           const status = readApiError(err)?.status;
+          if (status) this.actionFailed.emit(status);
           this.deleteError.set(status === 403 ? 'serve.forbidden'
             : status === 404 ? 'serve.detail.notFound'
             : status === 409 ? 'serve.dialog.failure.unavailable' : 'serve.deleteFailed');

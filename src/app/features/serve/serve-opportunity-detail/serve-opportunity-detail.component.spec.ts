@@ -93,6 +93,36 @@ describe('ServeOpportunityDetailComponent', () => {
     expect(text()).not.toContain('serve.dialog.qualificationText');
   });
 
+  function clickAction(id: string, index = 0) {
+    document.querySelectorAll<HTMLButtonElement>(`[data-testid="${id}"] button`)[index].click();
+    harness.detectChanges();
+  }
+
+  it('discards an outstanding names request when cancellation is forbidden', async () => {
+    await open();
+    detail();
+    const pending = http.expectOne(registrations(firstId));
+    clickAction('serve-delete');
+    clickAction('serve-confirm-delete');
+    http.expectOne(`${api}/admin/${firstId}/cancellation`).flush({}, { status: 403, statusText: 'Forbidden' });
+    harness.detectChanges();
+    expect(pending.cancelled).toBeTrue();
+    expect(text()).toContain('serve.detail.forbidden');
+    expect(document.querySelector('[data-testid="serve-confirm-delete"]')).toBeNull();
+  });
+
+  it('clears already loaded names when cancellation is forbidden', async () => {
+    await open();
+    detail();
+    entries(firstId, ['Kim']);
+    clickAction('serve-delete');
+    clickAction('serve-confirm-delete');
+    http.expectOne(`${api}/admin/${firstId}/cancellation`).flush({}, { status: 403, statusText: 'Forbidden' });
+    harness.detectChanges();
+    expect(names()).toEqual([]);
+    expect(text()).toContain('serve.detail.forbidden');
+  });
+
   it('confirms deletion once and shows only cancelled records in History', async () => {
     await open();
     detail();

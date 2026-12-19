@@ -96,6 +96,7 @@ function present(c: AbstractControl): ValidationErrors | null {
   templateUrl: './serve-opportunity-dialog.component.html',
 })
 export class ServeOpportunityDialogComponent {
+  readonly actionFailed = output<number>();
   private readonly service    = inject(ServeOpportunitiesService);
   private readonly translate  = inject(TranslateService);
   private readonly destroyRef = inject(DestroyRef);
@@ -241,18 +242,34 @@ export class ServeOpportunityDialogComponent {
     control.markAsDirty();
   }
 
+  // The original instant disambiguates the repeated Berlin hour and retains seconds.
+  private resolveStart(date: Date, time: { hour: number; minute: number }) {
+    const year = date.getFullYear();
+    const month = date.getMonth() + 1;
+    const day = date.getDate();
+    const original = this.opportunity()?.startsAt;
+    if (original) {
+      const wall = berlinWallTime(new Date(original));
+      if (year === wall.year && month === wall.month && day === wall.day &&
+          time.hour === wall.hour && time.minute === wall.minute) {
+        return { kind: 'ok' as const, startsAt: original };
+      }
+    }
+    const result = berlinToInstant({ year, month, day, ...time });
+    return result.kind === 'ok'
+      ? { kind: 'ok' as const, startsAt: result.instant.toISOString() }
+      : result;
+  }
+
   /** The date/time problem, or null when they make a future Berlin time. */
   startsAtError(): StartsAtError | null {
     const { date, time } = this.form.controls;
     if (!date.value || !(time.value ?? '').trim()) return 'required';
     const parsed = parseTime(time.value ?? '');
     if (!parsed) return 'format';
-    const d = date.value;
-    const result = berlinToInstant({
-      year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate(), ...parsed,
-    });
+    const result = this.resolveStart(date.value, parsed);
     if (result.kind !== 'ok') return result.kind;
-    return result.instant.getTime() <= Date.now() ? 'past' : null;
+    return Date.parse(result.startsAt) <= Date.now() ? 'past' : null;
   }
 
   private startsAtGroupError(): ValidationErrors | null {
@@ -338,6 +355,8 @@ export class ServeOpportunityDialogComponent {
           this.form.enable({ emitEvent: false });
           this.saving.set(false);
           this.handleError(err);
+          const status = readApiError(err)?.status;
+          if (status) this.actionFailed.emit(status);
         },
       });
   }
@@ -357,19 +376,14 @@ export class ServeOpportunityDialogComponent {
     const v = this.form.getRawValue();
     const time = parseTime(v.time ?? '');
     if (!v.date || !time || !v.category || !v.eligibility) return null;
-    const result = berlinToInstant({
-      year: v.date.getFullYear(), month: v.date.getMonth() + 1, day: v.date.getDate(), ...time,
-    });
+    const result = this.resolveStart(v.date, time);
     if (result.kind !== 'ok') return null;
 
-    // The form displays minutes. Preserve finer API precision on unrelated edits.
-    const original = this.opportunity()?.startsAt;
-    const unchanged = original && Math.floor(Date.parse(original) / 60000) === result.instant.getTime() / 60000;
     const description = (v.description ?? '').trim();
     return {
       title: oneLine(v.title),
       category: v.category,
-      startsAt: unchanged && original ? original : result.instant.toISOString(),
+      startsAt: result.startsAt,
       location: oneLine(v.location),
       contactPerson: oneLine(v.contactPerson),
       capacity: Number(String(v.capacity).trim()),

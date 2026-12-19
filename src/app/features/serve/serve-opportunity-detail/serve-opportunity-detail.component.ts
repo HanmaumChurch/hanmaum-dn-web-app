@@ -2,7 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { BehaviorSubject, Observable, catchError, combineLatest, map, of, startWith, switchMap } from 'rxjs';
+import { Subject, Observable, catchError, combineLatest, map, of, startWith, switchMap } from 'rxjs';
 
 import { ButtonModule } from 'primeng/button';
 import { ServeCancelDialogComponent } from '../serve-cancel-dialog/serve-cancel-dialog.component';
@@ -48,6 +48,7 @@ function detailError(status: number | undefined): DetailState {
 export class ServeOpportunityDetailComponent {
   protected readonly canWrite = computed(() => this.roles.canWrite('serveOpportunities'));
   protected readonly editing = signal(false);
+  protected readonly conflict = signal(false);
   protected readonly confirming = signal(false);
 
   private readonly route = inject(ActivatedRoute);
@@ -55,16 +56,22 @@ export class ServeOpportunityDetailComponent {
   private readonly service = inject(ServeOpportunitiesService);
   private readonly roles = inject(RoleService);
   private readonly lang = injectAppLang();
-  private readonly retry = new BehaviorSubject<void>(undefined);
+  private readonly retry = new Subject<number>();
   private readonly canRead = computed(() => this.roles.canRead('serveOpportunities'));
 
   // Switching IDs, retrying or losing access cancels the previous request and clears its names.
   private readonly result = toSignal(
-    combineLatest([this.route.paramMap, this.retry, toObservable(this.canRead)]).pipe(
-      switchMap(([params, , canRead]): Observable<DetailState> => {
+    combineLatest([this.route.paramMap, toObservable(this.canRead)]).pipe(
+      switchMap(([params, canRead]) => this.retry.pipe(
+        startWith(0),
+        map(status => ({ params, status, canRead })),
+      )),
+      switchMap(({ params, status, canRead }): Observable<DetailState> => {
         this.editing.set(false);
         this.confirming.set(false);
-        if (!canRead) return of({ kind: 'forbidden' });
+        this.conflict.set(status === 409);
+        if (status === 404) return of({ kind: 'notFound' });
+        if (!canRead || status === 403) return of({ kind: 'forbidden' });
         const publicId = params.get('publicId');
         if (!publicId || !UUID.test(publicId)) return of({ kind: 'notFound' });
 
@@ -104,7 +111,11 @@ export class ServeOpportunityDetailComponent {
   }
 
   protected load(): void {
-    this.retry.next();
+    this.retry.next(0);
+  }
+
+  protected actionFailed(status: number): void {
+    if (status === 403 || status === 404 || status === 409) this.retry.next(status);
   }
 
   protected showHistory(): void {
