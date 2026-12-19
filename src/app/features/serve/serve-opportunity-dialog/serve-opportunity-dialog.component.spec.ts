@@ -94,6 +94,22 @@ describe('ServeOpportunityDialogComponent', () => {
     expect(service.createOpportunity).not.toHaveBeenCalled();
   });
 
+  for (const startsAt of ['2027-10-31T00:30:45Z', '2027-10-31T01:30:00Z']) {
+    it(`preserves the unchanged Berlin overlap instant ${startsAt} when editing the title`, () => {
+      const fixture = TestBed.createComponent(ServeOpportunityDialogComponent);
+      fixture.componentRef.setInput('opportunity', { ...SAVED, startsAt });
+      fixture.componentRef.setInput('visible', true);
+      fixture.detectChanges();
+      const c = fixture.componentInstance;
+      expect(c.form.controls.time.value).toBe('02:30');
+      c.form.controls.title.setValue('Changed title');
+      service.updateOpportunity.and.returnValue(of(SAVED));
+      c.submit();
+      expect(service.updateOpportunity).toHaveBeenCalledOnceWith(SAVED.publicId,
+        jasmine.objectContaining({ title: 'Changed title', startsAt }));
+    });
+  }
+
   it('does not post an empty form and shows the Figma messages', () => {
     const c = render().componentInstance;
     c.submit();

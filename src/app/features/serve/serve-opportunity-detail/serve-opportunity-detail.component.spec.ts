@@ -147,6 +147,18 @@ describe('ServeOpportunityDetailComponent', () => {
     expect(document.querySelector('[data-testid="serve-confirm-remove"]')).toBeNull();
   });
 
+  it('clears already loaded names when cancellation is forbidden', async () => {
+    await open();
+    detail();
+    entries(firstId, ['Kim']);
+    clickAction('serve-delete');
+    clickAction('serve-confirm-delete');
+    http.expectOne(`${api}/admin/${firstId}/cancellation`).flush({}, { status: 403, statusText: 'Forbidden' });
+    harness.detectChanges();
+    expect(names()).toEqual([]);
+    expect(text()).toContain('serve.detail.forbidden');
+  });
+
   it('confirms deletion once and shows only cancelled records in History', async () => {
     await open();
     detail();
