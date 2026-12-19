@@ -55,6 +55,26 @@ test('양육 saves each course field independently and restores it after reload'
     await expect(page.getByTestId('record-row').filter({ hasText: course })).toContainText(value);
   }
 
+  // Read through the member endpoint after writing via the standalone training page.
+  await page.goto(`/members/${id}`);
+  const details = page.getByTestId('training-card').getByTestId('training-record');
+  await expect(details).toHaveCount(3);
+  for (const [index, [, field, value]] of cases.entries()) {
+    const record = details.filter({ hasText: catalog[index].name });
+    await expect(record).toContainText('In progress');
+    await expect(record).toContainText(value);
+    await expect(record.locator('dt')).toHaveText([
+      'Applied', 'Started', 'Completed', field === 'mentor' ? 'Mentor' : 'Cohort', 'Note',
+    ]);
+  }
+
+  const desktop = page.viewportSize()!;
+  await page.setViewportSize({ width: 375, height: 812 });
+  for (const record of await details.all()) {
+    expect(await record.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  }
+  await page.setViewportSize(desktop);
+
   await page.goto(`/members/${id}/edit`);
   await page.getByRole('tab', { name: 'Training' }).click();
   const qbs = page.locator('#memberTrainingCohort-0');
@@ -71,6 +91,12 @@ test('양육 saves each course field independently and restores it after reload'
   await page.locator('#memberTrainingStartedOn-0').fill('2025.02.04');
   await page.locator('footer button[type=submit]').click();
   await page.waitForURL(`**/members/${id}`);
+  await expect(details.filter({ hasText: 'QT_BASIC_SEMINAR' }).locator('dd')).toHaveText([
+    '2025-01-03', '2025-02-04', '—', '13기', '—',
+  ]);
+  await expect(details.filter({ hasText: 'ONE_ON_ONE' }).locator('dd')).toHaveText([
+    '—', '—', '—', '—', 'Wednesday',
+  ]);
 
   await page.goto(`/church-groups?record=${id}`);
   const rows = page.getByTestId('record-row');

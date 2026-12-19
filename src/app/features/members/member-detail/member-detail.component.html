@@ -114,17 +114,31 @@
         @if (trainings().length === 0) {
           <p class="type-body text-ink-muted m-0">{{ 'members.detail.trainingEmpty' | translate }}</p>
         } @else {
-          <div class="flex flex-wrap gap-[var(--space-6)]">
-            @for (t of trainings(); track $index) {
-              @let badge = trainingBadge(t);
-              <app-badge [variant]="badge.variant" [label]="badge.label" />
-            }
-          </div>
-          <dl class="m-0 flex flex-col gap-[var(--space-8)]">
-            @for (t of trainings(); track $index) {
-              <app-definition-row layout="inline" [term]="trainingName(t)" [value]="trainingDate(t)" />
-            }
-          </dl>
+          @for (course of trainings(); track course.record.trainingPublicId; let first = $first) {
+            @let t = course.record;
+            <article
+              data-testid="training-record"
+              class="border-line-subtle flex min-w-0 flex-col gap-[var(--space-8)] [overflow-wrap:anywhere]"
+              [class]="first ? '' : 'border-t pt-[var(--space-12)]'">
+              <div class="flex flex-wrap items-center gap-[var(--space-8)]">
+                <h3 class="type-body text-ink-strong m-0 font-semibold">{{ course.name }}</h3>
+                <app-badge [variant]="trainingVariant(t.status)" [label]="('members.trainingStatus.' + t.status) | translate" />
+              </div>
+              <dl class="m-0 grid grid-cols-[repeat(auto-fit,minmax(min(100%,7rem),1fr))] gap-[var(--space-8)]">
+                <app-definition-row [term]="'groups.record.appliedOn' | translate" [value]="t.appliedOn || '—'" />
+                <app-definition-row [term]="'groups.record.startedOn' | translate" [value]="t.startedOn || '—'" />
+                <app-definition-row [term]="'groups.record.completedAt' | translate" [value]="t.completedAt || '—'" />
+              </dl>
+              <dl class="m-0 flex flex-col gap-[var(--space-4)]">
+                @if (course.showCohort) {
+                  <app-definition-row layout="inline" [term]="'groups.record.cohort' | translate" [value]="t.cohortText?.trim() || '—'" />
+                } @else if (course.showMentor) {
+                  <app-definition-row layout="inline" [term]="'groups.record.mentor' | translate" [value]="t.mentorNameRaw?.trim() || '—'" />
+                }
+                <app-definition-row layout="inline" [term]="'groups.record.note' | translate" [value]="t.note?.trim() || '—'" />
+              </dl>
+            </article>
+          }
         }
       </section>
 
