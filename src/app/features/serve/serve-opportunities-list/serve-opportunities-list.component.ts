@@ -1,6 +1,6 @@
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { Subject, catchError, map, of, switchMap } from 'rxjs';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Subject, catchError, finalize, map, of, switchMap, takeUntil } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
@@ -14,13 +14,15 @@ import { RoleService } from '../../../core/services/role.service';
 import { BadgeComponent } from '../../../core/ui/badge/badge.component';
 import { EmptyStateComponent } from '../../../core/ui/empty-state/empty-state.component';
 import { PageHeaderComponent } from '../../../core/ui/page-header/page-header.component';
-import { SectionHeaderComponent } from '../../../core/ui/section-header/section-header.component';
+import { SegmentedControlComponent } from '../../../core/ui/segmented-control/segmented-control.component';
 import { SkeletonComponent } from '../../../core/ui/skeleton/skeleton.component';
 import { BadgeVariant } from '../../../core/ui/variant-tokens';
+import { ServeCancelDialogComponent } from '../serve-cancel-dialog/serve-cancel-dialog.component';
 import { formatBerlinDateTime } from '../berlin-time';
 import { ServeOpportunityDialogComponent } from '../serve-opportunity-dialog/serve-opportunity-dialog.component';
 import {
   SERVE_ELIGIBILITY_BADGE,
+  ServeOpportunityDetail,
   ServeOpportunitySummary,
   sortByStart,
 } from '../serve-opportunities.model';
@@ -49,9 +51,9 @@ export interface ServeOpportunityRow {
   selector: 'app-serve-opportunities-list',
   standalone: true,
   imports: [
-    RouterLink, TranslatePipe, ButtonModule, ToastModule,
-    BadgeComponent, EmptyStateComponent, PageHeaderComponent, SectionHeaderComponent, SkeletonComponent,
-    ServeOpportunityDialogComponent,
+    SegmentedControlComponent, RouterLink, TranslatePipe, ButtonModule, ToastModule,
+    BadgeComponent, EmptyStateComponent, PageHeaderComponent, SkeletonComponent,
+    ServeCancelDialogComponent, ServeOpportunityDialogComponent,
   ],
   providers: [MessageService],
   templateUrl: './serve-opportunities-list.component.html',
@@ -66,9 +68,26 @@ export class ServeOpportunitiesListComponent implements OnInit {
 
   protected readonly canWrite = computed(() => this.roles.canWrite('serveOpportunities'));
 
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  readonly tab = signal('upcoming');
+
+  selectTab(tab: string): void {
+    if (this.tab() === tab) return;
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { tab: tab === 'history' ? 'history' : null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
   readonly loading = signal(true);
   readonly failure = signal<ListFailure | null>(null);
   readonly items = signal<ServeOpportunitySummary[]>([]);
+  protected readonly fetching = signal<string | null>(null);
+  protected readonly editing = signal<ServeOpportunityDetail | undefined>(undefined);
+  protected readonly cancelling = signal<ServeOpportunityRow | null>(null);
   readonly dialogVisible = signal(false);
 
   readonly rows = computed<ServeOpportunityRow[]>(() => {
@@ -94,7 +113,10 @@ export class ServeOpportunitiesListComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.load();
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
+      this.tab.set(params.get('tab') === 'history' ? 'history' : 'upcoming');
+      this.load();
+    });
   }
 
   /** Only the newest request may update the list; an older answer is dropped. */
@@ -102,7 +124,7 @@ export class ServeOpportunitiesListComponent implements OnInit {
 
   private readonly listener = this.reload$
     .pipe(
-      switchMap(() => this.service.getOpportunities().pipe(
+      switchMap(() => (this.tab() === 'history' ? this.service.getHistory() : this.service.getOpportunities()).pipe(
         map(items => ({ items, error: null as unknown })),
         catchError(error => of({ items: null, error })),
       )),
@@ -126,12 +148,44 @@ export class ServeOpportunitiesListComponent implements OnInit {
     this.reload$.next();
   }
 
+  protected openEdit(row: ServeOpportunityRow): void {
+    if (!this.canWrite() || this.fetching() || this.tab() !== 'upcoming') return;
+    this.fetching.set(row.publicId);
+    this.service.getOpportunity(row.publicId)
+      .pipe(
+        takeUntil(this.reload$),
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.fetching.set(null)),
+      )
+      .subscribe({
+        next: detail => {
+          if (!this.canWrite() || this.tab() !== 'upcoming' || this.dialogVisible()) return;
+          if (detail.cancelled || detail.hasStarted) {
+            this.messages.add({ severity: 'error', summary: this.translate.instant('serve.dialog.failure.unavailable') });
+            this.load();
+            return;
+          }
+          this.editing.set(detail);
+          this.dialogVisible.set(true);
+        },
+        error: err => {
+          const status = readApiError(err)?.status;
+          const key = status === 403 ? 'serve.forbidden'
+            : status === 404 ? 'serve.detail.notFound' : 'serve.detail.loadFailed';
+          this.messages.add({ severity: 'error', summary: this.translate.instant(key) });
+        },
+      });
+  }
+
   openAdd(): void {
+    this.editing.set(undefined);
     this.dialogVisible.set(true);
   }
 
   onSaved(): void {
-    this.messages.add({ severity: 'success', summary: this.translate.instant('serve.toast.created') });
-    this.load();
+    const key = this.editing() ? 'serve.toast.updated' : 'serve.toast.created';
+    this.messages.add({ severity: 'success', summary: this.translate.instant(key) });
+    if (this.tab() === 'history') this.selectTab('upcoming');
+    else this.load();
   }
 }

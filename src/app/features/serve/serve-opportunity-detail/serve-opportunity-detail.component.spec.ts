@@ -93,6 +93,49 @@ describe('ServeOpportunityDetailComponent', () => {
     expect(text()).not.toContain('serve.dialog.qualificationText');
   });
 
+  it('confirms deletion once and shows only cancelled records in History', async () => {
+    await open();
+    detail();
+    entries(firstId, []);
+    const click = (id: string) => {
+      const button = document.querySelector<HTMLButtonElement>(`[data-testid="${id}"] button`)!;
+      button.click();
+      harness.detectChanges();
+    };
+    click('serve-delete');
+    const url = `${api}/admin/${firstId}/cancellation`;
+    http.expectNone(url);
+    click('serve-confirm-delete');
+    const request = http.expectOne({ method: 'PUT', url });
+    request.flush({ success: true, data: { publicId: firstId, cancelled: true } });
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(TestBed.inject(Router).url).toBe(`${route}?tab=history`);
+    const row = { category: 'OTHER', eligibility: 'OPEN_TO_ALL', startsAt: '2020-01-01T10:00:00Z' };
+    http.expectOne(`${api}/admin`).flush({ success: true, data: [
+      { ...row, publicId: firstId, title: 'Archived event', cancelled: true },
+      { ...row, publicId: secondId, title: 'Active event', cancelled: false },
+    ] });
+    harness.detectChanges();
+    expect(text()).toContain('Archived event');
+    expect(text()).not.toContain('Active event');
+    harness.routeNativeElement?.querySelector<HTMLButtonElement>('app-segmented-control button')?.click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(TestBed.inject(Router).url).toBe(route);
+    http.expectOne(api).flush({ success: true, data: [] });
+    harness.detectChanges();
+    expect(text()).not.toContain('Archived event');
+  });
+
+  it('keeps cancelled details read-only', async () => {
+    await open();
+    detail(firstId, { cancelled: true, hasStarted: true });
+    expect(text()).toContain('serve.cancelled');
+    expect(harness.routeNativeElement?.querySelector('[data-testid="serve-edit"]')).toBeNull();
+    expect(harness.routeNativeElement?.querySelector('[data-testid="serve-delete"]')).toBeNull();
+  });
+
   it('guards a direct link for other roles and handles an invalid ID locally', async () => {
     roles.set(['note_taker']);
     await open();

@@ -12,6 +12,19 @@ import { ButtonModule } from 'primeng/button';
   selector: 'app-page-header',
   standalone: true,
   imports: [ButtonModule],
+  styles: [`
+    .title-actions {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      row-gap: var(--space-4);
+      align-items: center;
+    }
+    .title-actions > :first-child { display: contents; }
+    .title-actions p { grid-column: 1 / -1; }
+    .title-actions .type-body { order: 1; }
+    .title-actions h1 { grid-column: 1; }
+    .title-actions > :last-child { grid-column: 2; }
+  `],
   template: `
     <header class="flex w-full flex-col items-start gap-[var(--space-8)] pb-[var(--space-24)]">
       @if (hasBack() || breadcrumb().length) {
@@ -39,6 +52,7 @@ import { ButtonModule } from 'primeng/button';
 
       <div
         class="flex w-full items-start justify-between gap-[var(--space-16)]"
+        [class.title-actions]="alignActionsWithTitle()"
         [class.flex-col]="stackActionsOnPhone()"
         [class.sm:flex-row]="stackActionsOnPhone()">
         <div class="flex flex-col items-start gap-[var(--space-4)]">
@@ -67,6 +81,7 @@ export class PageHeaderComponent {
   readonly breadcrumb = input<readonly string[]>([]);
   /** Below `sm` the actions sit under the title and fill the width (Figma: phone). */
   readonly stackActionsOnPhone = input(false, { transform: booleanAttribute });
+  readonly alignActionsWithTitle = input(false, { transform: booleanAttribute });
   readonly hasBack = input(false, { transform: booleanAttribute });
   /** Accessible name for the back button — it carries no visible label. */
   readonly backLabel = input('뒤로');

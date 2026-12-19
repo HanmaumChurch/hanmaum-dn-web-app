@@ -2259,7 +2259,17 @@
     "title": "단기 사역",
     "subtitle": "예정된 단기 사역을 올리고 신청 현황을 확인하세요.",
     "add": "사역 올리기",
-    "listHeading": "예정된 사역",
+    "upcoming": "예정된 사역",
+    "history": "취소된 사역",
+    "historyEmpty": "취소된 사역이 없습니다",
+    "historyHint": "취소된 사역이 여기에 표시됩니다.",
+    "cancelled": "취소됨",
+    "edit": "수정",
+    "editHeader": "사역 수정",
+    "editIntro": "시간은 베를린 시간 기준입니다. 모집 인원은 현재 신청 인원보다 적게 줄일 수 없습니다.",
+    "delete": "사역 취소",
+    "confirmDelete": "‘{{title}}’ 사역을 취소할까요? 신청자 모두에게 알림이 전송되고 사역은 ‘취소된 사역’ 탭으로 이동합니다. 되돌릴 수 없습니다.",
+    "deleteFailed": "사역을 취소하지 못했습니다. 목록을 확인한 후 다시 시도해 주세요.",
     "empty": "예정된 사역이 없습니다",
     "emptyHint": "첫 번째 단기 사역을 올려 보세요.",
     "loadFailed": "목록을 불러오지 못했습니다",
@@ -2295,6 +2305,7 @@
       "QUALIFICATION_REQUIRED": "자격 필요"
     },
     "toast": {
+      "updated": "사역을 수정했습니다.",
       "created": "단기 사역을 올렸습니다."
     },
     "dialog": {
@@ -2308,7 +2319,7 @@
       "capacityPlaceholder": "12",
       "date": "날짜",
       "time": "시간",
-      "timePlaceholder": "10:00",
+      "timePlaceholder": "HH:mm",
       "location": "장소",
       "contactPerson": "담당자",
       "eligibility": "신청 자격",
@@ -2318,11 +2329,13 @@
       "save": "저장",
       "refreshList": "목록 새로고침",
       "failure": {
+        "unavailable": "이미 시작되었거나 취소 또는 삭제된 사역입니다.",
         "unclear": "저장 결과를 확인하지 못했습니다. 목록을 확인한 뒤 다시 저장해 주세요.",
-        "forbidden": "단기 사역을 올릴 권한이 없습니다.",
+        "forbidden": "단기 사역을 저장할 권한이 없습니다.",
         "invalid": "저장하지 못했습니다. 입력한 값을 확인해 주세요."
       },
       "errors": {
+        "belowRegistrations": "모집 인원은 현재 신청 인원보다 적을 수 없습니다.",
         "titleRequired": "제목을 입력해 주세요.",
         "qualificationTextRequired": "자격 요건을 입력해 주세요.",
         "required": "필수 항목입니다.",
@@ -2330,7 +2343,8 @@
         "capacity": "1 이상의 정수를 입력해 주세요.",
         "server": "입력한 값을 확인해 주세요.",
         "startsAt": {
-          "required": "날짜와 시간을 입력해 주세요.",
+          "dateRequired": "날짜를 선택해 주세요.",
+          "timeRequired": "시간을 입력해 주세요 (예: 10:00).",
           "format": "시간은 HH:mm 형식으로 입력해 주세요.",
           "gap": "서머타임 전환으로 존재하지 않는 시간입니다.",
           "ambiguous": "서머타임 해제로 두 번 있는 시간입니다. 다른 시간을 선택해 주세요.",
