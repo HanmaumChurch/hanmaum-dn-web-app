@@ -270,4 +270,32 @@ test('with every course taken, the popover stays in the viewport and scrolls ins
   const box = (await popover.boundingBox())!;
   expect(last.y + last.height, 'the last course is reachable').toBeLessThanOrEqual(box.y + box.height + 1);
   await expect(records.last()).toContainText('Extra Course 12');
+
+  // Moving to another tag of the row shows its course from the top, not the end of the list.
+  const other = table.getByRole('row').filter({ hasText: `Member ${MANY}` }).first().getByTestId('training-tag').last();
+  await other.click();
+  await expect(other).toHaveAttribute('aria-expanded', 'true');
+  await expect(records.first()).toContainText('Youth Power Discipleship');
+  await expect.poll(() => popover.evaluate(el => el.scrollTop), 'the move starts at the top').toBe(0);
+  const heading = (await records.first().getByRole('heading').first().boundingBox())!;
+  const moved = (await popover.boundingBox())!;
+  expect(heading.y, 'the selected course is visible').toBeGreaterThanOrEqual(moved.y - 1);
+  expect(heading.y + heading.height, 'the selected course is visible').toBeLessThanOrEqual(moved.y + moved.height + 1);
+});
+
+test('scrolling inside the open popover is kept while its course stays the same', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('app-lang', 'en'));
+  await fakeKeycloak(page, ['pastor']);
+  await fakeApi(page);
+  await page.setViewportSize({ width: 834, height: 700 });
+  await page.goto('/members');
+
+  const tag = page.getByRole('table', { name: 'Member list', exact: true })
+    .getByRole('row').filter({ hasText: `Member ${MANY}` }).first().getByTestId('training-tag').first();
+  const popover = page.getByTestId('training-details');
+  await tag.click();
+  await expect(popover.getByTestId('training-record')).toHaveCount(3 + EXTRA);
+  await popover.evaluate(el => el.scrollTo({ top: 400 }));
+  await page.waitForTimeout(300);
+  expect(await popover.evaluate(el => el.scrollTop)).toBeGreaterThan(300);
 });

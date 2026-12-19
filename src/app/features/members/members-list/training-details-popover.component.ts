@@ -114,10 +114,18 @@ export class TrainingDetailsPopoverComponent implements OnDestroy {
 
   constructor() {
     // The skeleton is short and a move changes the anchor; place it again.
+    let shownFor: HTMLElement | null = null;
     effect(() => {
       this.state();
-      this.trigger();
-      afterNextRender(() => this.fit(), { injector: this.injector });
+      const trigger = this.trigger();
+      // A move reuses the body; start the new tag's course at the top, not
+      // where the previous one was scrolled to. Same tag: keep the position.
+      const moved = trigger !== shownFor;
+      shownFor = trigger;
+      afterNextRender(() => {
+        if (moved) this.body()?.nativeElement.scrollTo({ top: 0 });
+        this.fit();
+      }, { injector: this.injector });
     });
   }
 
