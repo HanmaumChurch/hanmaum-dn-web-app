@@ -98,17 +98,72 @@ describe('ServeOpportunityDetailComponent', () => {
     harness.detectChanges();
   }
 
-  it('discards an outstanding names request when cancellation is forbidden', async () => {
+  it('keeps unsaved edits and revalidates capacity when registrations arrive late', async () => {
     await open();
     detail();
-    const pending = http.expectOne(registrations(firstId));
-    clickAction('serve-delete');
-    clickAction('serve-confirm-delete');
-    http.expectOne(`${api}/admin/${firstId}/cancellation`).flush({}, { status: 403, statusText: 'Forbidden' });
+    clickAction('serve-edit');
+    const title = document.querySelector<HTMLTextAreaElement>('#serve-title')!;
+    const capacity = document.querySelector<HTMLInputElement>('#serve-capacity')!;
+    title.value = 'Draft';
+    title.dispatchEvent(new Event('input'));
+    capacity.value = '3';
+    capacity.dispatchEvent(new Event('input'));
     harness.detectChanges();
-    expect(pending.cancelled).toBeTrue();
+    entries(firstId, ['Kim', 'Lee', 'Park', 'Cho']);
+    expect(title.value).toBe('Draft');
+    expect(capacity.value).toBe('3');
+    clickAction('serve-save');
+    expect(document.body.textContent).toContain('serve.dialog.errors.belowRegistrations');
+    http.expectNone(req => req.method === 'PUT');
+  });
+
+  it('confirms the selected registration once and reloads the server count on 204', async () => {
+    await open();
+    detail();
+    entries(firstId, ['Kim', 'Kim']);
+    clickAction('serve-remove');
+    clickAction('serve-dismiss-remove');
+    http.expectNone(req => req.method === 'DELETE');
+    clickAction('serve-remove', 1);
+    clickAction('serve-confirm-remove');
+    clickAction('serve-confirm-remove');
+    http.expectOne({ method: 'DELETE', url: `${registrations(firstId)}/${firstId}-1` })
+      .flush(null, { status: 204, statusText: 'No Content' });
+    detail();
+    entries(firstId, ['Kim', 'New']);
+    expect(names()).toEqual(['Kim', 'New']);
+  });
+
+  it('keeps names on a network failure and clears them on forbidden retry', async () => {
+    await open();
+    detail();
+    entries(firstId, ['Kim']);
+    clickAction('serve-remove');
+    for (const status of [500, 403]) {
+      clickAction('serve-confirm-remove');
+      http.expectOne(req => req.method === 'DELETE').flush({}, { status, statusText: 'Failed' });
+      harness.detectChanges();
+      if (status === 500) {
+        expect(names()).toEqual(['Kim']);
+        expect(document.body.textContent).toContain('serve.detail.removeFailed');
+      }
+    }
+    expect(names()).toEqual([]);
     expect(text()).toContain('serve.detail.forbidden');
-    expect(document.querySelector('[data-testid="serve-confirm-delete"]')).toBeNull();
+    expect(document.querySelector('[data-testid="serve-confirm-remove"]')).toBeNull();
+  });
+
+  it('clears names and the pending confirmation at start on tab return', async () => {
+    await open();
+    detail();
+    entries(firstId, ['Kim']);
+    clickAction('serve-remove');
+    spyOn(Date, 'now').and.returnValue(Date.parse('2099-01-10T09:00:00Z'));
+    document.dispatchEvent(new Event('visibilitychange'));
+    harness.detectChanges();
+    expect(names()).toEqual([]);
+    expect(text()).toContain('serve.detail.started');
+    expect(document.querySelector('[data-testid="serve-confirm-remove"]')).toBeNull();
   });
 
   it('clears already loaded names when cancellation is forbidden', async () => {
@@ -156,6 +211,34 @@ describe('ServeOpportunityDetailComponent', () => {
     http.expectOne(api).flush({ success: true, data: [] });
     harness.detectChanges();
     expect(text()).not.toContain('Archived event');
+  });
+
+  it('discards an outstanding names request when cancellation is forbidden', async () => {
+    await open();
+    detail();
+    const pending = http.expectOne(registrations(firstId));
+    clickAction('serve-delete');
+    clickAction('serve-confirm-delete');
+    http.expectOne(`${api}/admin/${firstId}/cancellation`).flush({}, { status: 403, statusText: 'Forbidden' });
+    harness.detectChanges();
+    expect(pending.cancelled).toBeTrue();
+    expect(text()).toContain('serve.detail.forbidden');
+    expect(document.querySelector('[data-testid="serve-confirm-delete"]')).toBeNull();
+  });
+
+  it('shows names without removal after a concurrent cancellation', async () => {
+    await open();
+    detail();
+    entries(firstId, ['Kim']);
+    clickAction('serve-remove');
+    clickAction('serve-confirm-remove');
+    http.expectOne(req => req.method === 'DELETE').flush(
+      { code: 'SERVE_OPPORTUNITY_CANCELLED' }, { status: 409, statusText: 'Conflict' });
+    detail(firstId, { cancelled: true });
+    entries(firstId, ['Kim']);
+    expect(names()).toEqual(['Kim']);
+    expect(text()).toContain('serve.dialog.failure.unavailable');
+    expect(document.querySelector('[data-testid="serve-remove"]')).toBeNull();
   });
 
   it('keeps cancelled details read-only', async () => {

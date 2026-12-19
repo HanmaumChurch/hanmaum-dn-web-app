@@ -114,8 +114,9 @@ test('edit and cancel directly from a row, with single-line tabs and read-only h
   const event = {
     publicId: id, title: 'Sunday cleanup', category: 'CLEANING', capacity: 10,
     startsAt: '2099-01-13T09:00:00Z', location: 'Hall', eligibility: 'OPEN_TO_ALL',
-    registrationCount: 0, registered: false, cancelled: false,
+    registrationCount: 1, registered: false, cancelled: false,
   };
+  const participant = { memberPublicId: '7b0c1a52-0000-4000-8000-000000000002', name: 'Kim'.repeat(30) };
   const detail = () => ({ ...event, contactPerson: 'Coordinator', description: 'Bring gloves', hasStarted: false });
   let finishCancellation!: () => void;
   const pendingCancellation = new Promise<void>(resolve => { finishCancellation = resolve; });
@@ -125,7 +126,11 @@ test('edit and cancel directly from a row, with single-line tabs and read-only h
     const ok = (data: unknown) => route.fulfill({ json: { success: true, data } });
     if (path === BASE) return ok(event.cancelled ? [] : [event]);
     if (path === `${BASE}/${id}`) return ok(detail());
-    if (path === `${BASE}/admin/${id}/registrations`) return ok([]);
+    if (path === `${BASE}/admin/${id}/registrations`) return ok(event.registrationCount ? [participant] : []);
+    if (req.method() === 'DELETE' && path === `${BASE}/admin/${id}/registrations/${participant.memberPublicId}`) {
+      event.registrationCount = 0;
+      return route.fulfill({ status: 204 });
+    }
     if (path === `${BASE}/admin`) return ok([event]);
     if (req.method() === 'PUT' && path === `${BASE}/admin/${id}`) {
       event.title = req.postDataJSON().title;
@@ -194,6 +199,15 @@ test('edit and cancel directly from a row, with single-line tabs and read-only h
         Math.abs(center(document.querySelector(`[data-testid="${id}"] .pi`)!) - center(title)) <= 1);
     })).toEqual([true, true]);
   }
+  const remove = page.getByTestId('serve-remove');
+  await remove.click();
+  await expect(page.locator('.p-dialog')).toContainText(participant.name);
+  await page.getByTestId('serve-dismiss-remove').click();
+  expect(event.registrationCount).toBe(1);
+  await remove.click();
+  await page.getByTestId('serve-confirm-remove').click();
+  await expect(page.getByTestId('serve-participants')).toContainText('0/10');
+  await expect(remove).toHaveCount(0);
   await page.goBack();
   await row.getByRole('link', { name: event.title }).press('Enter');
   await expect(page).toHaveURL(detailUrl);

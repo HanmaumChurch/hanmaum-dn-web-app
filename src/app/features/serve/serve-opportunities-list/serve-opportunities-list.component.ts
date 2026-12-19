@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subject, catchError, finalize, map, of, switchMap, takeUntil } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -18,6 +18,7 @@ import { SegmentedControlComponent } from '../../../core/ui/segmented-control/se
 import { SkeletonComponent } from '../../../core/ui/skeleton/skeleton.component';
 import { BadgeVariant } from '../../../core/ui/variant-tokens';
 import { ServeCancelDialogComponent } from '../serve-cancel-dialog/serve-cancel-dialog.component';
+import { atStart } from '../serve-start';
 import { formatBerlinDateTime } from '../berlin-time';
 import { ServeOpportunityDialogComponent } from '../serve-opportunity-dialog/serve-opportunity-dialog.component';
 import {
@@ -111,6 +112,27 @@ export class ServeOpportunitiesListComponent implements OnInit {
       }) as string,
     }));
   });
+
+  constructor() {
+    // Only the nearest upcoming start needs a timer. History is read-only.
+    effect(onCleanup => {
+      if (this.tab() !== 'upcoming') return;
+      const next = sortByStart(this.items())[0];
+      if (!next) return;
+      const subscription = atStart(next.startsAt).subscribe(() => {
+        const now = Date.now();
+        const upcoming = this.items().filter(item => Date.parse(item.startsAt) > now);
+        this.items.set(upcoming);
+        const active = this.cancelling() ?? (this.dialogVisible() ? this.editing() : undefined);
+        if (active && !upcoming.some(item => item.publicId === active.publicId)) {
+          this.cancelling.set(null);
+          this.dialogVisible.set(false);
+          this.messages.add({ severity: 'error', summary: this.translate.instant('serve.detail.started') });
+        }
+      });
+      onCleanup(() => subscription.unsubscribe());
+    });
+  }
 
   ngOnInit(): void {
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {

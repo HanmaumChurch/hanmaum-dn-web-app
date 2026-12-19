@@ -39,6 +39,10 @@ export class ServeOpportunitiesService {
     return this.api.get<ServeRegistration[]>(`/v1/serve/opportunities/admin/${publicId}/registrations`);
   }
 
+  removeRegistration(publicId: string, memberPublicId: string): Observable<void> {
+    return this.api.delete(`/v1/serve/opportunities/admin/${publicId}/registrations/${memberPublicId}`);
+  }
+
   createOpportunity(req: CreateServeOpportunityRequest): Observable<ServeOpportunityDetail> {
     return this.api.post<ServeOpportunityDetail>('/v1/serve/opportunities', req);
   }

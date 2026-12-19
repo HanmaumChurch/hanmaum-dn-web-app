@@ -185,11 +185,20 @@ export class ServeOpportunityDialogComponent {
         qualification.updateValueAndValidity();
       });
 
+    let editingId: string | undefined;
     effect(() => {
-      if (!this.visible()) return;
-      // A running save keeps the lock; closing is blocked, this is only a guard.
+      if (!this.visible()) {
+        editingId = undefined;
+        return;
+      }
       if (untracked(() => this.saving())) return;
       const item = this.opportunity();
+      if (item && item.publicId === editingId) {
+        // A late participant response changes occupancy, not the user's draft.
+        untracked(() => this.form.controls.capacity.updateValueAndValidity());
+        return;
+      }
+      editingId = item?.publicId;
       untracked(() => this.reset(item));
     });
 

@@ -65,6 +65,24 @@
       @if (conflict()) {
         <p role="alert" class="type-body text-[var(--color-badge-deleted-fg)]">{{ 'serve.dialog.failure.unavailable' | translate }}</p>
       }
+      @if (selected(); as entry) {
+        <p-dialog [header]="'serve.detail.remove' | translate" [modal]="true" [visible]="true"
+          [draggable]="false" [resizable]="false" [closable]="!removing()" [closeOnEscape]="!removing()"
+          (visibleChange)="!$event && dismissRemoval()" [style]="{ width: 'min(92vw, 400px)' }">
+          <p class="type-body text-ink [overflow-wrap:anywhere]">
+            {{ 'serve.detail.confirmRemove' | translate: { name: entry.name } }}
+          </p>
+          @if (removeFailed()) {
+            <p role="alert" class="type-body-sm text-[var(--color-badge-deleted-fg)]">{{ 'serve.detail.removeFailed' | translate }}</p>
+          }
+          <ng-template #footer>
+            <p-button severity="secondary" [outlined]="true" [label]="'serve.dialog.cancel' | translate"
+              data-testid="serve-dismiss-remove" [disabled]="removing()" (onClick)="dismissRemoval()" />
+            <p-button severity="danger" [label]="'serve.detail.remove' | translate" [loading]="removing()"
+              data-testid="serve-confirm-remove" (onClick)="remove()" />
+          </ng-template>
+        </p-dialog>
+      }
       <div class="grid items-start gap-gutter md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <section
           class="bg-surface border-line-subtle shadow-elevation-sm flex min-w-0 flex-col gap-[var(--space-16)] rounded-[var(--radius-lg)] border p-card"
@@ -148,7 +166,13 @@
                       class="border-line-subtle flex items-center gap-[var(--space-12)] border-b py-[var(--space-12)]"
                       data-testid="serve-participant">
                       <app-avatar decorative [name]="entry.name" />
-                      <span class="type-body text-ink min-w-0">{{ entry.name }}</span>
+                      <span class="type-body text-ink min-w-0 flex-1">{{ entry.name }}</span>
+                      @if (canWrite() && !detail.cancelled) {
+                        <p-button size="small" severity="danger" [text]="true" icon="pi pi-user-minus"
+                          [ariaLabel]="'serve.detail.removeName' | translate: { name: entry.name }"
+                          [title]="'serve.detail.remove' | translate" data-testid="serve-remove"
+                          (onClick)="selected.set(entry)" />
+                      }
                     </li>
                   }
                 </ul>
