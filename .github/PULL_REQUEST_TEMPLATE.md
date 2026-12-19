@@ -1,7 +1,7 @@
 ## Was und warum
 Jira: [HDT-](https://hanmaum.atlassian.net/browse/HDT-)
 
-**Agent:** Builder / Bezalel / Cornerstone · **Reviewer laut Matrix:** Cornerstone / Bezalel
+**Umgesetzt von:** Claude / Codex · **Review:** das jeweils andere Modell
 
 ## Umsetzung
 - …

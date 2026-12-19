@@ -4,9 +4,9 @@
 jira_site: hanmaum.atlassian.net # Tickets (Epics, Stories, Bugs) liegen in Jira, nicht in GitHub-Issues
 jira_project: HDT                # Jira-Projekt-Key = Ticket-Präfix in Branches (feat/HDT-182-kurz)
 product_name: Hanmaum DN
-github_owner: SJinKim            # GitHub-Login von Jin (für „Bereit zum Merge @…“)
+github_owner: SJinKim            # GitHub-Login von Jin (merged alle PRs)
 base_branch: dev                 # Branches abzweigen von und PRs gegen diesen Branch
-auto_merge: false                # true = nach Review (+ QA bei ui/size:M) + grüner CI automatisch mergen
+auto_merge: false                # PRs merged nur Jin
 codex_cloud_review: off          # mention = Developer kommentiert "@codex review" | auto = GitHub-Integration reviewt selbst | off
 figma_file: https://www.figma.com/design/KSEMYc00jcgvyQ6qWt1cm4/DN-Web
 staging_url: https://dn-admin-dashboard.st.graceops.de   # st-Umgebung für st-Tests
@@ -25,7 +25,7 @@ repos:
 # Dieses Repo
 repo_role: web                   # backend | web | mobile | ops | fullstack
 
-# Befehle (von Developer, Reviewer und QA verwendet)
+# Befehle (Build, Tests, Lint)
 commands:
   build: npx ng build
   test: npx ng test --watch=false --browsers=ChromeHeadless
@@ -33,6 +33,3 @@ commands:
   arch_test:
   e2e: npm run e2e:st             # Playwright gegen staging_url, braucht TESTER_PW
   run_local: npx ng serve       # :4200, /api -> :8080, Keycloak :8091
-
-# Design-Puffer: so viele Tickets sollen mindestens in "Ready" liegen
-ready_buffer: 3
