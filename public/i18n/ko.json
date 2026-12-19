@@ -53,8 +53,6 @@
     },
     "menu": {
       "aria": "계정 메뉴",
-      "profile": "내 정보",
-      "settings": "설정",
       "logout": "로그아웃"
     }
   },

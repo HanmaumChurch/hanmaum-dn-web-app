@@ -53,8 +53,6 @@
     },
     "menu": {
       "aria": "Account menu",
-      "profile": "My Profile",
-      "settings": "Settings",
       "logout": "Logout"
     }
   },

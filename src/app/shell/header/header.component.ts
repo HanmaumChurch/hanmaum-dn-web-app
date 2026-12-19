@@ -27,9 +27,8 @@ const THEME_KEY = 'app-theme';
  * Figma: Topbar (158:668) — Breakpoint Desktop/Tablet/Phone × HasPending.
  *
  * Theme and language moved out of the avatar menu into their own icon buttons,
- * where Figma puts them; the menu keeps what has no icon slot in the bar
- * (profile, settings, logout). Figma has no sidebar entry for Settings, so the
- * menu stays its only route.
+ * where Figma puts them; the menu keeps only logout (HDT-221: 내 정보 and 설정
+ * had no page behind them).
  */
 @Component({
   selector: 'app-header',
@@ -67,13 +66,6 @@ export class HeaderComponent implements OnInit {
       {
         label: this.accountName(),
         items: [
-          { label: this.translate.instant('shell.menu.profile'), icon: 'pi pi-user', disabled: true },
-          {
-            label: this.translate.instant('shell.menu.settings'),
-            icon: 'pi pi-cog',
-            command: () => void this.router.navigate(['/settings']),
-          },
-          { separator: true },
           {
             label: this.translate.instant('shell.menu.logout'),
             icon: 'pi pi-sign-out',

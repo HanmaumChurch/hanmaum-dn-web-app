@@ -48,3 +48,11 @@ describe('HeaderComponent on Phone', () => {
     expect(direct).not.toContain('p-menu');
   });
 });
+
+/** HDT-221: the account menu offers logout only. */
+describe('HeaderComponent account menu', () => {
+  it('lists only logout under the account name', () => {
+    const [account] = render().componentInstance.menuItems();
+    expect(account.items?.map(item => item.icon)).toEqual(['pi pi-sign-out']);
+  });
+});
