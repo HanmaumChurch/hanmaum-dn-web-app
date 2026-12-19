@@ -40,7 +40,11 @@ import {
   ChurchGroupSummary,
 } from '../../../core/models/member.model';
 import {
+  showsMentor,
+  showsCohort,
+  trainingRecordStatuses,
   TRAINING_STATUSES,
+  parseTypedRecordDate,
   TrainingStatus,
   TrainingFormValue,
   TrainingCatalogEntry,
@@ -184,15 +188,36 @@ export class MemberEditComponent implements OnInit, HasUnsavedChanges {
   /** Cap on training cards: one per selectable course, no arbitrary limit. */
   readonly maxTrainings = computed(() => this.trainingCourseOptions().length);
 
-  /** The six server-side enrolment statuses, labelled in the active language. */
+  readonly trainingDates = [
+    { control: 'appliedOn', id: 'memberTrainingAppliedOn-', label: 'groups.record.appliedOn' },
+    { control: 'startedOn', id: 'memberTrainingStartedOn-', label: 'groups.record.startedOn' },
+    { control: 'completedAt', id: 'memberTrainingCompletedAt-', label: 'groups.record.completedAt' },
+  ] as const;
+  readonly showsMentor = showsMentor;
+  readonly showsCohort = showsCohort;
+
   readonly trainingStatusOptions = computed(() => {
-    // `instant` is not reactive; reading the language makes the labels recompute on a switch.
     this.lang();
-    return TRAINING_STATUSES.map(s => ({
-      value: s,
-      label: this.translate.instant(`members.trainingStatus.${s}`) as string,
-    }));
+    return new Map(TRAINING_STATUSES.map(current => [
+      current,
+      trainingRecordStatuses(current).map(status => ({
+        value: status,
+        label: this.translate.instant(`members.trainingStatus.${status}`) as string,
+      })),
+    ]));
   });
+
+  commitTrainingDate(group: FormGroup, field: string, event: Event): void {
+    const control = group.get(field);
+    if (!control?.enabled || !(event.target instanceof HTMLInputElement)) return;
+    const text = event.target.value.trim();
+    const date = parseTypedRecordDate(text);
+    if (text && !date) return;
+    if (localDateToIso(control.value) !== localDateToIso(date)) {
+      control.setValue(date);
+      control.markAsDirty();
+    }
+  }
 
   /** Ministry catalog from the backend — populates the ministry select options. */
   private readonly ministryCatalog = signal<MinistryCatalogEntry[]>([]);
@@ -817,9 +842,14 @@ export class MemberEditComponent implements OnInit, HasUnsavedChanges {
   }
 
   private newTrainingGroup(value?: TrainingFormValue): FormGroup {
-    const status = value?.status ?? 'COMPLETED';
+    const status = value?.status ?? 'IN_PROGRESS';
     const group = this.fb.group({
       code:        [value?.code ?? null as string | null, Validators.required],
+      appliedOn: [value?.appliedOn ?? null as Date | null],
+      startedOn: [value?.startedOn ?? null as Date | null],
+      note: [value?.note ?? ''],
+      cohort: [value?.cohort ?? ''],
+      mentorName: [value?.mentorName ?? ''],
       completedAt: [value?.completedAt ?? null as Date | null],
       status:      [status as TrainingStatus, Validators.required],
     });
@@ -829,21 +859,20 @@ export class MemberEditComponent implements OnInit, HasUnsavedChanges {
 
   // --- Persistence seam (model <-> form) ---
 
-  /**
-   * Maps the training form rows to backend request items, dropping incomplete cards
-   * (no course, or a completed card missing its date) and any course absent from the catalog.
-   */
   private collectTrainingItems(): MemberTrainingItem[] {
-    return this.trainings.controls
-      .map(c => c.getRawValue())
-      .filter(v => v.code && (v.status !== 'COMPLETED' || v.completedAt))
-      .map(v => ({
-        code:        v.code as string,
-        completedAt: v.status === 'COMPLETED' ? v.completedAt : null,
-        status:      v.status as TrainingStatus,
-      } as TrainingFormValue))
-      .map(v => mapFormValueToItem(v, this.trainingCatalog()))
-      .filter((i): i is MemberTrainingItem => i !== null);
+    const catalog = this.trainingCatalog();
+    const items = this.trainings.controls
+      .map(row => mapFormValueToItem(row.getRawValue() as TrainingFormValue, catalog))
+      .filter((item): item is MemberTrainingItem => item !== null);
+
+    // PUT replaces the entire set. Keep records the catalog could not render.
+    for (const record of this.loaded()?.trainings ?? []) {
+      if (!mapUserTrainingToFormValue(record, catalog)) {
+        const { trainingPublicId, status, completedAt, startedOn } = record;
+        items.push({ trainingPublicId, status, completedAt, startedOn });
+      }
+    }
+    return items;
   }
 
   /**

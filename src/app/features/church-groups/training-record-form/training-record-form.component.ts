@@ -20,7 +20,10 @@ import {
   MemberTrainingItem,
   UserTraining,
   catalogEntryByCode,
-  isoToLocalDate,
+  showsMentor,
+  showsCohort,
+  trainingRecordStatuses,
+  parseTypedRecordDate,
   mapFormValueToItem,
   mapUserTrainingToFormValue,
   trainingLabel,
@@ -52,15 +55,6 @@ interface RecordRow {
 
 /** `null` closed, `'create'` a new row, or the index of the row being edited. */
 type EditorMode = number | 'create' | null;
-
-/** 일대일 is the only course that records a mentor. */
-const MENTOR_COURSE = 'ONE_ON_ONE';
-
-/** 큐베세 and 제자반 record a 기수. */
-const COHORT_COURSES = ['QT_BASIC_SEMINAR', 'YOUTH_POWER_DISCIPLESHIP'] as const;
-
-/** Statuses this dialog offers. The 청년 수정 form still lists every server status. */
-const RECORD_STATUSES: readonly TrainingStatus[] = ['APPLIED', 'IN_PROGRESS', 'COMPLETED'];
 
 /**
  * One member's 양육 record under the table.
@@ -265,9 +259,7 @@ export class TrainingRecordFormComponent implements OnInit {
   readonly trainingStatusOptions = computed(() => {
     this.lang();
     const current = this.editorStatus();
-    const statuses = RECORD_STATUSES.includes(current)
-      ? RECORD_STATUSES
-      : [...RECORD_STATUSES, current];
+    const statuses = trainingRecordStatuses(current);
     return statuses.map(status => ({
       value: status,
       label: this.statusLabel(status),
@@ -344,15 +336,8 @@ export class TrainingRecordFormComponent implements OnInit {
       .filter(option => !taken.includes(option.value));
   }
 
-  /** Only 일대일 has a mentor. */
-  showsMentor(code: string | null): boolean {
-    return code === MENTOR_COURSE;
-  }
-
-  /** 큐베세 and 제자반 have a 기수. */
-  showsCohort(code: string | null): boolean {
-    return code != null && (COHORT_COURSES as readonly string[]).includes(code);
-  }
+  readonly showsMentor = showsMentor;
+  readonly showsCohort = showsCohort;
 
   /** A date or a blank mark, so every label on the row has a value. */
   displayDate(date: Date | null): string {
@@ -613,10 +598,10 @@ export class TrainingRecordFormComponent implements OnInit {
         status: value.status,
         startedOn: value.startedOn ?? null,
         completedAt: value.completedAt,
-        appliedOn: isoToLocalDate(training.appliedOn ?? null),
-        mentorName: training.mentorNameRaw?.trim() ?? '',
-        cohort: training.cohortText?.trim() ?? '',
-        note: training.note?.trim() ?? '',
+        appliedOn: value.appliedOn ?? null,
+        mentorName: value.mentorName ?? '',
+        cohort: value.cohort ?? '',
+        note: value.note ?? '',
       }];
     });
   }
@@ -626,18 +611,6 @@ export class TrainingRecordFormComponent implements OnInit {
     this.editorMode.set(null);
     this.editorCode.set(null);
   }
-}
-
-/** `YYYY.MM.DD`, `YYYY-MM-DD`, or `YYYY/MM/DD`. Null when it is not a real day. */
-function parseTypedRecordDate(text: string): Date | null {
-  const match = /^(\d{4})[./-](\d{1,2})[./-](\d{1,2})$/.exec(text);
-  if (!match) return null;
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const day = Number(match[3]);
-  const date = new Date(year, month - 1, day);
-  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
-  return date;
 }
 
 /** `YYYY.MM.DD` for the summary line. Empty when the date is missing. */

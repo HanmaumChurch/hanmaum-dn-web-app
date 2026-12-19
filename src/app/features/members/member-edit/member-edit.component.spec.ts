@@ -607,9 +607,61 @@ describe('MemberEditComponent — training catalog', () => {
     expect(replaceTrainingsSpy).toHaveBeenCalled();
     const items = replaceTrainingsSpy.calls.mostRecent().args[1] as MemberTrainingItem[];
     expect(items).toEqual([
-      { trainingPublicId: 'p-qtbs', status: 'COMPLETED', completedAt: '2023-05-01' },
-      { trainingPublicId: 'p-1on1', status: 'COMPLETED', completedAt: '2025-11-17' },
+      { trainingPublicId: 'p-qtbs', status: 'COMPLETED', completedAt: '2023-05-01',
+        startedOn: null, appliedOn: null, note: null, cohortText: null },
+      { trainingPublicId: 'p-1on1', status: 'COMPLETED', completedAt: '2025-11-17',
+        startedOn: null, appliedOn: null, note: null, mentorNameRaw: null },
     ]);
+  });
+
+  it('keeps completed courses without a date and clears only the applicable course field', () => {
+    const { component, replaceTrainingsSpy } = setup();
+    const row = component.trainings.at(0);
+    row.patchValue({ completedAt: null, cohort: ' ', mentorName: 'hidden', note: ' updated ' });
+    row.markAsDirty();
+    component.save();
+
+    const [qbs, oneToOne] = replaceTrainingsSpy.calls.mostRecent().args[1] as MemberTrainingItem[];
+    expect(qbs.trainingPublicId).toBe('p-qtbs');
+    expect(qbs.completedAt).toBeNull();
+    expect(qbs.cohortText).toBeNull();
+    expect(qbs.mentorNameRaw).toBeUndefined();
+    expect(qbs.note).toBe('updated');
+    expect(oneToOne.cohortText).toBeUndefined();
+  });
+
+  it('keeps courses missing from a partial catalog during a full replacement', () => {
+    const { component, replaceTrainingsSpy } = setup(CATALOG.slice(0, 1));
+    component.trainings.at(0).patchValue({ cohort: '15기' });
+    component.trainings.markAsDirty();
+    component.save();
+    const [qbs, other] = replaceTrainingsSpy.calls.mostRecent().args[1] as MemberTrainingItem[];
+    expect(qbs.cohortText).toBe('15기');
+    expect(other.trainingPublicId).toBe('p-1on1');
+    expect(other.status).toBe('APPLIED');
+    expect(other.mentorNameRaw).toBeUndefined();
+  });
+
+  it('resets course-specific inputs on selection and keeps common fields', () => {
+    const { fixture, component } = setup([
+      ...CATALOG,
+      { ...CATALOG[0], code: 'YOUTH_POWER_DISCIPLESHIP', publicId: 'p-power', name: 'Discipleship' },
+    ]);
+    component.activeTab.set(2);
+    component.removeTraining(1);
+    const row = component.trainings.at(0);
+    row.patchValue({ cohort: '12기', note: 'keep' });
+    fixture.detectChanges();
+    const select = fixture.debugElement.query(By.css('p-select[formControlName="code"]'));
+    for (const code of ['YOUTH_POWER_DISCIPLESHIP', 'ONE_ON_ONE']) {
+      row.patchValue({ code });
+      select.triggerEventHandler('onChange', { value: code });
+      fixture.detectChanges();
+      expect(row.value.cohort).toBe('');
+      expect(row.value.note).toBe('keep');
+      expect(!!fixture.nativeElement.querySelector('#memberTrainingMentor-0')).toBe(code === 'ONE_ON_ONE');
+      expect(!!fixture.nativeElement.querySelector('#memberTrainingCohort-0')).toBe(code !== 'ONE_ON_ONE');
+    }
   });
 
   it('skips the training PUT when the catalog failed to load', () => {

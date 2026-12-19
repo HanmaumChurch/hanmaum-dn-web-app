@@ -127,13 +127,13 @@ describe('member-activity.model — training mapping', () => {
         trainingPublicId: 'p-ONE_ON_ONE',
         name: 'One-to-One Discipleship Training',
         status: 'COMPLETED',
-        completedAt: '2023-05-14',
+        completedAt: '2023-05-14', mentorNameRaw: 'Mentor',
       };
       expect(mapUserTrainingToFormValue(ut, CATALOG)).toEqual({
         code: 'ONE_ON_ONE',
         completedAt: new Date(2023, 4, 14),
         status: 'COMPLETED',
-        startedOn: null,
+        startedOn: null, appliedOn: null, note: '', mentorName: 'Mentor',
       });
     });
 
@@ -148,7 +148,7 @@ describe('member-activity.model — training mapping', () => {
         code: 'QT_BASIC_SEMINAR',
         completedAt: null,
         status: 'APPLIED',
-        startedOn: null,
+        startedOn: null, appliedOn: null, note: '', cohort: '',
       });
     });
 
