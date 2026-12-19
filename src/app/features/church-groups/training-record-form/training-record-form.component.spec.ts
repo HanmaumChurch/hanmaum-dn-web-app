@@ -305,7 +305,10 @@ describe('TrainingRecordFormComponent', () => {
     expect(editor.querySelector('#record-mentor')).toBeNull();
     expect(editor.querySelector('#record-cohort')).not.toBeNull();
 
+    fixture.componentInstance.editor.patchValue({ cohort: '12', note: 'keep' });
     fixture.componentInstance.editor.get('code')!.setValue('YOUTH_POWER_DISCIPLESHIP');
+    expect(fixture.componentInstance.editor.value.cohort).toBe('');
+    expect(fixture.componentInstance.editor.value.note).toBe('keep');
     fixture.detectChanges();
     expect(editor.querySelector('#record-cohort')).not.toBeNull();
     expect(editor.querySelector('#record-mentor')).toBeNull();
@@ -425,6 +428,7 @@ describe('TrainingRecordFormComponent', () => {
         completedAt: '2024-06-01',
         startedOn: '2024-01-15',
         appliedOn: null,
+        cohortText: '12',
         note: '토요일 오전에 진행',
       },
       {
@@ -451,6 +455,23 @@ describe('TrainingRecordFormComponent', () => {
     expect(second[1].mentorNameRaw).toBe('김양육');
     expect(second[0].mentorNameRaw).toBeUndefined();
     expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('reads 기수 from the saved record and sends null when cleared', () => {
+    groups.getTrainingRecord.and.returnValue(of({
+      ...MEMBER,
+      trainings: [{ ...TRAININGS[0], cohortText: '12기' }],
+    }));
+    const fixture = render();
+    expect(text(fixture.nativeElement.querySelector('[data-testid="record-row"]'))).toContain('12기');
+    const form = fixture.componentInstance;
+    form.editTraining(0);
+    expect(form.editor.value.cohort).toBe('12기');
+    form.editor.patchValue({ cohort: '  ' });
+    form.saveEditor();
+    const [item] = groups.replaceTrainingRecord.calls.mostRecent().args[1] as MemberTrainingItem[];
+    expect(item.cohortText).toBeNull();
+    expect(item.mentorNameRaw).toBeUndefined();
   });
 
   it('loads 신청일, 양육자, and 기타 from the member and writes them back', () => {

@@ -92,6 +92,8 @@ export interface UserTraining {
   appliedOn?: string | null;
   /** 양육자, as written in `user_training.mentor_name_raw`. */
   mentorNameRaw?: string | null;
+  /** Free-form 기수. Omit to preserve, null to clear. */
+  cohortText?: string | null;
   /** 기타. */
   note?: string | null;
 }
@@ -110,6 +112,8 @@ export interface MemberTrainingItem {
   appliedOn?: string | null;
   /** 양육자. Omitted when this caller does not edit it; null clears the column. */
   mentorNameRaw?: string | null;
+  /** Free-form 기수. Omit to preserve, null to clear. */
+  cohortText?: string | null;
   /** 기타. Omitted when this caller does not edit it; null clears the column. */
   note?: string | null;
 }
@@ -133,6 +137,7 @@ export interface TrainingFormValue {
   appliedOn?: Date | null;
   /** 양육자. Undefined means this form does not edit it. Blank clears the column. */
   mentorName?: string | null;
+  cohort?: string | null;
   /** 기타. Undefined means this form does not edit it. Blank clears the column. */
   note?: string | null;
 }
@@ -313,6 +318,9 @@ export function mapFormValueToItem(
   }
   if (value.mentorName !== undefined) {
     item.mentorNameRaw = value.mentorName?.trim() || null;
+  }
+  if (value.cohort !== undefined) {
+    item.cohortText = value.cohort?.trim() || null;
   }
   if (value.note !== undefined) {
     item.note = value.note?.trim() || null;

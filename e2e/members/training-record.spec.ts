@@ -1,0 +1,52 @@
+import { expect, test } from '@playwright/test';
+import { fakeKeycloak } from '../long-absent/fake-backend';
+
+test('양육 saves each course field independently and restores it after reload', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('app-lang', 'en'));
+  await fakeKeycloak(page, ['pastor']);
+  const id = '00000000-0000-4000-8000-000000000001';
+  const catalog = ['QT_BASIC_SEMINAR', 'ONE_ON_ONE', 'YOUTH_POWER_DISCIPLESHIP']
+    .map((code, sortOrder) => ({ code, name: code, publicId: code, sortOrder, isActive: true }));
+  const member = {
+    publicId: id, groupPublicId: 'group', firstName: 'Test', lastName: 'Member',
+    trainings: catalog.map(({ publicId }) => ({
+      trainingPublicId: publicId, name: publicId, status: 'IN_PROGRESS', completedAt: null,
+    })),
+  };
+  await page.route('**/api/**', route => {
+    const request = route.request();
+    const path = new URL(request.url()).pathname;
+    const ok = (data: unknown) => route.fulfill({ json: { success: true, data } });
+    if (path === '/api/v1/trainings/catalog') return ok(catalog);
+    if (path === '/api/v1/church-groups') return ok([{ publicId: 'group', name: 'Test', division: '다니엘' }]);
+    if (path === '/api/v1/church-groups/members') return ok({ content: [member] });
+    if (path === `/api/v1/church-groups/members/${id}/record`) return ok(member);
+    if (request.method() === 'PUT' && path === `/api/v1/church-groups/members/${id}/trainings`) {
+      const { trainings } = request.postDataJSON();
+      member.trainings = trainings.map((item: { trainingPublicId: string }) => ({
+        ...item, name: item.trainingPublicId,
+      }));
+      return ok(member);
+    }
+    return route.fulfill({ status: 404 });
+  });
+  await page.goto(`/church-groups?record=${id}`);
+  const cases = [
+    ['QBS', 'cohort', '12기'],
+    ['One-to-one', 'mentor', 'Test Mentor'],
+    ['Discipleship', 'cohort', '7기'],
+  ];
+  for (const [course, field, value] of cases) {
+    const row = page.getByTestId('record-row').filter({ hasText: course });
+    await row.getByRole('button', { name: 'Edit', exact: true }).click();
+    const editor = page.getByTestId('record-editor');
+    await expect(editor.locator('#record-mentor, #record-cohort')).toHaveCount(1);
+    await editor.locator('#record-' + field).fill(value);
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(row).toContainText(value);
+  }
+  await page.reload();
+  for (const [course, , value] of cases) {
+    await expect(page.getByTestId('record-row').filter({ hasText: course })).toContainText(value);
+  }
+});
