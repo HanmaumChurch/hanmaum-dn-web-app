@@ -8,7 +8,7 @@ test('양육 saves each course field independently and restores it after reload'
   const catalog = ['QT_BASIC_SEMINAR', 'ONE_ON_ONE', 'YOUTH_POWER_DISCIPLESHIP']
     .map((code, sortOrder) => ({ code, name: code, publicId: code, sortOrder, isActive: true }));
   const member = {
-    publicId: id, groupPublicId: 'group', firstName: 'Test', lastName: 'Member',
+    publicId: id, groupPublicId: 'group', memberStatus: 'ACTIVE', firstName: 'Test', lastName: 'Member',
     trainings: catalog.map(({ publicId }) => ({
       trainingPublicId: publicId, name: publicId, status: 'IN_PROGRESS', completedAt: null,
     })),
@@ -17,11 +17,16 @@ test('양육 saves each course field independently and restores it after reload'
     const request = route.request();
     const path = new URL(request.url()).pathname;
     const ok = (data: unknown) => route.fulfill({ json: { success: true, data } });
+    if (path === '/api/v1/ministries') return ok([]);
+    if (path === `/api/v1/members/${id}` || path === `/api/v1/members/${id}/ministries`) return ok(member);
     if (path === '/api/v1/trainings/catalog') return ok(catalog);
     if (path === '/api/v1/church-groups') return ok([{ publicId: 'group', name: 'Test', division: '다니엘' }]);
     if (path === '/api/v1/church-groups/members') return ok({ content: [member] });
     if (path === `/api/v1/church-groups/members/${id}/record`) return ok(member);
-    if (request.method() === 'PUT' && path === `/api/v1/church-groups/members/${id}/trainings`) {
+    if (request.method() === 'PUT' && [
+      `/api/v1/church-groups/members/${id}/trainings`,
+      `/api/v1/members/${id}/trainings`,
+    ].includes(path)) {
       const { trainings } = request.postDataJSON();
       member.trainings = trainings.map((item: { trainingPublicId: string }) => ({
         ...item, name: item.trainingPublicId,
@@ -49,4 +54,31 @@ test('양육 saves each course field independently and restores it after reload'
   for (const [course, , value] of cases) {
     await expect(page.getByTestId('record-row').filter({ hasText: course })).toContainText(value);
   }
+
+  await page.goto(`/members/${id}/edit`);
+  await page.getByRole('tab', { name: 'Training' }).click();
+  const qbs = page.locator('#memberTrainingCohort-0');
+  const mentor = page.locator('#memberTrainingMentor-1');
+  const discipleship = page.locator('#memberTrainingCohort-2');
+  await expect(qbs).toHaveValue('12기');
+  await expect(mentor).toHaveValue('Test Mentor');
+  await expect(discipleship).toHaveValue('7기');
+  await qbs.fill('13기');
+  await mentor.clear();
+  await discipleship.fill('8기');
+  await page.locator('#memberTrainingNote-1').fill('Wednesday');
+  await page.locator('#memberTrainingAppliedOn-0').fill('2025-01-03');
+  await page.locator('#memberTrainingStartedOn-0').fill('2025.02.04');
+  await page.locator('footer button[type=submit]').click();
+  await page.waitForURL(`**/members/${id}`);
+
+  await page.goto(`/church-groups?record=${id}`);
+  const rows = page.getByTestId('record-row');
+  await expect(rows.filter({ hasText: 'QBS' })).toContainText('13기');
+  await expect(rows.filter({ hasText: 'QBS' })).toContainText('2025.01.03');
+  await expect(rows.filter({ hasText: 'QBS' })).toContainText('2025.02.04');
+  await expect(rows.filter({ hasText: 'Discipleship' })).toContainText('8기');
+  const oneToOne = rows.filter({ hasText: 'One-to-one' });
+  await expect(oneToOne).toContainText('Wednesday');
+  await expect(oneToOne).not.toContainText('Test Mentor');
 });
