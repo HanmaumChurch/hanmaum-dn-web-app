@@ -483,6 +483,15 @@
     "appLinked": {
       "true": "Linked",
       "false": "Not linked"
+    },
+    "trainingDetails": {
+      "title": "Training details",
+      "open": "Show training details for {{course}}",
+      "openAll": "Show training details",
+      "loading": "Loading training records",
+      "forbidden": "You do not have access to training details",
+      "error": "Could not load training records",
+      "retry": "Try again"
     }
   },
   "ministry": {
