@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, OnDestroy, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, Injector, OnDestroy, afterNextRender, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
 import { Popover, PopoverModule } from 'primeng/popover';
@@ -38,7 +38,7 @@ import { TrainingDetailsLoader } from './training-details.loader';
         #body
         tabindex="-1"
         data-testid="training-details"
-        class="flex max-h-[min(32rem,calc(100dvh_-_var(--space-32)))] w-[min(26rem,calc(100vw_-_var(--space-32)))] flex-col gap-[var(--space-12)] overflow-y-auto p-[var(--space-16)] outline-none [overflow-wrap:anywhere]"
+        class="flex max-h-[min(32rem,calc(100dvh_-_var(--space-32)),var(--training-details-room,100dvh))] w-[min(26rem,calc(100vw_-_var(--space-32)))] flex-col gap-[var(--space-12)] overflow-y-auto p-[var(--space-16)] outline-none [overflow-wrap:anywhere]"
         (keydown.tab)="tabOut($event)"
         (keydown.shift.tab)="tabOut($event)">
         <h2 class="type-h3 text-ink-strong m-0">{{ 'members.trainingDetails.title' | translate }}</h2>
@@ -101,6 +101,7 @@ export class TrainingDetailsPopoverComponent implements OnDestroy {
   private returnFocus = false;
 
   protected readonly state = this.loader.state;
+  private readonly injector = inject(Injector);
 
   protected readonly courses = computed(() => {
     const state = this.state();
@@ -110,6 +111,15 @@ export class TrainingDetailsPopoverComponent implements OnDestroy {
       inCatalogOrder(catalog, trainingRecordViews(catalog, state.trainings, this.lang())),
       this.selected());
   });
+
+  constructor() {
+    // The skeleton is short and a move changes the anchor; place it again.
+    effect(() => {
+      this.state();
+      this.trigger();
+      afterNextRender(() => this.fit(), { injector: this.injector });
+    });
+  }
 
   isOpenOn(trigger: HTMLElement): boolean {
     return this.trigger() === trigger;
@@ -128,7 +138,10 @@ export class TrainingDetailsPopoverComponent implements OnDestroy {
     this.trigger.set(trigger);
     this.selected.set(selectedName);
     if (this.loader.activeId() !== memberId || this.state().kind === 'error') this.loader.open(memberId);
+    const moving = popover.overlayVisible && !!popover.container;
     toggleExclusive(popover, event, trigger);
+    // A move keeps it open, so `onShow` does not fire again to take focus.
+    if (moving) this.body()?.nativeElement.focus({ preventScroll: true });
   }
 
   /** PrimeNG hides on Escape itself; this only marks that focus should return. */
@@ -154,7 +167,28 @@ export class TrainingDetailsPopoverComponent implements OnDestroy {
 
   /** Moves focus into the dialog so Tab and Escape act on it (WAI-ARIA dialog pattern). */
   protected shown(): void {
+    this.fit();
     this.body()?.nativeElement.focus({ preventScroll: true });
+  }
+
+  /**
+   * Caps the height to the larger free side of the tag and places the popover
+   * there again, so it stays inside the viewport and its body scrolls instead.
+   */
+  private fit(): void {
+    const popover = this.popover();
+    const container = popover.container;
+    const body = this.body()?.nativeElement;
+    const target = this.trigger();
+    if (!container || !body || !target || !popover.overlayVisible) return;
+    const tag = target.getBoundingClientRect();
+    // Room for the arrow gutter and the --space-16 edge margin.
+    const margin = 2 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const room = Math.max(window.innerHeight - tag.bottom, tag.top) - margin;
+    body.style.setProperty('--training-details-room', `${Math.max(room, 0)}px`);
+    container.removeAttribute('data-p-popover-flipped');
+    container.classList.remove('p-popover-flipped');
+    popover.align();
   }
 
   /** End of the leave animation — unless it was a move to another tag. */

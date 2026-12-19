@@ -9,12 +9,15 @@ import { fakeKeycloak } from '../long-absent/fake-backend';
 
 const TOTAL = 45;
 const TARGET = 33; // on the second page, below the fold of the row scroller
+const MANY = 3; // the member who has taken every course of the catalog
+const EXTRA = 12;
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 
 const CATALOG = [
   { code: 'QT_BASIC_SEMINAR', name: 'QT Basic Seminar', nameKo: '큐베세', sortOrder: 1 },
   { code: 'ONE_ON_ONE', name: 'One-to-One Discipleship Training', nameKo: '일대일', sortOrder: 2 },
   { code: 'YOUTH_POWER_DISCIPLESHIP', name: 'Youth Power Discipleship', nameKo: '제자반', sortOrder: 3 },
+  ...Array.from({ length: EXTRA }, (_, i) => ({ code: `EXTRA_${i + 1}`, name: `Extra Course ${i + 1}`, nameKo: `추가 ${i + 1}`, sortOrder: 4 + i })),
 ].map(entry => ({ ...entry, publicId: entry.code, category: null, hasCohorts: entry.code !== 'ONE_ON_ONE', isActive: true, prerequisiteCode: null }));
 
 const MEMBERS = Array.from({ length: TOTAL }, (_, i) => ({
@@ -35,9 +38,14 @@ const MEMBERS = Array.from({ length: TOTAL }, (_, i) => ({
 
 /** The member endpoint: the full records, in DTO order, which is not catalog order. */
 function detail(n: number) {
+  const extra = n !== MANY ? [] : Array.from({ length: EXTRA }, (_, i) => ({
+    trainingPublicId: `EXTRA_${i + 1}`, name: `Extra Course ${i + 1}`, status: 'COMPLETED', cohort: `${i + 1}기`,
+    appliedOn: '2023-01-01', startedOn: '2023-02-01', completedAt: '2023-06-01T00:00:00Z', note: 'Synthetic note', mentor: null,
+  }));
   return {
     ...MEMBERS[n - 1],
     trainings: [
+      ...extra,
       { trainingPublicId: 'YOUTH_POWER_DISCIPLESHIP', name: 'Youth Power Discipleship', status: 'COMPLETED', cohort: '7기', appliedOn: '2025-01-03', startedOn: '2025-02-04', completedAt: '2025-06-01T00:00:00Z', note: null, mentor: null },
       { trainingPublicId: 'QT_BASIC_SEMINAR', name: 'QT Basic Seminar', status: 'COMPLETED', cohort: '12기', appliedOn: null, startedOn: null, completedAt: '2024-03-01T00:00:00Z', note: null, mentor: null },
       { trainingPublicId: 'ONE_ON_ONE', name: 'One-to-One Discipleship Training', status: 'COMPLETED', mentor: 'Test Mentor', appliedOn: null, startedOn: null, completedAt: '2024-09-01T00:00:00Z', cohort: null, note: 'A long note '.repeat(40).trim() },
@@ -46,10 +54,10 @@ function detail(n: number) {
 }
 
 /** Synthetic API; returns the member-detail paths and the list requests it served. */
-async function fakeApi(page: Page) {
+async function fakeApi(page: Page, detailDelayMs = 0) {
   const details: string[] = [];
   const lists: URLSearchParams[] = [];
-  await page.route('**/api/**', route => {
+  await page.route('**/api/**', async route => {
     const request = route.request();
     const url = new URL(request.url());
     const ok = (data: unknown) => route.fulfill({ json: { success: true, message: null, data } });
@@ -68,6 +76,7 @@ async function fakeApi(page: Page) {
     const match = url.pathname.match(/^\/api\/v1\/members\/([0-9a-f-]{36})$/);
     if (match) {
       details.push(url.pathname);
+      if (detailDelayMs) await new Promise(resolve => setTimeout(resolve, detailDelayMs));
       return ok(detail(MEMBERS.findIndex(m => m.publicId === match[1]) + 1));
     }
     if (url.pathname === '/api/v1/trainings/catalog') return ok(CATALOG);
@@ -160,4 +169,105 @@ test('one popover at a time, outside click closes it, and it fits a narrow table
   await page.mouse.click(5, 5);
   await expect(popover).toBeHidden();
   expect(page.url()).toBe(url);
+});
+
+/** The popover box lies inside the viewport on both axes. */
+async function expectInViewport(page: Page, popover: ReturnType<Page['getByTestId']>) {
+  const viewport = page.viewportSize()!;
+  const box = (await popover.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
+}
+
+test('after loading, the popover fits the viewport and its last entry can be reached', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('app-lang', 'en'));
+  await fakeKeycloak(page, ['pastor']);
+  await fakeApi(page, 450);
+  await page.setViewportSize({ width: 834, height: 900 });
+  await page.goto('/members');
+
+  const table = page.getByRole('table', { name: 'Member list', exact: true });
+  const first = table.getByRole('row').filter({ hasText: 'Member 1' }).first().getByTestId('training-tag').first();
+  const popover = page.getByTestId('training-details');
+
+  await first.click();
+  await expect(popover.getByTestId('training-details-loading')).toBeVisible();
+  const records = popover.getByTestId('training-record');
+  await expect(records).toHaveCount(3);
+  // Repositioning runs after the render that swapped the skeleton for content.
+  await expect.poll(async () => {
+    const box = (await popover.boundingBox())!;
+    return box.y >= 0 && box.y + box.height <= 900;
+  }).toBe(true);
+  await expectInViewport(page, popover);
+
+  await records.last().scrollIntoViewIfNeeded();
+  const last = (await records.last().boundingBox())!;
+  const box = (await popover.boundingBox())!;
+  expect(last.y + last.height, 'the last entry scrolls into the popover').toBeLessThanOrEqual(box.y + box.height + 1);
+});
+
+test('moving to a tag that has to scroll into view keeps the popover open there', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('app-lang', 'en'));
+  await fakeKeycloak(page, ['pastor']);
+  await fakeApi(page, 450);
+  await page.setViewportSize({ width: 834, height: 700 });
+  await page.goto('/members');
+
+  const table = page.getByRole('table', { name: 'Member list', exact: true });
+  const first = table.getByRole('row').filter({ hasText: 'Member 1' }).first().getByTestId('training-tag').first();
+  const second = table.getByRole('row').filter({ hasText: 'Member 2' }).first().getByTestId('training-tag').last();
+  const popover = page.getByTestId('training-details');
+
+  await first.click();
+  await expect(popover.getByTestId('training-record')).toHaveCount(3);
+
+  await second.click();
+  // The popover vanished only once the leave animation ended; an early check passes.
+  await page.waitForTimeout(900);
+  await expect(popover).toHaveCount(1);
+  await expect(second).toHaveAttribute('aria-expanded', 'true');
+  await expect(first).toHaveAttribute('aria-expanded', 'false');
+  await expect(popover.getByTestId('training-record').first()).toContainText('Youth Power Discipleship');
+  await expectInViewport(page, popover);
+  const tag = (await second.boundingBox())!;
+  const box = (await popover.boundingBox())!;
+  const gap = Math.min(Math.abs(box.y - (tag.y + tag.height)), Math.abs(tag.y - (box.y + box.height)));
+  expect(gap, 'anchored at the second tag').toBeLessThan(48);
+});
+
+test('with every course taken, the popover stays in the viewport and scrolls inside', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('app-lang', 'en'));
+  await fakeKeycloak(page, ['pastor']);
+  await fakeApi(page);
+  await page.setViewportSize({ width: 834, height: 700 });
+  await page.goto('/members');
+
+  const table = page.getByRole('table', { name: 'Member list', exact: true });
+  const tag = table.getByRole('row').filter({ hasText: `Member ${MANY}` }).first().getByTestId('training-tag').first();
+  const popover = page.getByTestId('training-details');
+  const records = popover.getByTestId('training-record');
+
+  await tag.click();
+  await expect(records).toHaveCount(3 + EXTRA);
+  await expect.poll(async () => {
+    const box = (await popover.boundingBox())!;
+    return box.y >= 0 && box.y + box.height <= 700;
+  }).toBe(true);
+  await expectInViewport(page, popover);
+  expect(await popover.evaluate(el => el.scrollHeight > el.clientHeight), 'the body overflows').toBe(true);
+
+  const scrollTop = await popover.evaluate(el => el.scrollTop);
+  await popover.hover();
+  await page.mouse.wheel(0, 2000);
+  await expect.poll(() => popover.evaluate(el => el.scrollTop), 'the wheel scrolls the popover').toBeGreaterThan(scrollTop);
+  await expect(popover, 'scrolling inside does not close it').toBeVisible();
+
+  await popover.evaluate(el => el.scrollTo({ top: el.scrollHeight }));
+  const last = (await records.last().boundingBox())!;
+  const box = (await popover.boundingBox())!;
+  expect(last.y + last.height, 'the last course is reachable').toBeLessThanOrEqual(box.y + box.height + 1);
+  await expect(records.last()).toContainText('Extra Course 12');
 });
