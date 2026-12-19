@@ -6,6 +6,8 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
 import { Observable, of, throwError } from 'rxjs';
 
+import { TrainingCatalogService } from '../../../core/services/training-catalog.service';
+import { TrainingStatus } from '../../../core/models/member-activity.model';
 import { MemberDetailComponent } from './member-detail.component';
 import { MemberService } from '../member.service';
 import { Member } from '../../../core/models/member.model';
@@ -83,10 +85,40 @@ describe('MemberDetailComponent — 교회 정보', () => {
     expect(basicCard()).toContain('개발자');
   });
 
+  for (const code of ['QT_BASIC_SEMINAR', 'YOUTH_POWER_DISCIPLESHIP', 'ONE_ON_ONE', 'KAIROS']) {
+    it(`renders dates, status, note and only the applicable field for ${code}`, () => {
+      const { el } = render({ trainings: [{
+        trainingPublicId: 'course', name: 'Previous name', status: 'COMPLETED',
+        appliedOn: '2024-01-05', startedOn: '2024-02-02', completedAt: '2024-09-11',
+        cohortText: '12기', mentorNameRaw: 'Test Mentor', note: 'Wednesday',
+      }] });
+      const card = el.querySelector('[data-testid="training-card"]')!;
+      expect(card.textContent).toContain('Previous name');
+      expect(card.textContent).not.toContain('Test Mentor');
+      TestBed.inject(TrainingCatalogService).entries.set([{
+        publicId: 'course', code, name: 'New name', nameKo: '새 과정', sortOrder: 1,
+        category: null, isActive: true, hasCohorts: false, prerequisiteCode: null,
+      }]);
+      TestBed.tick();
+      expect(card.textContent).toContain('새 과정');
+      expect(card.textContent).toContain('members.trainingStatus.COMPLETED');
+      const values = Array.from(card.querySelectorAll('dd'), cell => cell.textContent?.trim());
+      const extra = code === 'KAIROS' ? [] : [code === 'ONE_ON_ONE' ? 'Test Mentor' : '12기'];
+      expect(values).toEqual(['2024-01-05', '2024-02-02', '2024-09-11', ...extra, 'Wednesday']);
+    });
+  }
+
+  it('uses dashes for missing dates and blank notes on an unknown course', () => {
+    const { el } = render({ trainings: [{
+      trainingPublicId: 'other', name: 'Other', status: 'APPLIED', completedAt: null, note: '  ',
+    }] });
+    const cells = el.querySelectorAll('[data-testid="training-card"] dd');
+    expect(Array.from(cells, cell => cell.textContent?.trim())).toEqual(['—', '—', '—', '—']);
+  });
+
   it('colors a 양육 badge by 상태: 신청/등록 grey, 진행 중 orange, 수료 green, 중단/미확인 red', () => {
     const { component } = render({});
-    const t = (status: string) =>
-      component.trainingBadge({ trainingPublicId: 't', name: 'x', status, completedAt: null } as never).variant;
+    const t = (status: TrainingStatus) => component.trainingVariant(status);
     expect(t('APPLIED')).toBe('neutral');
     expect(t('ENROLLED')).toBe('neutral');
     expect(t('IN_PROGRESS')).toBe('training-progress');

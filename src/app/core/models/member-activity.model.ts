@@ -178,6 +178,12 @@ export function catalogEntryByName(
   return catalog.find(e => e.name === name);
 }
 
+/** Both detail and edit views must use the same course even after a rename. */
+export function catalogEntryForTraining(catalog: TrainingCatalogEntry[], training: UserTraining) {
+  return catalog.find(course => course.publicId === training.trainingPublicId)
+    ?? catalogEntryByName(catalog, training.name);
+}
+
 /** Display name of a catalog entry in the active UI language. */
 export function trainingLabel(entry: TrainingCatalogEntry, lang: AppLang): string {
   return lang === 'ko' ? (entry.nameKo || entry.name) : entry.name;
@@ -314,7 +320,7 @@ export function mapUserTrainingToFormValue(
   ut: UserTraining,
   catalog: TrainingCatalogEntry[],
 ): TrainingFormValue | null {
-  const entry = catalog.find(course => course.publicId === ut.trainingPublicId) ?? catalogEntryByName(catalog, ut.name);
+  const entry = catalogEntryForTraining(catalog, ut);
   if (!entry) return null;
   return {
     code: entry.code,

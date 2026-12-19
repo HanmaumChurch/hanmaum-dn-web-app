@@ -22,12 +22,14 @@ import {
   BAPTISM_LABELS,
 } from '../../../core/models/member.model';
 import {
-  UserTraining,
+  catalogEntryForTraining,
+  showsCohort,
+  showsMentor,
+  trainingLabel,
   MinistryHistory,
   monthYearFromCompletedAt,
   TrainingStatus,
 } from '../../../core/models/member-activity.model';
-import { trainingLabelForName } from '../../../core/models/member-activity.model';
 import { injectAppLang } from '../../../core/i18n/language';
 import { formatForDisplay } from '../../../core/models/phone.util';
 import { BadgeVariant, resolveBadgeVariant } from '../../../core/ui/variant-tokens';
@@ -154,7 +156,21 @@ export class MemberDetailComponent implements OnInit {
     return { label: '전 순장', value: `${past.startDate} ~ ${past.endDate}${otherGroup}` };
   });
 
-  trainings(): UserTraining[]    { return this.member()?.trainings ?? []; }
+  readonly trainings = computed(() => {
+    const catalog = this.trainingCatalog.entries();
+    const lang = this.lang();
+    return (this.member()?.trainings ?? []).map(record => {
+      const course = catalogEntryForTraining(catalog, record);
+      const code = course?.code ?? null;
+      return {
+        record,
+        name: course ? trainingLabel(course, lang) : record.name,
+        showCohort: showsCohort(code),
+        showMentor: showsMentor(code),
+      };
+    });
+  });
+
   ministries(): MinistryHistory[] { return this.member()?.ministries ?? []; }
 
   ngOnInit(): void {
@@ -290,23 +306,8 @@ export class MemberDetailComponent implements OnInit {
 
   // --- Training / ministry display ---
 
-  /** Course name from the catalog in the active language; the raw DTO name if unknown. */
-  trainingName(t: UserTraining): string {
-    return trainingLabelForName(this.trainingCatalog.entries(), t.name, this.lang());
-  }
-
-  /** Completed month/year as "MM/YY"; the status label for every other status. */
-  trainingDate(t: UserTraining): string {
-    const status = this.translate.instant(`members.trainingStatus.${t.status}`) as string;
-    if (t.status !== 'COMPLETED' || !t.completedAt) return status;
-    const { month, year } = monthYearFromCompletedAt(t.completedAt);
-    return month && year ? this.mmYy(month, year) : status;
-  }
-
-  /** Badge above the training rows: "{과정} {상태}", colored by 상태 alone. */
-  trainingBadge(t: UserTraining): { label: string; variant: BadgeVariant } {
-    const status = this.translate.instant(`members.trainingStatus.${t.status}`) as string;
-    return { label: `${this.trainingName(t)} ${status}`, variant: TRAINING_BADGE_VARIANTS[t.status] ?? 'deleted' };
+  trainingVariant(status: TrainingStatus): BadgeVariant {
+    return TRAINING_BADGE_VARIANTS[status] ?? 'deleted';
   }
 
   /** Ministries still running — the badge row above the history. */
