@@ -106,6 +106,29 @@
         </dl>
       </section>
 
+      <!-- 사역 -->
+      <section
+        class="bg-surface border-line-subtle shadow-elevation-sm flex flex-col gap-[var(--space-12)] rounded-[var(--radius-lg)] border p-card"
+        data-testid="ministry-card">
+        <app-section-header [heading]="'members.detail.cards.ministry' | translate" />
+        @if (ministries().length === 0) {
+          <p class="type-body text-ink-muted m-0">{{ 'members.detail.ministryEmpty' | translate }}</p>
+        } @else {
+          @if (activeMinistries().length > 0) {
+            <div class="flex flex-wrap gap-[var(--space-6)]">
+              @for (mi of activeMinistries(); track $index) {
+                <app-badge variant="ministry-active" [label]="mi.name" />
+              }
+            </div>
+          }
+          <dl class="m-0 flex flex-col gap-[var(--space-8)]">
+            @for (mi of ministries(); track $index) {
+              <app-definition-row layout="inline" [term]="mi.name" [value]="ministryValue(mi)" />
+            }
+          </dl>
+        }
+      </section>
+
       <!-- 양육 -->
       <section
         class="bg-surface border-line-subtle shadow-elevation-sm flex flex-col gap-[var(--space-12)] rounded-[var(--radius-lg)] border p-card"
@@ -139,29 +162,6 @@
               </dl>
             </article>
           }
-        }
-      </section>
-
-      <!-- 사역 -->
-      <section
-        class="bg-surface border-line-subtle shadow-elevation-sm flex flex-col gap-[var(--space-12)] rounded-[var(--radius-lg)] border p-card"
-        data-testid="ministry-card">
-        <app-section-header [heading]="'members.detail.cards.ministry' | translate" />
-        @if (ministries().length === 0) {
-          <p class="type-body text-ink-muted m-0">{{ 'members.detail.ministryEmpty' | translate }}</p>
-        } @else {
-          @if (activeMinistries().length > 0) {
-            <div class="flex flex-wrap gap-[var(--space-6)]">
-              @for (mi of activeMinistries(); track $index) {
-                <app-badge variant="ministry-active" [label]="mi.name" />
-              }
-            </div>
-          }
-          <dl class="m-0 flex flex-col gap-[var(--space-8)]">
-            @for (mi of ministries(); track $index) {
-              <app-definition-row layout="inline" [term]="mi.name" [value]="ministryValue(mi)" />
-            }
-          </dl>
         }
       </section>
 
