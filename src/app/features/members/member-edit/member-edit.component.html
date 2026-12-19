@@ -395,9 +395,9 @@
           <!--
             양육 und 사역 sind gleich gebaut (Figma 555:26766 / 556:27121,
             DESIGN.md §9.1): eine Liste gleichartiger Zeilen, darunter der
-            Hinzufügen-Button, statt der Liste ein Leerzustand. Labels stehen nur
-            in der ersten Zeile — die Spalten bleiben bündig, weil alle Felder
-            FILL sind; die Folgezeilen tragen ihr Label über `ariaLabel`.
+            Hinzufügen-Button, statt der Liste ein Leerzustand. Kurs und Status
+            tragen ab der zweiten Zeile nur ein ariaLabel. Datumsfelder und
+            kursspezifische Eingaben behalten ihr sichtbares Label.
             Der Papierkorb entfernt die Zeile nur lokal: gespeichert wird die
             ganze Liste beim 저장, als ersetzendes PUT.
           -->
@@ -413,62 +413,81 @@
             } @else {
               <div class="flex flex-col gap-gutter">
                 <div class="flex flex-col gap-[var(--space-12)]" formArrayName="trainings">
-                  @for (group of trainings.controls; track $index; let i = $index) {
-                    <div [formGroupName]="i" class="flex w-full items-end gap-[var(--space-12)]">
-                      <div class="flex min-w-px flex-[1_0_0] flex-col gap-[var(--space-4)]">
-                        @if ($first) {
-                          <label [for]="'memberTrainingCode-' + i" class="type-caption text-ink-muted">
-                            {{ 'members.edit.training.course' | translate }}
-                          </label>
-                        }
-                        <p-select
-                          [inputId]="'memberTrainingCode-' + i"
-                          formControlName="code"
-                          [options]="availableTrainingOptions(i)"
-                          optionLabel="label"
-                          optionValue="value"
-                          [placeholder]="'members.edit.placeholders.select' | translate"
-                          [ariaLabel]="'members.edit.training.course' | translate"
-                          styleClass="w-full" />
-                      </div>
+                  @for (group of trainings.controls; track group; let i = $index) {
+                    <div [formGroupName]="i" class="flex w-full items-start border-b border-line-subtle pb-[var(--space-12)] gap-[var(--space-12)]">
+                      @let code = group.get('code')?.value;
+                      <div class="grid min-w-0 flex-1 grid-cols-1 gap-[var(--space-12)] tablet:grid-cols-6">
+                        <div class="flex min-w-0 tablet:col-span-3 flex-col gap-[var(--space-4)]">
+                          @if ($first) {
+                            <label [for]="'memberTrainingCode-' + i" class="type-caption text-ink-muted">
+                              {{ 'members.edit.training.course' | translate }}
+                            </label>
+                          }
+                          <p-select
+                            [inputId]="'memberTrainingCode-' + i"
+                            formControlName="code"
+                            (onChange)="group.patchValue({ cohort: '', mentorName: '' })"
+                            [options]="availableTrainingOptions(i)"
+                            optionLabel="label"
+                            optionValue="value"
+                            [placeholder]="'members.edit.placeholders.select' | translate"
+                            [ariaLabel]="'members.edit.training.course' | translate"
+                            styleClass="w-full" />
+                        </div>
 
-                      <div class="flex min-w-px flex-[1_0_0] flex-col gap-[var(--space-4)]">
-                        @if ($first) {
-                          <label [for]="'memberTrainingStatus-' + i" class="type-caption text-ink-muted">
-                            {{ 'members.edit.training.status' | translate }}
-                          </label>
-                        }
-                        <p-select
-                          [inputId]="'memberTrainingStatus-' + i"
-                          formControlName="status"
-                          [options]="trainingStatusOptions()"
-                          optionLabel="label"
-                          optionValue="value"
-                          [ariaLabel]="'members.edit.training.status' | translate"
-                          (onChange)="onTrainingStatusChange(i)"
-                          styleClass="w-full" />
-                      </div>
+                        <div class="flex min-w-0 tablet:col-span-3 flex-col gap-[var(--space-4)]">
+                          @if ($first) {
+                            <label [for]="'memberTrainingStatus-' + i" class="type-caption text-ink-muted">
+                              {{ 'members.edit.training.status' | translate }}
+                            </label>
+                          }
+                          <p-select
+                            [inputId]="'memberTrainingStatus-' + i"
+                            formControlName="status"
+                            [options]="trainingStatusOptions().get(group.get('status')?.value)"
+                            optionLabel="label"
+                            optionValue="value"
+                            [ariaLabel]="'members.edit.training.status' | translate"
+                            (onChange)="onTrainingStatusChange(i)"
+                            styleClass="w-full" />
+                        </div>
 
-                      <!--
-                        수료일 ist wie in Figma (555:26766) ein Datumsfeld mit Kalender;
-                        die API nimmt ein volles Datum. Solange der Status nicht 수료
-                        ist, bleibt das Feld disabled und damit leer.
-                      -->
-                      <div class="flex min-w-px flex-[1_0_0] flex-col gap-[var(--space-4)]">
-                        @if ($first) {
-                          <label [for]="'memberTrainingCompletedAt-' + i" class="type-caption text-ink-muted">
-                            {{ 'members.edit.training.completedAt' | translate }}
-                          </label>
+                        @for (date of trainingDates; track date.control) {
+                          <div class="flex min-w-0 flex-col gap-[var(--space-4)] tablet:col-span-2">
+                            <label [for]="date.id + i" class="type-caption text-ink-muted">{{ date.label | translate }}</label>
+                            <p-datepicker
+                              [inputId]="date.id + i"
+                              [formControlName]="date.control"
+                              (onBlur)="commitTrainingDate(group, date.control, $event)"
+                              dateFormat="yy.mm.dd"
+                              [showIcon]="true"
+                              [ariaLabel]="date.label | translate"
+                              appendTo="body"
+                              styleClass="w-full" />
+                          </div>
                         }
-                        <p-datepicker
-                          [inputId]="'memberTrainingCompletedAt-' + i"
-                          formControlName="completedAt"
-                          dateFormat="yy-mm-dd"
-                          placeholder="YYYY-MM-DD"
-                          [showIcon]="true"
-                          [ariaLabel]="'members.edit.training.completedAt' | translate"
-                          appendTo="body"
-                          styleClass="w-full" />
+                        @if (showsMentor(code)) {
+                          <div class="flex min-w-0 flex-col gap-[var(--space-4)] tablet:col-span-2">
+                            <label [for]="'memberTrainingMentor-' + i" class="type-caption text-ink-muted">
+                              {{ 'groups.record.mentor' | translate }}
+                            </label>
+                            <input pInputText [id]="'memberTrainingMentor-' + i" class="w-full" formControlName="mentorName" />
+                          </div>
+                        } @else if (showsCohort(code)) {
+                          <div class="flex min-w-0 flex-col gap-[var(--space-4)] tablet:col-span-2">
+                            <label [for]="'memberTrainingCohort-' + i" class="type-caption text-ink-muted">
+                              {{ 'groups.record.cohort' | translate }}
+                            </label>
+                            <input pInputText [id]="'memberTrainingCohort-' + i" class="w-full" formControlName="cohort" />
+                          </div>
+                        }
+                        <div class="flex min-w-0 flex-col gap-[var(--space-4)]"
+                          [class]="showsCohort(code) || showsMentor(code) ? 'tablet:col-span-4' : 'tablet:col-span-6'">
+                          <label [for]="'memberTrainingNote-' + i" class="type-caption text-ink-muted">
+                            {{ 'groups.record.note' | translate }}
+                          </label>
+                          <input pInputText [id]="'memberTrainingNote-' + i" class="w-full" formControlName="note" />
+                        </div>
                       </div>
 
                       <button

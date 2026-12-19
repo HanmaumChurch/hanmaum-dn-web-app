@@ -7,10 +7,8 @@
  * The catalog is the single source of truth for which courses exist, what they are
  * called and how they are ordered — the dashboard keeps no hardcoded course list.
  *
- * Courses are identified by the catalog's stable `code`; the member DTOs
- * ({@link UserTraining}, {@link SummaryTraining}) only carry the English `name`, so
- * every display or edit path joins back onto the catalog by name. Once the server
- * ships `code` in those DTOs, {@link catalogEntryByName} is the only place to change.
+ * Resolve training records by catalog public ID, falling back to the English
+ * name for older payloads. Summary rows only provide the name.
  *
  * Ministry assignments are admin-managed on the member form: `GET /members/{id}` →
  * `ministries` returns {@link MinistryHistory} (start/end-date assignments), edited via
@@ -32,7 +30,22 @@ export type TrainingStatus =
   | 'DROPPED'
   | 'UNKNOWN';
 
-/** All statuses in lifecycle order — drives the edit form's status select. */
+const EDITABLE_STATUSES: readonly TrainingStatus[] = ['APPLIED', 'IN_PROGRESS', 'COMPLETED'];
+
+/** Keep imported statuses visible without offering them on new records. */
+export function trainingRecordStatuses(current: TrainingStatus): readonly TrainingStatus[] {
+  return EDITABLE_STATUSES.includes(current) ? EDITABLE_STATUSES : [...EDITABLE_STATUSES, current];
+}
+
+export function showsMentor(code: string | null): boolean {
+  return code === 'ONE_ON_ONE';
+}
+
+export function showsCohort(code: string | null): boolean {
+  return code === 'QT_BASIC_SEMINAR' || code === 'YOUTH_POWER_DISCIPLESHIP';
+}
+
+/** All server statuses in lifecycle order. */
 export const TRAINING_STATUSES: readonly TrainingStatus[] = [
   'APPLIED',
   'ENROLLED',
@@ -86,6 +99,16 @@ export interface UserTraining {
   name: string;
   status: TrainingStatus;
   completedAt: string | null;   // ISO date 'YYYY-MM-DD', null unless completed
+  /** ISO date 'YYYY-MM-DD'. Absent on older payloads. */
+  startedOn?: string | null;
+  /** 신청일. ISO date 'YYYY-MM-DD'. Absent on older payloads. */
+  appliedOn?: string | null;
+  /** 양육자, as written in `user_training.mentor_name_raw`. */
+  mentorNameRaw?: string | null;
+  /** Free-form 기수. Omit to preserve, null to clear. */
+  cohortText?: string | null;
+  /** 기타. */
+  note?: string | null;
 }
 
 /** A single item in the `PUT /members/{id}/trainings` request body. */
@@ -93,6 +116,19 @@ export interface MemberTrainingItem {
   trainingPublicId: string;
   status: TrainingStatus;
   completedAt: string | null;
+  /**
+   * ISO date 'YYYY-MM-DD'. Omitted entirely when the form does not edit it,
+   * so existing callers can leave this field untouched.
+   */
+  startedOn?: string | null;
+  /** 신청일. Omitted when this caller does not edit it; null clears the column. */
+  appliedOn?: string | null;
+  /** 양육자. Omitted when this caller does not edit it; null clears the column. */
+  mentorNameRaw?: string | null;
+  /** Free-form 기수. Omit to preserve, null to clear. */
+  cohortText?: string | null;
+  /** 기타. Omitted when this caller does not edit it; null clears the column. */
+  note?: string | null;
 }
 
 /** A member's training as shown on the grid chip (`GET /members` → summary). */
@@ -108,6 +144,15 @@ export interface TrainingFormValue {
   /** Picked on a calendar (Figma 555:26766); any day, not pinned to the 1st. */
   completedAt: Date | null;
   status: TrainingStatus;
+  /** Local calendar date. Undefined means this form does not edit the start date. */
+  startedOn?: Date | null;
+  /** 신청일. Undefined means this form does not edit it. */
+  appliedOn?: Date | null;
+  /** 양육자. Undefined means this form does not edit it. Blank clears the column. */
+  mentorName?: string | null;
+  cohort?: string | null;
+  /** 기타. Undefined means this form does not edit it. Blank clears the column. */
+  note?: string | null;
 }
 
 // --- CATALOG LOOKUPS ---
@@ -131,6 +176,12 @@ export function catalogEntryByName(
 ): TrainingCatalogEntry | undefined {
   if (!name) return undefined;
   return catalog.find(e => e.name === name);
+}
+
+/** Both detail and edit views must use the same course even after a rename. */
+export function catalogEntryForTraining(catalog: TrainingCatalogEntry[], training: UserTraining) {
+  return catalog.find(course => course.publicId === training.trainingPublicId)
+    ?? catalogEntryByName(catalog, training.name);
 }
 
 /** Display name of a catalog entry in the active UI language. */
@@ -252,14 +303,35 @@ export function localDateToIso(date: Date | null | undefined): string | null {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
+/** `YYYY.MM.DD`, `YYYY-MM-DD`, or `YYYY/MM/DD`. Null when it is not a real day. */
+export function parseTypedRecordDate(text: string): Date | null {
+  const match = /^(\d{4})[./-](\d{1,2})[./-](\d{1,2})$/.exec(text);
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(year, month - 1, day);
+  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
+  return date;
+}
+
 /** Maps a backend training to the edit-form value, or null when the catalog lacks it. */
 export function mapUserTrainingToFormValue(
   ut: UserTraining,
   catalog: TrainingCatalogEntry[],
 ): TrainingFormValue | null {
-  const entry = catalogEntryByName(catalog, ut.name);
+  const entry = catalogEntryForTraining(catalog, ut);
   if (!entry) return null;
-  return { code: entry.code, completedAt: isoToLocalDate(ut.completedAt), status: ut.status };
+  return {
+    code: entry.code,
+    completedAt: isoToLocalDate(ut.completedAt),
+    status: ut.status,
+    startedOn: isoToLocalDate(ut.startedOn ?? null),
+    appliedOn: isoToLocalDate(ut.appliedOn ?? null),
+    note: ut.note ?? '',
+    ...(showsMentor(entry.code) ? { mentorName: ut.mentorNameRaw ?? '' } : {}),
+    ...(showsCohort(entry.code) ? { cohort: ut.cohortText ?? '' } : {}),
+  };
 }
 
 /** Maps an edit-form value + catalog to a PUT item, or null if it can't be resolved. */
@@ -271,7 +343,24 @@ export function mapFormValueToItem(
   if (!entry) return null;
   const completedAt =
     value.status === 'COMPLETED' ? localDateToIso(value.completedAt) : null;
-  return { trainingPublicId: entry.publicId, status: value.status, completedAt };
+  const item: MemberTrainingItem = { trainingPublicId: entry.publicId, status: value.status, completedAt };
+  // Undefined: the form never set the field — leave the key off the PUT body.
+  if (value.startedOn !== undefined) {
+    item.startedOn = localDateToIso(value.startedOn);
+  }
+  if (value.appliedOn !== undefined) {
+    item.appliedOn = localDateToIso(value.appliedOn);
+  }
+  if (showsMentor(value.code) && value.mentorName !== undefined) {
+    item.mentorNameRaw = value.mentorName?.trim() || null;
+  }
+  if (showsCohort(value.code) && value.cohort !== undefined) {
+    item.cohortText = value.cohort?.trim() || null;
+  }
+  if (value.note !== undefined) {
+    item.note = value.note?.trim() || null;
+  }
+  return item;
 }
 
 /** {month, year} → first-of-month ISO 'YYYY-MM-01', or null. Reuses the training helper. */

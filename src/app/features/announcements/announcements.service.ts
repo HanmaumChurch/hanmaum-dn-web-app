@@ -23,6 +23,15 @@ export class AnnouncementsService {
     return this.api.put<AnnouncementDto>(`/v1/announcements/${id}`, req);
   }
 
+  saveWithImage(id: string | undefined, requestId: string, fields: CreateAnnouncementRequest, file: File): Observable<AnnouncementDto> {
+    const data = new FormData();
+    data.append('announcement', new Blob([JSON.stringify(fields)], { type: 'application/json' }));
+    data.append('image', file);
+    return id
+      ? this.api.put<AnnouncementDto>(`/v1/announcements/${id}/with-image`, data)
+      : this.api.post<AnnouncementDto>(`/v1/announcements/with-image/${requestId}`, data);
+  }
+
   deleteAnnouncement(id: string): Observable<void> {
     return this.api.delete(`/v1/announcements/${id}`);
   }

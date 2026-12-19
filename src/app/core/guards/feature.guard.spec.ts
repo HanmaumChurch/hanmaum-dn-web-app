@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree, provideRouter } from '@angular/router';
 import { AuthService } from '../services/auth.service';
-import { featureGuard } from './feature.guard';
+import { featureGuard, trainingRecordGuard } from './feature.guard';
 
 describe('featureGuard', () => {
   function run(
@@ -45,5 +45,42 @@ describe('featureGuard', () => {
 
   it('lets a pastor write every screen', () => {
     expect(run(['pastor'], 'members', 'write')).toBeTrue();
+  });
+});
+
+describe('trainingRecordGuard', () => {
+  function run(roles: string[]) {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    TestBed.inject(AuthService).roles.set(roles);
+    return TestBed.runInInjectionContext(() =>
+      trainingRecordGuard()({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot),
+    );
+  }
+
+  it('lets an admin through', () => {
+    expect(run(['admin'])).toBeTrue();
+  });
+
+  it('lets a pastor through', () => {
+    expect(run(['pastor'])).toBeTrue();
+  });
+
+  it('lets TRAINING_EDITOR through', () => {
+    expect(run(['TRAINING_EDITOR'])).toBeTrue();
+  });
+
+  it('lets training_editor through', () => {
+    expect(run(['training_editor'])).toBeTrue();
+  });
+
+  it('sends a training viewer to /forbidden', () => {
+    const result = run(['training_viewer']);
+    expect(result instanceof UrlTree).toBeTrue();
+    expect(TestBed.inject(Router).serializeUrl(result as UrlTree)).toBe('/forbidden');
+  });
+
+  it('sends a group leader to /forbidden', () => {
+    const result = run(['group_leader']);
+    expect(TestBed.inject(Router).serializeUrl(result as UrlTree)).toBe('/forbidden');
   });
 });

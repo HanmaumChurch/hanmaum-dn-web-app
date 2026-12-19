@@ -279,12 +279,14 @@ describe('ChurchGroupsService', () => {
       const led: ChurchGroupSummary = { ...group1, leaderPublicId: 'L', leaderName: '서준' };
       const m = service.buildMatrix([], [led]);
       expect(m.divisions[0].groups[0].leader).toBe('서준');
+      expect(m.divisions[0].groups[0].leaderPublicId).toBe('L');
     });
 
     it('falls back to the member flagged isGroupLeader when the group has no leaderName', () => {
       const leader = makeMember({ publicId: 'L', groupPublicId: 'g1', lastName: '서', firstName: '준', isGroupLeader: true });
       const m = service.buildMatrix([leader], [group1]);
       expect(m.divisions[0].groups[0].leader).toBe('서준');
+      expect(m.divisions[0].groups[0].leaderPublicId).toBe('L');
     });
 
     it('omits the 순장 from the group body cells', () => {
@@ -299,6 +301,7 @@ describe('ChurchGroupsService', () => {
       const member = makeMember({ publicId: 'x', groupPublicId: 'g1' });
       const m = service.buildMatrix([member], [group1]);
       expect(m.divisions[0].groups[0].leader).toBe('');
+      expect(m.divisions[0].groups[0].leaderPublicId).toBeNull();
     });
 
     it('cell displayName is lastName+firstName', () => {
@@ -328,6 +331,29 @@ describe('ChurchGroupsService', () => {
       expect(req.request.method).toBe('PATCH');
       expect(req.request.body).toEqual({ isNextGroupLeader: true });
       req.flush({ success: true, data: { publicId: 'pub-1', isNextGroupLeader: true } });
+    });
+
+    it('reads and replaces a training record through the 양육 endpoints', () => {
+      const http = TestBed.inject(HttpTestingController);
+      const record = {
+        publicId: 'pub-1',
+        lastName: '김',
+        firstName: '철수',
+        gender: 'M' as const,
+        birthDate: '1994-06-01',
+        groupName: '믿음',
+        trainings: [],
+      };
+      service.getTrainingRecord('pub-1').subscribe();
+      const get = http.expectOne('/api/v1/church-groups/members/pub-1/record');
+      expect(get.request.method).toBe('GET');
+      get.flush({ success: true, data: record });
+
+      service.replaceTrainingRecord('pub-1', []).subscribe();
+      const put = http.expectOne('/api/v1/church-groups/members/pub-1/trainings');
+      expect(put.request.method).toBe('PUT');
+      expect(put.request.body).toEqual({ trainings: [] });
+      put.flush({ success: true, data: record });
     });
   });
 });
