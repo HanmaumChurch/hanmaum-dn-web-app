@@ -98,6 +98,25 @@ describe('ServeOpportunityDetailComponent', () => {
     harness.detectChanges();
   }
 
+  it('keeps unsaved edits and revalidates capacity when registrations arrive late', async () => {
+    await open();
+    detail();
+    clickAction('serve-edit');
+    const title = document.querySelector<HTMLTextAreaElement>('#serve-title')!;
+    const capacity = document.querySelector<HTMLInputElement>('#serve-capacity')!;
+    title.value = 'Draft';
+    title.dispatchEvent(new Event('input'));
+    capacity.value = '3';
+    capacity.dispatchEvent(new Event('input'));
+    harness.detectChanges();
+    entries(firstId, ['Kim', 'Lee', 'Park', 'Cho']);
+    expect(title.value).toBe('Draft');
+    expect(capacity.value).toBe('3');
+    clickAction('serve-save');
+    expect(document.body.textContent).toContain('serve.dialog.errors.belowRegistrations');
+    http.expectNone(req => req.method === 'PUT');
+  });
+
   it('confirms the selected registration once and reloads the server count on 204', async () => {
     await open();
     detail();
