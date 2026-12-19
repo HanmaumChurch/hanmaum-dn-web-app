@@ -37,6 +37,7 @@ describe('ServeOpportunitiesListComponent', () => {
   let service: jasmine.SpyObj<ServeOpportunitiesService>;
 
   beforeEach(() => {
+    spyOn(Date, 'now').and.returnValue(Date.parse('2026-12-01T00:00:00Z'));
     service = jasmine.createSpyObj<ServeOpportunitiesService>('ServeOpportunitiesService', [
       'getOpportunities', 'createOpportunity',
     ]);
@@ -76,6 +77,14 @@ describe('ServeOpportunitiesListComponent', () => {
     expect(rows[0].eligibility).toEqual({ variant: 'active', label: '누구나' });
     expect(rows[1].eligibility).toEqual({ variant: 'pending', label: '자격 필요' });
     expect(testIds(fixture, 'serve-row').length).toBe(2);
+  });
+
+  it('drops started rows when returning to the tab without reloading', () => {
+    const fixture = render();
+    (Date.now as jasmine.Spy).and.returnValue(Date.parse(ITEMS[1].startsAt));
+    document.dispatchEvent(new Event('visibilitychange'));
+    fixture.detectChanges();
+    expect(fixture.componentInstance.rows().map(row => row.publicId)).toEqual(['b']);
   });
 
   it('shows the empty state when nothing is planned', () => {

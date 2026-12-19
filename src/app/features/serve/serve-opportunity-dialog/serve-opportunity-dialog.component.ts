@@ -96,6 +96,7 @@ function present(c: AbstractControl): ValidationErrors | null {
   templateUrl: './serve-opportunity-dialog.component.html',
 })
 export class ServeOpportunityDialogComponent {
+  readonly actionFailed = output<number>();
   private readonly service    = inject(ServeOpportunitiesService);
   private readonly translate  = inject(TranslateService);
   private readonly destroyRef = inject(DestroyRef);
@@ -338,6 +339,8 @@ export class ServeOpportunityDialogComponent {
           this.form.enable({ emitEvent: false });
           this.saving.set(false);
           this.handleError(err);
+          const status = readApiError(err)?.status;
+          if (status) this.actionFailed.emit(status);
         },
       });
   }
