@@ -1,22 +1,32 @@
 <!-- Figma: 07 · Screens & Prototype › 단기 사역 -->
-<div class="flex min-h-px flex-1 flex-col gap-gutter">
+<div class="flex min-h-px flex-1 flex-col gap-[var(--space-10)]">
   <app-page-header
-    stackActionsOnPhone
+    class="[&_header]:pb-0 [&_header>div]:gap-[var(--space-8)] [&_header>div>div:first-child]:gap-[var(--space-2)]"
     [eyebrow]="'serve.eyebrow' | translate"
     [heading]="'serve.title' | translate"
-    [subtitle]="'serve.subtitle' | translate">
+    [subtitle]="'serve.subtitle' | translate" />
+
+  @let history = tab() === 'history';
+  <div class="flex items-center justify-between gap-[var(--space-8)]">
+    <app-segmented-control class="max-tablet:[&>div]:min-h-[var(--size-control-sm)] [&_button]:flex-auto [&_button]:text-sm [&_button]:!whitespace-nowrap"
+      [ariaLabel]="'serve.title' | translate"
+      [options]="[
+        { value: 'upcoming', label: 'serve.upcoming' | translate },
+        { value: 'history', label: 'serve.history' | translate }
+      ]"
+      [value]="tab()" (valueChange)="selectTab($event)" />
     @if (canWrite()) {
       <p-button
-        appActions
         size="small"
-        class="w-full sm:w-auto"
-        styleClass="w-full sm:w-auto"
+        class="shrink-0 max-sm:[&_.p-button-label]:hidden"
+        [ariaLabel]="'serve.add' | translate"
         icon="pi pi-plus"
         [label]="'serve.add' | translate"
+        [disabled]="!!fetching()"
         data-testid="serve-add"
         (onClick)="openAdd()" />
     }
-  </app-page-header>
+  </div>
 
   @if (loading()) {
     <app-skeleton variant="card" />
@@ -38,15 +48,14 @@
       (action)="load()" />
   } @else {
     <section
-      class="bg-surface border-line-subtle shadow-elevation-sm flex flex-col gap-[var(--space-12)] rounded-[var(--radius-lg)] border p-card"
+      class="bg-surface border-line-subtle shadow-elevation-sm rounded-[var(--radius-lg)] border [--card-inset:calc(var(--space-16)-var(--space-2))] p-[var(--card-inset)]"
+      [attr.aria-label]="(history ? 'serve.history' : 'serve.upcoming') | translate"
       data-testid="serve-card">
-      <app-section-header [heading]="'serve.listHeading' | translate" />
-
       @if (rows().length === 0) {
         <app-empty-state
-          [heading]="'serve.empty' | translate"
-          [description]="'serve.emptyHint' | translate"
-          [actionLabel]="canWrite() ? ('serve.add' | translate) : undefined"
+          [heading]="(history ? 'serve.historyEmpty' : 'serve.empty') | translate"
+          [description]="(history ? 'serve.historyHint' : 'serve.emptyHint') | translate"
+          [actionLabel]="!history && canWrite() ? ('serve.add' | translate) : undefined"
           actionIcon="pi pi-plus"
           data-testid="serve-empty"
           (action)="openAdd()" />
@@ -54,20 +63,38 @@
         <ul class="flex flex-col">
           @for (row of rows(); track row.publicId) {
             <li
-              class="border-line-subtle grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-[var(--space-24)] gap-y-[var(--space-4)] border-b py-[var(--space-16)] last:border-b-0"
+              class="group relative isolate border-line-subtle grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-[var(--space-8)] sm:gap-x-[var(--space-24)] gap-y-[var(--space-4)] border-b py-[var(--space-6)] first:pt-0 last:border-b-0 last:pb-0"
               data-testid="serve-row"
               [attr.data-serve-opportunity]="row.publicId">
+              <!-- Stretch the native detail link into the card padding without covering adjacent rows. -->
               <a
-                class="type-h3 text-ink-strong col-span-2 break-words hover:underline [overflow-wrap:anywhere] sm:col-span-1"
+                class="type-h3 text-ink-strong self-start break-words hover:underline [overflow-wrap:anywhere]
+                  after:absolute after:inset-y-0 after:-inset-x-[var(--card-inset)] after:z-10
+                  group-first:after:-top-[var(--card-inset)] group-last:after:-bottom-[var(--card-inset)]
+                  focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-[var(--color-focus)]"
                 [routerLink]="[row.publicId]">{{ row.title }}</a>
-              <span class="type-body-sm text-ink col-span-2 sm:col-span-1" data-testid="serve-row-date">{{ row.startsAt }}</span>
-              <span class="type-body-sm text-ink-muted col-span-2 break-words [overflow-wrap:anywhere] sm:col-span-1">{{ row.location }}</span>
-              <div class="flex flex-wrap items-center gap-[var(--space-8)] pt-[var(--space-4)]">
+              @if (!history && canWrite()) {
+                <div class="col-start-2 row-start-1 row-span-2 flex [&>p-button]:relative [&>p-button]:z-20 items-center justify-end gap-[var(--space-8)] self-start">
+                  <p-button size="small" severity="secondary" [text]="true" styleClass="!border-0" icon="pi pi-pencil"
+                    [ariaLabel]="('serve.edit' | translate) + ' ' + row.title" [title]="'serve.edit' | translate"
+                    [loading]="fetching() === row.publicId" [disabled]="!!fetching()"
+                    data-testid="serve-row-edit" (onClick)="openEdit(row)" />
+                  <p-button size="small" severity="danger" [text]="true" styleClass="!border-0" icon="pi pi-trash"
+                    [ariaLabel]="('serve.delete' | translate) + ' ' + row.title" [title]="'serve.delete' | translate"
+                    [disabled]="!!fetching()" data-testid="serve-row-delete" (onClick)="cancelling.set(row)" />
+                </div>
+              }
+              <span class="type-body-sm text-ink col-start-1" data-testid="serve-row-date">{{ row.startsAt }}</span>
+              <span class="type-body-sm text-ink-muted col-span-2 break-words [overflow-wrap:anywhere]">{{ row.location }}</span>
+              <div class="flex flex-wrap items-center self-end gap-[var(--space-6)] [&_app-badge]:flex">
+                @if (history) {
+                  <app-badge variant="deleted" [label]="'serve.cancelled' | translate" />
+                }
                 <app-badge [variant]="row.category.variant" [label]="row.category.label" />
                 <app-badge [variant]="row.eligibility.variant" [label]="row.eligibility.label" />
               </div>
               <span
-                class="type-h3 text-ink-strong whitespace-nowrap sm:col-start-2 sm:row-span-4 sm:row-start-1 sm:self-center"
+                class="type-h3 text-ink-strong self-end whitespace-nowrap text-right"
                 data-testid="serve-row-count">{{ row.registrations }}</span>
             </li>
           }
@@ -78,8 +105,14 @@
 </div>
 
 <app-serve-opportunity-dialog
+  [opportunity]="editing()"
   [(visible)]="dialogVisible"
   (saved)="onSaved()"
   (refreshList)="load()" />
+
+@if (canWrite() && !history && cancelling(); as row) {
+  <app-serve-cancel-dialog [opportunity]="row" (closed)="cancelling.set(null)"
+    (cancelled)="cancelling.set(null); selectTab('history')" />
+}
 
 <p-toast />

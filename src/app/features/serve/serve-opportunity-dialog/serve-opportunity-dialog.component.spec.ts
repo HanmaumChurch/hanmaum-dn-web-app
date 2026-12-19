@@ -27,7 +27,7 @@ describe('ServeOpportunityDialogComponent', () => {
   beforeEach(() => {
     jasmine.clock().install();
     jasmine.clock().mockDate(NOW);
-    service = jasmine.createSpyObj<ServeOpportunitiesService>('ServeOpportunitiesService', ['createOpportunity']);
+    service = jasmine.createSpyObj<ServeOpportunitiesService>('ServeOpportunitiesService', ['createOpportunity', 'updateOpportunity']);
     service.createOpportunity.and.returnValue(of(SAVED));
     TestBed.configureTestingModule({
       imports: [ServeOpportunityDialogComponent],
@@ -62,13 +62,88 @@ describe('ServeOpportunityDialogComponent', () => {
     });
   }
 
+  it('prefills all fields in Berlin time and updates only the selected opportunity', () => {
+    const fixture = TestBed.createComponent(ServeOpportunityDialogComponent);
+    fixture.componentRef.setInput('opportunity', {
+      ...SAVED, registrationCount: 3, eligibility: 'QUALIFICATION_REQUIRED',
+      qualificationText: 'Experience', description: 'Bring gloves',
+    });
+    fixture.componentRef.setInput('visible', true);
+    fixture.detectChanges();
+    const c = fixture.componentInstance;
+    expect(c.form.getRawValue()).toEqual({
+      title: SAVED.title, category: SAVED.category, date: new Date(2026, 11, 13), time: '10:00',
+      capacity: '12', location: SAVED.location, contactPerson: SAVED.contactPerson,
+      eligibility: 'QUALIFICATION_REQUIRED', qualificationText: 'Experience', description: 'Bring gloves',
+    });
+    c.form.patchValue({ capacity: '2' });
+    c.submit();
+    expect(c.errorKey('capacity')).toBe('serve.dialog.errors.belowRegistrations');
+    expect(service.updateOpportunity).not.toHaveBeenCalled();
+    service.updateOpportunity.and.returnValue(of(SAVED));
+    c.form.patchValue({
+      title: 'Updated', category: 'OTHER', date: new Date(2027, 5, 1), time: '14:15',
+      location: 'Hall', contactPerson: 'Kim', capacity: '3', eligibility: 'OPEN_TO_ALL', description: '',
+    });
+    c.submit();
+    expect(service.updateOpportunity).toHaveBeenCalledOnceWith(SAVED.publicId, {
+      title: 'Updated', category: 'OTHER', startsAt: '2027-06-01T12:15:00.000Z',
+      location: 'Hall', contactPerson: 'Kim', capacity: 3, eligibility: 'OPEN_TO_ALL',
+      qualificationText: null, description: null,
+    });
+    expect(service.createOpportunity).not.toHaveBeenCalled();
+  });
+
+  for (const startsAt of ['2027-10-31T00:30:45Z', '2027-10-31T01:30:00Z']) {
+    it(`preserves the unchanged Berlin overlap instant ${startsAt} when editing the title`, () => {
+      const fixture = TestBed.createComponent(ServeOpportunityDialogComponent);
+      fixture.componentRef.setInput('opportunity', { ...SAVED, startsAt });
+      fixture.componentRef.setInput('visible', true);
+      fixture.detectChanges();
+      const c = fixture.componentInstance;
+      expect(c.form.controls.time.value).toBe('02:30');
+      c.form.controls.title.setValue('Changed title');
+      service.updateOpportunity.and.returnValue(of(SAVED));
+      c.submit();
+      expect(service.updateOpportunity).toHaveBeenCalledOnceWith(SAVED.publicId,
+        jasmine.objectContaining({ title: 'Changed title', startsAt }));
+    });
+  }
+
   it('does not post an empty form and shows the Figma messages', () => {
     const c = render().componentInstance;
     c.submit();
     expect(service.createOpportunity).not.toHaveBeenCalled();
     expect(c.errorKey('title')).toBe('serve.dialog.errors.titleRequired');
     expect(c.errorKey('capacity')).toBe('serve.dialog.errors.required');
-    expect(c.errorKey('time')).toBe('serve.dialog.errors.startsAt.required');
+    expect(c.errorKey('date')).toBe('serve.dialog.errors.startsAt.dateRequired');
+    expect(c.errorKey('time')).toBe('serve.dialog.errors.startsAt.timeRequired');
+  });
+
+  it('keeps the selected date valid and saves 10:00 Berlin once the time is entered', () => {
+    const fixture = render();
+    const c = fixture.componentInstance;
+    fill(c, { date: new Date(2027, 0, 13), time: '' });
+    c.submit();
+    expect(c.invalid('date')).toBeFalse();
+    expect(c.errorKey('time')).toBe('serve.dialog.errors.startsAt.timeRequired');
+    expect(service.createOpportunity).not.toHaveBeenCalled();
+
+    const input = document.querySelector<HTMLInputElement>('#serve-time')!;
+    input.value = '10:00';
+    input.dispatchEvent(new Event('input'));
+    c.submit();
+    expect(service.createOpportunity).toHaveBeenCalledOnceWith(
+      jasmine.objectContaining({ startsAt: '2027-01-13T09:00:00.000Z' }),
+    );
+  });
+
+  it('marks only the date when a time is entered first', () => {
+    const c = render().componentInstance;
+    fill(c, { date: null });
+    c.submit();
+    expect(c.errorKey('date')).toBe('serve.dialog.errors.startsAt.dateRequired');
+    expect(c.invalid('time')).toBeFalse();
   });
 
   it('posts trimmed values with startsAt as a UTC instant', () => {

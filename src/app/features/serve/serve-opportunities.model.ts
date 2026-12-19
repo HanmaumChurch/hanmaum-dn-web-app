@@ -18,6 +18,7 @@ export interface ServeOpportunitySummary {
   eligibility: ServeEligibility;
   registrationCount: number;
   registered: boolean;
+  cancelled?: boolean;
 }
 
 export interface ServeOpportunityDetail extends ServeOpportunitySummary {

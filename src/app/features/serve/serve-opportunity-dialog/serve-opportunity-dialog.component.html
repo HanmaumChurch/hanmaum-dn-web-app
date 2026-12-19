@@ -12,7 +12,7 @@
   [pt]="dialogPt"
 >
   <ng-template #header>
-    <h2 class="type-h3 text-ink-strong" data-testid="serve-dialog-title">{{ 'serve.dialog.header' | translate }}</h2>
+    <h2 class="type-h3 text-ink-strong" data-testid="serve-dialog-title">{{ (opportunity() ? 'serve.editHeader' : 'serve.dialog.header') | translate }}</h2>
   </ng-template>
 
   <form #formEl [formGroup]="form" tabindex="-1" [attr.aria-busy]="saving()"
@@ -38,7 +38,7 @@
       </div>
     }
 
-    <p class="type-body text-ink-muted">{{ 'serve.dialog.intro' | translate }}</p>
+    <p class="type-body text-ink-muted">{{ (opportunity() ? 'serve.editIntro' : 'serve.dialog.intro') | translate }}</p>
 
     <!-- 제목 -->
     <div class="flex flex-col gap-[var(--space-4)]">
@@ -109,6 +109,11 @@
           [invalid]="invalid('date')"
           styleClass="w-full"
           data-testid="serve-date" />
+        @if (errorKey('date'); as key) {
+          <small class="type-caption text-[var(--color-badge-deleted-fg)]" role="alert" data-testid="serve-error-date">
+            {{ key | translate }}
+          </small>
+        }
       </div>
       <div class="flex min-w-0 flex-col gap-[var(--space-4)]">
         <label for="serve-time" class="type-caption text-ink-muted">
@@ -120,7 +125,7 @@
       </div>
     </div>
     @if (errorKey('time'); as key) {
-      <small class="type-caption -mt-[var(--space-12)] flex items-center gap-[var(--space-4)] text-[var(--color-badge-deleted-fg)]" data-testid="serve-error-startsAt">
+      <small class="type-caption -mt-[var(--space-12)] flex items-center gap-[var(--space-4)] text-[var(--color-badge-deleted-fg)]" role="alert" data-testid="serve-error-startsAt">
         <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>{{ key | translate }}
       </small>
     }

@@ -2,11 +2,27 @@
   @let view = state();
   <app-page-header
     hasBack
+    alignActionsWithTitle
     [backLabel]="'serve.detail.back' | translate"
     [eyebrow]="'serve.eyebrow' | translate"
     [heading]="view.kind === 'loaded' ? view.detail.title : ('serve.title' | translate)"
     [subtitle]="view.kind === 'loaded' ? startsAt() + ' · ' + view.detail.location : undefined"
-    (back)="goBack()" />
+    (back)="goBack()">
+    <div appActions class="flex flex-wrap gap-[var(--space-8)]">
+      @if (view.kind === 'loaded') {
+        @if (view.detail.cancelled) {
+          <app-badge variant="deleted" [label]="'serve.cancelled' | translate" />
+        } @else if (canWrite() && !view.detail.hasStarted && view.registrations.kind !== 'started') {
+          <p-button size="small" severity="secondary" [text]="true" styleClass="!border-0" icon="pi pi-pencil"
+            [ariaLabel]="'serve.edit' | translate" [title]="'serve.edit' | translate"
+            data-testid="serve-edit" (onClick)="editing.set(true)" />
+          <p-button size="small" severity="danger" [text]="true" styleClass="!border-0" icon="pi pi-trash"
+            [ariaLabel]="'serve.delete' | translate" [title]="'serve.delete' | translate"
+            data-testid="serve-delete" (onClick)="confirming.set(true)" />
+        }
+      }
+    </div>
+  </app-page-header>
 
   @switch (view.kind) {
     @case ('loading') {
@@ -39,6 +55,16 @@
     @case ('loaded') {
       @let detail = view.detail;
       @let registrations = view.registrations;
+      @if (canWrite() && !detail.cancelled && !detail.hasStarted && registrations.kind !== 'started') {
+        <app-serve-opportunity-dialog [opportunity]="detail" [(visible)]="editing"
+          (actionFailed)="actionFailed($event)" (saved)="load()" (refreshList)="load()" />
+        @if (confirming()) {
+          <app-serve-cancel-dialog [opportunity]="detail" (actionFailed)="actionFailed($event)" (closed)="confirming.set(false)" (cancelled)="showHistory()" />
+        }
+      }
+      @if (conflict()) {
+        <p role="alert" class="type-body text-[var(--color-badge-deleted-fg)]">{{ 'serve.dialog.failure.unavailable' | translate }}</p>
+      }
       <div class="grid items-start gap-gutter md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <section
           class="bg-surface border-line-subtle shadow-elevation-sm flex min-w-0 flex-col gap-[var(--space-16)] rounded-[var(--radius-lg)] border p-card"
