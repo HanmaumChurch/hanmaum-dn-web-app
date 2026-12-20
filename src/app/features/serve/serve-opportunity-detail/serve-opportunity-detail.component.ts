@@ -63,7 +63,7 @@ export class ServeOpportunityDetailComponent {
   private readonly router = inject(Router);
   private readonly service = inject(ServeOpportunitiesService);
   private readonly roles = inject(RoleService);
-  protected readonly fullAccess = this.roles.hasFullAccess;
+  protected readonly mayDelete = computed(() => this.roles.canDelete('serveOpportunities'));
   private readonly lang = injectAppLang();
   private readonly retry = new Subject<number>();
   private readonly canRead = computed(() => this.roles.canRead('serveOpportunities'));
@@ -157,7 +157,7 @@ export class ServeOpportunityDetailComponent {
   protected remove(): void {
     const view = this.state();
     const entry = this.selected();
-    if (this.removing() || !this.canWrite() || view.kind !== 'loaded' || view.detail.cancelled ||
+    if (this.removing() || !this.mayDelete() || view.kind !== 'loaded' || view.detail.cancelled ||
         !entry || view.registrations.kind !== 'loaded' || !view.registrations.entries.includes(entry)) return;
     if (Date.parse(view.detail.startsAt) <= Date.now()) {
       this.actionFailed(409);

@@ -1,3 +1,4 @@
+import { RoleService } from '../../../core/services/role.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
@@ -50,6 +51,7 @@ describe('AnnouncementsListComponent', () => {
       ],
     });
     TestBed.inject(AuthService).roles.set(['admin']);
+    TestBed.inject(RoleService).setPermissions({ announcements: ['READ', 'CREATE', 'UPDATE', 'DELETE'] });
     const translate = TestBed.inject(TranslateService);
     translate.setTranslation('ko', KO);
     translate.use('ko');
@@ -109,6 +111,7 @@ describe('AnnouncementsListComponent', () => {
 
   it('allows a leader to create but never edit through a focus link', () => {
     TestBed.inject(AuthService).roles.set(['group_leader']);
+    TestBed.inject(RoleService).setPermissions({ announcements: ['READ', 'CREATE'] });
     focus = 'a1';
     const c = render().componentInstance;
     expect(c.dialogVisible()).toBeFalse();

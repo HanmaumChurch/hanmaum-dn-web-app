@@ -49,7 +49,7 @@ describe('EventRsvpListComponent', () => {
         provideTranslateService({ fallbackLang: 'ko' }),
         { provide: EventRsvpService, useValue: service },
         { provide: BreakpointService, useValue: { isPhone } },
-        { provide: RoleService, useValue: { hasFullAccess: () => fullAccess, canWrite: () => canWrite } },
+        { provide: RoleService, useValue: { canRead: () => false, canCreate: () => fullAccess, canWrite: () => canWrite } },
       ],
     });
     const translate = TestBed.inject(TranslateService);

@@ -1,3 +1,4 @@
+import { RoleService } from '../../../core/services/role.service';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { TranslateService, provideTranslateService } from '@ngx-translate/core';
@@ -67,6 +68,7 @@ describe('MinistryEditComponent', () => {
         },
       ],
     });
+    TestBed.inject(RoleService).setPermissions({ ministry: ['READ', 'CREATE', 'UPDATE', 'DELETE'] });
     const translate = TestBed.inject(TranslateService);
     translate.setTranslation('ko', KO);
     translate.use('ko');

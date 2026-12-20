@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { FEATURE_ACCESS, FeatureId, SUPER_ROLES } from '../navigation/feature-access';
+import { DASHBOARD_TABS, DashboardTab, FEATURE_ACCESS, FeatureId, isDashboardTab, SUPER_ROLES, TabAction } from '../navigation/feature-access';
 import { HomeBlockId, HomeBlockScope, HOME_BLOCKS } from '../navigation/home-blocks';
 import { NavGroup, NavItem, NAV_GROUPS } from '../navigation/nav-config';
 import { AuthService } from './auth.service';
@@ -17,8 +17,22 @@ import { AuthService } from './auth.service';
 export class RoleService {
   private readonly auth = inject(AuthService);
 
-  readonly activeMinistryMember = signal(false);
-  readonly hasFullAccess = computed(() => this.hasAnyRole(SUPER_ROLES));
+  private readonly grants = signal<ReadonlyMap<DashboardTab, readonly string[]>>(new Map());
+
+  setPermissions(data: unknown): void {
+    const next = new Map<DashboardTab, string[]>();
+    if (data && typeof data === 'object') {
+      for (const tab of DASHBOARD_TABS) {
+        const actions = (data as Record<string, unknown>)[tab];
+        if (Array.isArray(actions) && actions.includes('READ')) next.set(tab, [...actions]);
+      }
+    }
+    this.grants.set(next);
+  }
+
+  private granted(tab: DashboardTab, action: TabAction): boolean {
+    return this.grants().get(tab)?.includes(action) ?? false;
+  }
 
   readonly isAdmin = computed(() => this.auth.isAdmin());
 
@@ -39,29 +53,23 @@ export class RoleService {
     return this.auth.roles().some(granted => wanted.includes(granted.toLowerCase()));
   }
 
-  /**
-   * The role matrix (`feature-access.ts`) answered for the current user. Guards,
-   * sidebar and header all ask this — nothing checks a role name on its own.
-   */
   canRead(feature: FeatureId): boolean {
+    if (isDashboardTab(feature)) return this.granted(feature, 'READ');
     const allowed = FEATURE_ACCESS[feature].read;
-    if (allowed === 'all' || (FEATURE_ACCESS[feature].ministryMember && this.activeMinistryMember())) {
-      return true;
-    }
-    return this.hasAnyRole([...SUPER_ROLES, ...allowed]);
+    return allowed === 'all' || this.hasAnyRole([...SUPER_ROLES, ...allowed]);
   }
 
   canCreate(feature: FeatureId): boolean {
-    const access = FEATURE_ACCESS[feature];
-    return this.hasFullAccess() || this.hasAnyRole(access.create ?? []) ||
-      (!!access.ministryMember && this.activeMinistryMember());
+    return isDashboardTab(feature) ? this.granted(feature, 'CREATE') : this.canWrite(feature);
   }
 
-  /** Editing does not imply permission to create or delete. */
+  canDelete(feature: DashboardTab): boolean {
+    return this.granted(feature, 'DELETE');
+  }
+
   canWrite(feature: FeatureId): boolean {
-    const access = FEATURE_ACCESS[feature];
-    return (access.ministryMember === 'write' && this.activeMinistryMember()) ||
-      this.hasAnyRole([...SUPER_ROLES, ...access.write]);
+    if (isDashboardTab(feature)) return this.granted(feature, 'UPDATE');
+    return this.hasAnyRole([...SUPER_ROLES, ...FEATURE_ACCESS[feature].write]);
   }
 
   /** Alias of `canRead`, kept for the route and nav callers. */

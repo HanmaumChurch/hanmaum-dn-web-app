@@ -64,20 +64,22 @@
           </small>
         </div>
 
-        <div class="flex flex-col gap-[var(--space-4)]">
-          <label for="ministryStatus" class="type-caption text-ink-muted">
-            {{ 'ministry.form.fields.status' | translate }}
-          </label>
-          <p-select
-            inputId="ministryStatus"
-            formControlName="isActive"
-            [options]="statusOptions()"
-            optionLabel="label"
-            optionValue="value"
-            styleClass="w-full" />
-          <!-- Invisible sizer: the column is as wide as the longest option, plus the select's padding (formField.paddingX), 2.5rem arrow and 1px borders. -->
-          <span aria-hidden="true" class="invisible h-0 overflow-hidden whitespace-nowrap pl-[calc(var(--space-12)+1px)] pr-[calc(var(--space-12)+2.5rem+1px)]">{{ statusLongestLabel() }}</span>
-        </div>
+        @if (canDeactivate()) {
+          <div class="flex flex-col gap-[var(--space-4)]">
+            <label for="ministryStatus" class="type-caption text-ink-muted">
+              {{ 'ministry.form.fields.status' | translate }}
+            </label>
+            <p-select
+              inputId="ministryStatus"
+              formControlName="isActive"
+              [options]="statusOptions()"
+              optionLabel="label"
+              optionValue="value"
+              styleClass="w-full" />
+            <!-- Invisible sizer: the column is as wide as the longest option, plus the select's padding (formField.paddingX), 2.5rem arrow and 1px borders. -->
+            <span aria-hidden="true" class="invisible h-0 overflow-hidden whitespace-nowrap pl-[calc(var(--space-12)+1px)] pr-[calc(var(--space-12)+2.5rem+1px)]">{{ statusLongestLabel() }}</span>
+          </div>
+        }
       </div>
 
       <div class="flex flex-col gap-[var(--space-4)]">

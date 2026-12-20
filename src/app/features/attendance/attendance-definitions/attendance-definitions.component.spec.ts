@@ -79,7 +79,7 @@ describe('AttendanceDefinitionsComponent', () => {
         provideTranslateService({ fallbackLang: 'ko' }),
         { provide: AttendanceService, useValue: service },
         { provide: BreakpointService, useValue: { isPhone } },
-        { provide: RoleService, useValue: { canWrite: () => canWrite } },
+        { provide: RoleService, useValue: { canCreate: () => canWrite, canDelete: () => canWrite, canWrite: () => canWrite } },
       ],
     });
     const translate = TestBed.inject(TranslateService);

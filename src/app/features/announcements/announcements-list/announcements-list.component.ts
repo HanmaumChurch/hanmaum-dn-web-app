@@ -72,6 +72,7 @@ export class AnnouncementsListComponent implements OnInit {
   private readonly roles      = inject(RoleService);
 
   protected readonly canCreate = computed(() => this.roles.canCreate('announcements'));
+  protected readonly canDelete = computed(() => this.roles.canDelete('announcements'));
   protected readonly canWrite = computed(() => this.roles.canWrite('announcements'));
   private readonly lang       = injectAppLang();
 
@@ -172,13 +173,14 @@ export class AnnouncementsListComponent implements OnInit {
 
   toggleRowMenu(event: Event, id: string): void {
     this.menuItems.set([
-      { label: this.translate.instant('announcements.edit'), icon: 'pi pi-pencil', command: () => this.openEdit(id) },
-      { label: this.translate.instant('announcements.delete.action'), icon: 'pi pi-trash', command: () => this.confirmDelete(id) },
+      ...(this.canWrite() ? [{ label: this.translate.instant('announcements.edit'), icon: 'pi pi-pencil', command: () => this.openEdit(id) }] : []),
+      ...(this.canDelete() ? [{ label: this.translate.instant('announcements.delete.action'), icon: 'pi pi-trash', command: () => this.confirmDelete(id) }] : []),
     ]);
     this.rowMenu()?.toggle(event);
   }
 
   confirmDelete(id: string): void {
+    if (!this.canDelete()) return;
     const item = this.announcements().find(a => a.id === id);
     if (!item) return;
     this.confirm.confirm({
@@ -203,7 +205,7 @@ export class AnnouncementsListComponent implements OnInit {
   }
 
   private delete(id: string): void {
-    if (!this.canWrite()) return;
+    if (!this.canDelete()) return;
     this.service.deleteAnnouncement(id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({

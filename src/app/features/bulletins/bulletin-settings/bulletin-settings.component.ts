@@ -56,7 +56,8 @@ export class BulletinSettingsComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly router     = inject(Router);
   private readonly roles      = inject(RoleService);
-  protected readonly fullAccess = this.roles.hasFullAccess;
+  protected readonly canCreate = computed(() => this.roles.canCreate('bulletin'));
+  protected readonly mayDelete = computed(() => this.roles.canDelete('bulletin'));
   private readonly lang       = injectAppLang();
 
   protected readonly isPhone  = inject(BreakpointService).isPhone;
@@ -178,7 +179,7 @@ export class BulletinSettingsComponent implements OnInit {
   }
 
   openAddService(): void {
-    if (!this.fullAccess()) return;
+    if (!this.canCreate()) return;
     this.editingService.set(null);
     this.serviceVisible.set(true);
   }
@@ -216,7 +217,7 @@ export class BulletinSettingsComponent implements OnInit {
 
   /** 204 deletes; a service an edition still uses comes back deactivated (200). */
   private deleteService(id: string): void {
-    if (!this.fullAccess()) return;
+    if (!this.mayDelete()) return;
     this.service.deleteService(id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -246,6 +247,7 @@ export class BulletinSettingsComponent implements OnInit {
   }
 
   saveTitle(): void {
+    if (!this.canWrite()) return;
     const t = this.editingTitle();
     if (!t) return;
     const draft = this.titleDraft().trim();

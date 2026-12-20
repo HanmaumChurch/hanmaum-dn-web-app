@@ -1,3 +1,4 @@
+import { RoleService } from '../../../core/services/role.service';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -60,6 +61,8 @@ export const WEEKDAYS: readonly DayOfWeek[] = [
   templateUrl: './ministry-edit.component.html',
 })
 export class MinistryEditComponent implements OnInit {
+  private readonly roles = inject(RoleService);
+  readonly canDeactivate = computed(() => this.roles.canDelete('ministry'));
   private readonly ministryService = inject(MinistryService);
   private readonly route           = inject(ActivatedRoute);
   private readonly router          = inject(Router);
@@ -214,6 +217,7 @@ export class MinistryEditComponent implements OnInit {
   removeRequirement(index: number): void { this.requirements.removeAt(index); }
 
   save(): void {
+    if (this.isEdit ? !this.roles.canWrite('ministry') : !this.roles.canCreate('ministry')) return;
     this.dropBlankRows();
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -238,10 +242,9 @@ export class MinistryEditComponent implements OnInit {
 
   private update$(): Observable<Ministry> {
     const m = this.ministry()!;
-    return this.ministryService.updateMinistry(this.publicId, {
-      ...toUpdateRequest(m),
-      ...this.editedFields(),
-    });
+    const update = { ...toUpdateRequest(m), ...this.editedFields() };
+    if (!this.canDeactivate()) delete update.isActive;
+    return this.ministryService.updateMinistry(this.publicId, update);
   }
 
   /** POST cannot carry `isActive`; a ministry created as 비활성 is patched right after. */
@@ -249,7 +252,7 @@ export class MinistryEditComponent implements OnInit {
     const { isActive, ...fields } = this.editedFields();
     const request: CreateMinistryRequest = { ...fields, imageUrl: null };
     return this.ministryService.createMinistry(request).pipe(
-      switchMap(created => isActive
+      switchMap(created => isActive || !this.canDeactivate()
         ? of(created)
         : this.ministryService.updateMinistry(created.publicId, { ...toUpdateRequest(created), isActive: false })),
     );

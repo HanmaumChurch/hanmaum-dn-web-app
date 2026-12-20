@@ -39,7 +39,7 @@
       class="bg-surface border-line-subtle shadow-elevation-sm flex flex-col gap-[var(--space-12)] rounded-[var(--radius-lg)] border p-card"
       data-testid="members-card">
       <app-section-header [heading]="'ministry.detail.members' | translate">
-        @if (canWrite()) {
+        @if (canReview()) {
           <p-button
             appActions
             icon="pi pi-plus"
@@ -61,7 +61,7 @@
         } @else {
           <div class="flex flex-col gap-[var(--space-8)]">
             @for (r of records(); track r.id) {
-              <app-list-card [record]="r" [selectable]="canWrite()" (selected)="openMember($event.id)" />
+              <app-list-card [record]="r" [selectable]="isPending(r.id) ? canReview() : canManage()" (selected)="openMember($event.id)" />
             }
           </div>
         }
@@ -84,14 +84,14 @@
           </ng-template>
           <!-- 대기: 검토. 활동: ✎ and 🗑 exactly like the table's own actions cell. -->
           <ng-template appDataCell="manage" let-record>
-            @if (isPending(record.id)) {
+            @if (isPending(record.id) && canReview()) {
               <p-button
                 size="small"
                 icon="pi pi-inbox"
                 [label]="'ministry.detail.review' | translate"
                 [attr.data-testid]="'review-' + record.id"
                 (onClick)="openReview(record.id)" />
-            } @else {
+            } @else if (canManage()) {
               <span class="flex items-center gap-[var(--space-8)]">
                 <button
                   class="text-ink-muted hover:bg-surface-subtle flex size-[28px] items-center justify-center rounded-[var(--radius-md)] focus-visible:[outline:2px_solid_var(--color-focus)]"
@@ -116,61 +116,69 @@
       }
     </section>
 
-    <section
-      class="bg-surface border-line-subtle shadow-elevation-sm flex flex-col gap-[var(--space-12)] rounded-[var(--radius-lg)] border p-card"
-      data-testid="history-card">
-      <app-section-header [heading]="'ministry.detail.history' | translate" />
+    @if (canSeeHistory()) {
+      <section
+        class="bg-surface border-line-subtle shadow-elevation-sm flex flex-col gap-[var(--space-12)] rounded-[var(--radius-lg)] border p-card"
+        data-testid="history-card">
+        <app-section-header [heading]="'ministry.detail.history' | translate" />
 
-      @if (isPhone()) {
-        @if (historyLoading()) {
-          <app-skeleton variant="card" />
-        } @else if (historyRecords().length === 0) {
-          <app-empty-state [heading]="'ministry.detail.historyEmpty' | translate" />
+        @if (isPhone()) {
+          @if (historyLoading()) {
+            <app-skeleton variant="card" />
+          } @else if (historyRecords().length === 0) {
+            <app-empty-state [heading]="'ministry.detail.historyEmpty' | translate" />
+          } @else {
+            <div class="flex flex-col gap-[var(--space-8)]">
+              @for (r of historyRecords(); track r.id) {
+                <app-list-card [record]="{ id: r.id, title: r.title, subtitle: r.subtitle, meta: historyPeriod(r) }" selectable="false" />
+              }
+            </div>
+          }
         } @else {
-          <div class="flex flex-col gap-[var(--space-8)]">
-            @for (r of historyRecords(); track r.id) {
-              <app-list-card [record]="{ id: r.id, title: r.title, subtitle: r.subtitle, meta: historyPeriod(r) }" selectable="false" />
-            }
-          </div>
+          <app-data-table
+            [rows]="historyRecords()"
+            [columns]="historyColumns()"
+            [loading]="historyLoading()"
+            [caption]="'ministry.detail.history' | translate"
+            [emptyHeading]="'ministry.detail.historyEmpty' | translate"
+            selectable="false">
+            <ng-template appDataCell="note" let-record>
+              @let note = noteOf(record);
+              <span
+                class="type-body text-ink-muted block max-w-[240px] truncate"
+                [pTooltip]="note"
+                [tooltipDisabled]="!note"
+                tooltipPosition="top">{{ note || '—' }}</span>
+            </ng-template>
+          </app-data-table>
         }
-      } @else {
-        <app-data-table
-          [rows]="historyRecords()"
-          [columns]="historyColumns()"
-          [loading]="historyLoading()"
-          [caption]="'ministry.detail.history' | translate"
-          [emptyHeading]="'ministry.detail.historyEmpty' | translate"
-          selectable="false">
-          <ng-template appDataCell="note" let-record>
-            @let note = noteOf(record);
-            <span
-              class="type-body text-ink-muted block max-w-[240px] truncate"
-              [pTooltip]="note"
-              [tooltipDisabled]="!note"
-              tooltipPosition="top">{{ note || '—' }}</span>
-          </ng-template>
-        </app-data-table>
-      }
-    </section>
+      </section>
+    }
 
-    <app-ministry-add-member-dialog
-      [(visible)]="addDialogVisible"
-      [ministryPublicId]="ministry()!.publicId"
-      (added)="onMemberAdded()" />
+    @if (canReview()) {
+      <app-ministry-add-member-dialog
+        [(visible)]="addDialogVisible"
+        [ministryPublicId]="ministry()!.publicId"
+        (added)="onMemberAdded()" />
+    }
 
-    <app-ministry-member-edit-dialog
-      [(visible)]="editDialogVisible"
-      [ministryPublicId]="ministry()!.publicId"
-      [member]="editingMember()"
-      (saved)="onMemberEdited()"
-      (failed)="onMemberEditFailed()" />
+    @if (canManage()) {
+      <app-ministry-member-edit-dialog
+        [(visible)]="editDialogVisible"
+        [ministryPublicId]="ministry()!.publicId"
+        [member]="editingMember()"
+        (saved)="onMemberEdited()"
+        (failed)="onMemberEditFailed()" />
+    }
 
-    <app-ministry-application-review-dialog
-      [(visible)]="reviewDialogVisible"
-      [ministryPublicId]="ministry()!.publicId"
-      [applicant]="reviewingApplicant()"
-      (reviewed)="onApplicationReviewed($event)"
-      (failed)="onApplicationReviewFailed()" />
+    @if (canReview()) {
+      <app-ministry-application-review-dialog
+        [(visible)]="reviewDialogVisible"
+        [ministryPublicId]="ministry()!.publicId"
+        [applicant]="reviewingApplicant()"
+        (reviewed)="onApplicationReviewed($event)"
+        (failed)="onApplicationReviewFailed()" />
+    }
   } @else {
     <app-empty-state
       variant="error"

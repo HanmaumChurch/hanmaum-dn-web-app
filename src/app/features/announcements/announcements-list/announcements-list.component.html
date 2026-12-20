@@ -71,7 +71,7 @@
                   <span class="type-caption text-ink-muted">{{ row.period }}</span>
                 </div>
               </div>
-              @if (canWrite()) {
+              @if (canWrite() || canDelete()) {
                 <p-button
                   icon="pi pi-ellipsis-v"
                   severity="secondary"

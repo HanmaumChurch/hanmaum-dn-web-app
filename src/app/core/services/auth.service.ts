@@ -1,4 +1,5 @@
 import { Injectable, signal } from '@angular/core';
+import { Subject } from 'rxjs';
 import type Keycloak from 'keycloak-js';
 import { environment } from '../../../environments/environment';
 import { isPublicPath } from '../auth/public-routes';
@@ -12,6 +13,7 @@ export class AuthService {
   // a public page (#42), where it stays unset until ensureLogin().
   private _kc?: Keycloak;
 
+  readonly tokenRefreshed = new Subject<void>();
   readonly isAuthenticated = signal(false);
   readonly username        = signal<string>('');
   readonly roles           = signal<string[]>([]);
@@ -67,7 +69,10 @@ export class AuthService {
     this._kc = kc;
     // Roles come from the token: after every refresh a revoked role disappears
     // from navigation and guards without a reload.
-    kc.onAuthRefreshSuccess = () => this.syncFromToken();
+    kc.onAuthRefreshSuccess = () => {
+      this.syncFromToken();
+      this.tokenRefreshed.next();
+    };
     this.syncFromToken();
   }
 

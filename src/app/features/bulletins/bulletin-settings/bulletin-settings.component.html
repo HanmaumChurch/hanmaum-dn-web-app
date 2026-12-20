@@ -7,7 +7,7 @@
     [eyebrow]="'bulletins.eyebrow' | translate"
     [heading]="'bulletins.title' | translate"
     [subtitle]="subtitle()">
-    @if (fullAccess()) {
+    @if (canCreate()) {
       <p-button
         appActions
         size="small"
@@ -66,7 +66,7 @@
                           [ariaLabel]="'bulletins.edit' | translate"
                           [attr.data-testid]="'edit-service-' + record.id"
                           (onClick)="$event.stopPropagation(); openEditService(record.id)" />
-                        @if (fullAccess()) {
+                        @if (mayDelete()) {
                           <p-button
                             icon="pi pi-trash"
                             severity="danger"
@@ -129,7 +129,7 @@
   </p-tabs>
 </div>
 
-@if (editingService() ? canWrite() : fullAccess()) {
+@if (editingService() ? canWrite() : canCreate()) {
   <app-bulletin-service-dialog
     [(visible)]="serviceVisible"
     [bulletinService]="editingService()"
@@ -139,7 +139,7 @@
 }
 
 <p-dialog
-  [visible]="titleVisible()"
+  [visible]="canWrite() && titleVisible()"
   (visibleChange)="titleVisible.set($event)"
   [modal]="true"
   [style]="{ width: 'min(92vw, 480px)' }"

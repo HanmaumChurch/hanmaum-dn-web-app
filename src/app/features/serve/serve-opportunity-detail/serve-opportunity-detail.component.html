@@ -16,7 +16,7 @@
           <p-button size="small" severity="secondary" [text]="true" styleClass="!border-0" icon="pi pi-pencil"
             [ariaLabel]="'serve.edit' | translate" [title]="'serve.edit' | translate"
             data-testid="serve-edit" (onClick)="editing.set(true)" />
-          @if (fullAccess()) {
+          @if (mayDelete()) {
             <p-button size="small" severity="danger" [text]="true" styleClass="!border-0" icon="pi pi-trash"
               [ariaLabel]="'serve.delete' | translate" [title]="'serve.delete' | translate"
               data-testid="serve-delete" (onClick)="confirming.set(true)" />
@@ -60,14 +60,14 @@
       @if (canWrite() && !detail.cancelled && !detail.hasStarted && registrations.kind !== 'started') {
         <app-serve-opportunity-dialog [opportunity]="detail" [(visible)]="editing"
           (actionFailed)="actionFailed($event)" (saved)="load()" (refreshList)="load()" />
-        @if (fullAccess() && confirming()) {
+        @if (mayDelete() && confirming()) {
           <app-serve-cancel-dialog [opportunity]="detail" (actionFailed)="actionFailed($event)" (closed)="confirming.set(false)" (cancelled)="showHistory()" />
         }
       }
       @if (conflict()) {
         <p role="alert" class="type-body text-[var(--color-badge-deleted-fg)]">{{ 'serve.dialog.failure.unavailable' | translate }}</p>
       }
-      @if (selected(); as entry) {
+      @if (mayDelete() && selected(); as entry) {
         <p-dialog [header]="'serve.detail.remove' | translate" [modal]="true" [visible]="true"
           [draggable]="false" [resizable]="false" [closable]="!removing()" [closeOnEscape]="!removing()"
           (visibleChange)="!$event && dismissRemoval()" [style]="{ width: 'min(92vw, 400px)' }">
@@ -169,7 +169,7 @@
                       data-testid="serve-participant">
                       <app-avatar decorative [name]="entry.name" />
                       <span class="type-body text-ink min-w-0 flex-1">{{ entry.name }}</span>
-                      @if (canWrite() && !detail.cancelled) {
+                      @if (mayDelete() && !detail.cancelled) {
                         <p-button size="small" severity="danger" [text]="true" icon="pi pi-user-minus"
                           [ariaLabel]="'serve.detail.removeName' | translate: { name: entry.name }"
                           [title]="'serve.detail.remove' | translate" data-testid="serve-remove"

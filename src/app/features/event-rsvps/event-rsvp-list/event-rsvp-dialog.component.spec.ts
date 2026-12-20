@@ -1,3 +1,4 @@
+import { RoleService } from '../../../core/services/role.service';
 import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideTranslateService } from '@ngx-translate/core';
@@ -26,6 +27,13 @@ describe('EventRsvpDialogComponent', () => {
         { provide: EventRsvpService, useValue: service },
       ],
     });
+    TestBed.inject(RoleService).setPermissions({ announcements: ['READ'] });
+  });
+
+  it('does not request the announcement catalog without its separate permission', () => {
+    TestBed.inject(RoleService).setPermissions({ eventRsvps: ['READ', 'UPDATE'] });
+    render(RSVP);
+    expect(service.getEventAnnouncements).not.toHaveBeenCalled();
   });
 
   function render(rsvp: EventRsvpDto | null) {

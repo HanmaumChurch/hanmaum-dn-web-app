@@ -1,3 +1,4 @@
+import { RoleService } from '../../../core/services/role.service';
 import { Component, DestroyRef, computed, effect, inject, input, model, output, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, FormsModule, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
@@ -37,6 +38,8 @@ export const DESCRIPTION_MAX = 500;
   templateUrl: './event-rsvp-dialog.component.html',
 })
 export class EventRsvpDialogComponent {
+  private readonly roles = inject(RoleService);
+  readonly canLinkAnnouncement = computed(() => this.roles.canRead('announcements'));
   private readonly service    = inject(EventRsvpService);
   private readonly translate  = inject(TranslateService);
   private readonly destroyRef = inject(DestroyRef);
@@ -126,6 +129,7 @@ export class EventRsvpDialogComponent {
   }
 
   loadAnnouncements(): void {
+    if (!this.canLinkAnnouncement()) return;
     this.announcementsLoading.set(true);
     this.announcementsFailed.set(false);
     this.service.getEventAnnouncements().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
@@ -158,7 +162,7 @@ export class EventRsvpDialogComponent {
     const windowEnd = endOfDay(v.windowEnd!).toISOString();
 
     const r = this.rsvp();
-    const announcement = v.announcementId && v.announcementId !== r?.announcementPublicId
+    const announcement = this.canLinkAnnouncement() && v.announcementId && v.announcementId !== r?.announcementPublicId
       ? { announcementId: v.announcementId } : {};
     const request$: Observable<EventRsvpDto> = r
       ? this.service.updateRsvp(r.publicId, { title, description, isActive, windowStart, windowEnd, ...announcement })
