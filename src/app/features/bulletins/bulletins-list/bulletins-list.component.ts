@@ -56,11 +56,10 @@ export class BulletinsListComponent implements OnInit {
   private readonly translate  = inject(TranslateService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly router     = inject(Router);
-  private readonly roles      = inject(RoleService);
+  protected readonly fullAccess = inject(RoleService).hasFullAccess;
   private readonly lang       = injectAppLang();
 
   protected readonly isPhone  = inject(BreakpointService).isPhone;
-  protected readonly canWrite = computed(() => this.roles.canWrite('bulletin'));
 
   readonly loading = signal(true);
   readonly failed = signal(false);
@@ -187,7 +186,7 @@ export class BulletinsListComponent implements OnInit {
 
   openCreate(): void {
     this.createMode.set(this.copySource() ? 'copy' : 'blank');
-    if (!this.canWrite()) return;
+    if (!this.fullAccess()) return;
     this.datesRequest?.unsubscribe();
     this.conflictDate = null;
     this.selectedDate.set(null);
@@ -256,7 +255,7 @@ export class BulletinsListComponent implements OnInit {
   }
 
   create(): void {
-    if (!this.canWrite() || this.creating() || this.datesLoading() || this.datesFailed()) return;
+    if (!this.fullAccess() || this.creating() || this.datesLoading() || this.datesFailed()) return;
     const sunday = this.selectedSunday();
     if (!sunday) return;
     if (sunday.editionPublicId) {
@@ -316,6 +315,7 @@ export class BulletinsListComponent implements OnInit {
   }
 
   private delete(id: string): void {
+    if (!this.fullAccess()) return;
     this.service.delete(id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({

@@ -49,7 +49,7 @@ describe('ServeOpportunitiesListComponent', () => {
         provideRouter([]),
         provideTranslateService({ fallbackLang: 'ko' }),
         { provide: ServeOpportunitiesService, useValue: service },
-        { provide: RoleService, useValue: { canWrite: () => true, canRead: () => true, navGroups: signal([]) } },
+        { provide: RoleService, useValue: { hasFullAccess: () => true, canWrite: () => true, canRead: () => true, navGroups: signal([]) } },
       ],
     });
     const translate = TestBed.inject(TranslateService);

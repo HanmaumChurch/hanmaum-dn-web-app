@@ -55,18 +55,12 @@ const TRAINING_WRITE = ['training_editor'] as const;
 export interface FeatureAccess {
   readonly read: 'all' | readonly string[];
   readonly write: readonly string[];
+  readonly create?: readonly string[];
+  readonly ministryMember?: 'create' | 'write';
 }
 
 const NONE: FeatureAccess = { read: [], write: [] };
 const GENERAL_OPERATIONS: FeatureAccess = { read: GENERAL_OPERATIONS_READ, write: GENERAL_OPERATIONS_WRITE };
-/**
- * 출석, 이벤트, 주보 (#205) and 공지사항: 총괄팀 plus `note_taker`, who reads and writes
- * them since hanmaum-dn-server#305. `note_taker` reads no 청년 and no 양육.
- */
-const GENERAL_OPERATIONS_AND_NOTE_TAKER: FeatureAccess = {
-  read: ['note_taker', ...GENERAL_OPERATIONS_READ],
-  write: ['note_taker', ...GENERAL_OPERATIONS_WRITE],
-};
 
 export const FEATURE_ACCESS: Readonly<Record<FeatureId, FeatureAccess>> = {
   home: { read: 'all', write: [] },
@@ -74,15 +68,19 @@ export const FEATURE_ACCESS: Readonly<Record<FeatureId, FeatureAccess>> = {
   members: NONE,
   newcomers: { read: ['newcomer_viewer', 'newcomer_editor'], write: ['newcomer_editor'] },
   churchGroups: { read: [...LEADER_ROLES, ...TRAINING_READ], write: TRAINING_WRITE },
-  attendance: GENERAL_OPERATIONS_AND_NOTE_TAKER,
-  eventRsvps: GENERAL_OPERATIONS_AND_NOTE_TAKER,
-  ministry: GENERAL_OPERATIONS,
-  /** 단기 사역 (#293): only admin and pastor. */
-  serveOpportunities: NONE,
-  announcements: GENERAL_OPERATIONS_AND_NOTE_TAKER,
+  attendance: NONE,
+  eventRsvps: GENERAL_OPERATIONS,
+  ministry: { ...NONE, ministryMember: 'write' },
+  serveOpportunities: GENERAL_OPERATIONS,
+  announcements: {
+    read: [...LEADER_ROLES, 'ministry_leader'],
+    create: [...LEADER_ROLES, 'ministry_leader'],
+    write: [],
+    ministryMember: 'create',
+  },
   archive: NONE,
   analytics: NONE,
-  bulletin: GENERAL_OPERATIONS_AND_NOTE_TAKER,
+  bulletin: GENERAL_OPERATIONS,
 };
 
 /**

@@ -6,7 +6,7 @@
     [eyebrow]="'events.eyebrow' | translate"
     [heading]="'events.title' | translate"
     [subtitle]="'events.subtitle' | translate">
-    @if (canWrite()) {
+    @if (fullAccess()) {
       <div appActions>
         <p-button
           icon="pi pi-plus"
@@ -99,8 +99,10 @@
   </section>
 </div>
 
-<app-event-rsvp-dialog
-  [(visible)]="dialogVisible"
-  [rsvp]="editing()"
-  (saved)="onSaved()"
-  (failed)="onSaveFailed()" />
+@if (editing() ? canWrite() : fullAccess()) {
+  <app-event-rsvp-dialog
+    [(visible)]="dialogVisible"
+    [rsvp]="editing()"
+    (saved)="onSaved()"
+    (failed)="onSaveFailed()" />
+}

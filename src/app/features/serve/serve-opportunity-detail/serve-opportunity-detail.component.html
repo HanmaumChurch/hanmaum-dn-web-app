@@ -16,9 +16,11 @@
           <p-button size="small" severity="secondary" [text]="true" styleClass="!border-0" icon="pi pi-pencil"
             [ariaLabel]="'serve.edit' | translate" [title]="'serve.edit' | translate"
             data-testid="serve-edit" (onClick)="editing.set(true)" />
-          <p-button size="small" severity="danger" [text]="true" styleClass="!border-0" icon="pi pi-trash"
-            [ariaLabel]="'serve.delete' | translate" [title]="'serve.delete' | translate"
-            data-testid="serve-delete" (onClick)="confirming.set(true)" />
+          @if (fullAccess()) {
+            <p-button size="small" severity="danger" [text]="true" styleClass="!border-0" icon="pi pi-trash"
+              [ariaLabel]="'serve.delete' | translate" [title]="'serve.delete' | translate"
+              data-testid="serve-delete" (onClick)="confirming.set(true)" />
+          }
         }
       }
     </div>
@@ -58,7 +60,7 @@
       @if (canWrite() && !detail.cancelled && !detail.hasStarted && registrations.kind !== 'started') {
         <app-serve-opportunity-dialog [opportunity]="detail" [(visible)]="editing"
           (actionFailed)="actionFailed($event)" (saved)="load()" (refreshList)="load()" />
-        @if (confirming()) {
+        @if (fullAccess() && confirming()) {
           <app-serve-cancel-dialog [opportunity]="detail" (actionFailed)="actionFailed($event)" (closed)="confirming.set(false)" (cancelled)="showHistory()" />
         }
       }

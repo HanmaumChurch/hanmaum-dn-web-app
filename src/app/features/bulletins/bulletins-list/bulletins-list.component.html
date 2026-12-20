@@ -7,7 +7,7 @@
     [eyebrow]="'bulletins.eyebrow' | translate"
     [heading]="'bulletins.title' | translate"
     [subtitle]="subtitle()">
-    @if (canWrite()) {
+    @if (fullAccess()) {
       <p-button
         appActions
         size="small"
@@ -69,7 +69,7 @@
                       [ariaLabel]="'bulletins.edit' | translate"
                       [attr.data-testid]="'edit-' + record.id"
                       (onClick)="$event.stopPropagation(); openEdit(record.id)" />
-                    @if (canWrite() && canDelete(record.id)) {
+                    @if (fullAccess() && canDelete(record.id)) {
                       <p-button
                         icon="pi pi-trash"
                         severity="danger"

@@ -65,6 +65,7 @@ export class ServeOpportunitiesListComponent implements OnInit {
   private readonly translate  = inject(TranslateService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly roles      = inject(RoleService);
+  protected readonly fullAccess = this.roles.hasFullAccess;
   private readonly lang       = injectAppLang();
 
   protected readonly canWrite = computed(() => this.roles.canWrite('serveOpportunities'));
@@ -200,6 +201,7 @@ export class ServeOpportunitiesListComponent implements OnInit {
   }
 
   openAdd(): void {
+    if (!this.fullAccess()) return;
     this.editing.set(undefined);
     this.dialogVisible.set(true);
   }

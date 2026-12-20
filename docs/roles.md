@@ -13,11 +13,27 @@ R = lesen, W = lesen und schreiben, – = kein Zugriff. 양육 hieß bis #214 �
 | 청년 (members) | W | – | – | – | – | – | – | – | – | – |
 | 새가족 (newcomers) | W | – | – | R | W | – | – | – | – | – |
 | 양육 (church-groups) | W | – | R | – | – | – | – | R | W | – |
-| 공지사항 (announcements) | W | W | – | – | – | R | W | – | – | – |
-| 출석, 이벤트, 주보 | W | W | – | – | – | R | W | – | – | – |
-| 사역 | W | – | – | – | – | R | W | – | – | – |
-| 단기 사역 (serve/opportunities) | W | – | – | – | – | – | – | – | – | – |
-| 기록, 통계 | W | – | – | – | – | – | – | – | – | – |
+| 공지사항 (announcements) | W | – | C | – | – | – | – | – | – | – |
+| 이벤트, 단기 사역, 주보 | W | – | – | – | – | R | E | – | – | – |
+| 사역 | W | – | – | – | – | – | – | – | – | – |
+| 기록, 통계, 출석 | W | – | – | – | – | – | – | – | – | – |
+
+C = lesen und erstellen, E = lesen und bearbeiten. Erstellen und Löschen
+von Events, kurzfristigen Einsätzen und Gemeindebriefen bleiben bei
+`admin` und `pastor`.
+
+**Zusätzliche Rechte (HDT-234)**
+
+- Eine aktive Ministry-Mitgliedschaft erlaubt Lesen und Erstellen in 공지사항
+  sowie Lesen, Erstellen und Bearbeiten in 사역. Beim Eintritt in die App
+  prüft der Auth-Guard dafür `activeMinistries` aus `GET /v1/members/me`.
+  Bei fehlendem Profil gelten nur die Keycloak-Rollen. Änderungen der
+  Mitgliedschaft werden beim Neuladen berücksichtigt.
+- Auch `ministry_leader` darf wie `group_leader` und `leader` Ankündigungen
+  lesen und erstellen. Eine Leader-Rolle allein öffnet 사역 nicht.
+- Berechtigungen addieren sich. Die API muss jede Aktion selbst prüfen.
+  Die bisherigen Serverregeln für `note_taker`, Ministry-Mitglieder und
+  das Operations-Team weichen teilweise von dieser Web-Matrix ab.
 
 ¹ `note_taker` sieht auf 홈 die 승인 대기-Zahl, aber keinen 승인하기-Button
   und keinen Link nach 청년 (#205).
@@ -34,8 +50,8 @@ R = lesen, W = lesen und schreiben, – = kein Zugriff. 양육 hieß bis #214 �
 
 ## Wer in die Web-App kommt
 
-Nur wer mindestens einen Bildschirm außer 홈 lesen darf (`hasWebAccess`).
-Alle anderen, etwa `member`, schickt `webAccessGuard` auf die 403-Variante
+Zugang erhält, wer einen weiteren Bildschirm oder einen rollenspezifischen Home-Block sehen darf (`hasWebAccess`).
+Alle anderen, etwa `member` ohne aktive Ministry-Mitgliedschaft, schickt `webAccessGuard` auf die 403-Variante
 „화면 준비 중“ (Figma 879:210 Light, 879:370 Dark): Sie nennt die eigenen Rollen
 und bietet nur Logout an.
 
@@ -63,14 +79,13 @@ Rollen werden über Gruppen vergeben, nie direkt am User (server#240,
 | `/leaders/groups` | `group_leader` |
 | `/ministries/newcomer/viewers` | `NEWCOMER_VIEWER` |
 | `/ministries/newcomer/editors` | `NEWCOMER_VIEWER`, `NEWCOMER_EDITOR` |
-| `/ministries/<slug>/members` | `<SLUG>_VIEWER` |
-| `/ministries/<slug>/leaders` | `<SLUG>_VIEWER`, `<SLUG>_EDITOR`, `ministry_leader` |
+| `/leaders/ministries` | `ministry_leader` |
+| `/ministries/<slug>/viewers` | `<SLUG>_VIEWER` |
+| `/ministries/<slug>/editors` | `<SLUG>_VIEWER`, `<SLUG>_EDITOR` |
 
 1. **`pastor` ist serverseitig `admin` gleichgestellt** (RoleHierarchy
    `ROLE_PASTOR > ROLE_ADMIN`). Das Web bildet das über `SUPER_ROLES` ab.
-2. **`note_taker`** darf laut Server dasselbe wie in der Matrix oben: 출석,
-   이벤트, 주보 und 공지사항 lesen und schreiben (server#305), dazu
-   `/members/count` für 승인 대기. Die Mitgliederliste und 양육 nicht.
+2. **`note_taker`** behält den Home-Block 승인 대기.
 3. **순장 ist `group_leader`.** Die Matrix nennt die Rolle `leader`; beide
    Namen werden akzeptiert.
 4. **새가족-Rollen** heißen im Realm `NEWCOMER_VIEWER` und `NEWCOMER_EDITOR`.

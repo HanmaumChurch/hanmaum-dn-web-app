@@ -31,16 +31,20 @@ describe('featureGuard', () => {
   });
 
   it('lets a read-only role read', () => {
-    expect(run(['general_operations_viewer'], 'attendance')).toBeTrue();
+    expect(run(['general_operations_viewer'], 'serveOpportunities')).toBeTrue();
   });
 
   it('sends a read-only role on a write route to /forbidden', () => {
-    const result = run(['general_operations_viewer'], 'attendance', 'write');
+    const result = run(['general_operations_viewer'], 'serveOpportunities', 'write');
     expect(TestBed.inject(Router).serializeUrl(result as UrlTree)).toBe('/forbidden');
   });
 
   it('lets a write role through a write route', () => {
-    expect(run(['note_taker'], 'announcements', 'write')).toBeTrue();
+    expect(run(['general_operations_editor'], 'eventRsvps', 'write')).toBeTrue();
+  });
+
+  it('denies attendance even to an operations editor', () => {
+    expect(run(['general_operations_editor'], 'attendance') instanceof UrlTree).toBeTrue();
   });
 
   it('lets a pastor write every screen', () => {

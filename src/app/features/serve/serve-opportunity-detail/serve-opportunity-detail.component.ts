@@ -63,6 +63,7 @@ export class ServeOpportunityDetailComponent {
   private readonly router = inject(Router);
   private readonly service = inject(ServeOpportunitiesService);
   private readonly roles = inject(RoleService);
+  protected readonly fullAccess = this.roles.hasFullAccess;
   private readonly lang = injectAppLang();
   private readonly retry = new Subject<number>();
   private readonly canRead = computed(() => this.roles.canRead('serveOpportunities'));

@@ -7,7 +7,7 @@
     [eyebrow]="'bulletins.eyebrow' | translate"
     [heading]="'bulletins.title' | translate"
     [subtitle]="subtitle()">
-    @if (canWrite()) {
+    @if (fullAccess()) {
       <p-button
         appActions
         size="small"
@@ -66,14 +66,16 @@
                           [ariaLabel]="'bulletins.edit' | translate"
                           [attr.data-testid]="'edit-service-' + record.id"
                           (onClick)="$event.stopPropagation(); openEditService(record.id)" />
-                        <p-button
-                          icon="pi pi-trash"
-                          severity="danger"
-                          [text]="true"
-                          [rounded]="true"
-                          [ariaLabel]="'bulletins.delete.action' | translate"
-                          [attr.data-testid]="'delete-service-' + record.id"
-                          (onClick)="$event.stopPropagation(); confirmDeleteService(record.id)" />
+                        @if (fullAccess()) {
+                          <p-button
+                            icon="pi pi-trash"
+                            severity="danger"
+                            [text]="true"
+                            [rounded]="true"
+                            [ariaLabel]="'bulletins.delete.action' | translate"
+                            [attr.data-testid]="'delete-service-' + record.id"
+                            (onClick)="$event.stopPropagation(); confirmDeleteService(record.id)" />
+                        }
                       </div>
                     }
                   </ng-template>
@@ -127,12 +129,14 @@
   </p-tabs>
 </div>
 
-<app-bulletin-service-dialog
-  [(visible)]="serviceVisible"
-  [bulletinService]="editingService()"
-  [nextSortOrder]="nextSortOrder()"
-  (saved)="onServiceSaved()"
-  (failed)="onServiceFailed()" />
+@if (editingService() ? canWrite() : fullAccess()) {
+  <app-bulletin-service-dialog
+    [(visible)]="serviceVisible"
+    [bulletinService]="editingService()"
+    [nextSortOrder]="nextSortOrder()"
+    (saved)="onServiceSaved()"
+    (failed)="onServiceFailed()" />
+}
 
 <p-dialog
   [visible]="titleVisible()"

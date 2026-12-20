@@ -71,7 +71,7 @@ export class AnnouncementsListComponent implements OnInit {
   private readonly route      = inject(ActivatedRoute);
   private readonly roles      = inject(RoleService);
 
-  /** DESIGN.md §9: add and the row menu are absent for read-only roles. */
+  protected readonly canCreate = computed(() => this.roles.canCreate('announcements'));
   protected readonly canWrite = computed(() => this.roles.canWrite('announcements'));
   private readonly lang       = injectAppLang();
 
@@ -157,11 +157,13 @@ export class AnnouncementsListComponent implements OnInit {
   }
 
   openAdd(): void {
+    if (!this.canCreate()) return;
     this.editing.set(null);
     this.dialogVisible.set(true);
   }
 
   openEdit(id: string): void {
+    if (!this.canWrite()) return;
     const item = this.announcements().find(a => a.id === id);
     if (!item) return;
     this.editing.set(item);
@@ -201,6 +203,7 @@ export class AnnouncementsListComponent implements OnInit {
   }
 
   private delete(id: string): void {
+    if (!this.canWrite()) return;
     this.service.deleteAnnouncement(id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({

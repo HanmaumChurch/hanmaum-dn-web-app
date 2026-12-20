@@ -1,4 +1,4 @@
-import { computed, inject, Injectable } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { FEATURE_ACCESS, FeatureId, SUPER_ROLES } from '../navigation/feature-access';
 import { HomeBlockId, HomeBlockScope, HOME_BLOCKS } from '../navigation/home-blocks';
 import { NavGroup, NavItem, NAV_GROUPS } from '../navigation/nav-config';
@@ -11,11 +11,14 @@ import { AuthService } from './auth.service';
  * disabled — the role matrix (254:3) has no greyed-out state and no lock icon.
  *
  * Screen access is read/write per feature (`feature-access.ts`, #137): read
- * opens route and navigation, write shows the create, edit and delete actions.
+ * opens route and navigation, creation and editing are checked separately.
  */
 @Injectable({ providedIn: 'root' })
 export class RoleService {
   private readonly auth = inject(AuthService);
+
+  readonly activeMinistryMember = signal(false);
+  readonly hasFullAccess = computed(() => this.hasAnyRole(SUPER_ROLES));
 
   readonly isAdmin = computed(() => this.auth.isAdmin());
 
@@ -42,15 +45,23 @@ export class RoleService {
    */
   canRead(feature: FeatureId): boolean {
     const allowed = FEATURE_ACCESS[feature].read;
-    if (allowed === 'all') {
+    if (allowed === 'all' || (FEATURE_ACCESS[feature].ministryMember && this.activeMinistryMember())) {
       return true;
     }
     return this.hasAnyRole([...SUPER_ROLES, ...allowed]);
   }
 
-  /** Whether create, edit and delete actions of `feature` are rendered at all. */
+  canCreate(feature: FeatureId): boolean {
+    const access = FEATURE_ACCESS[feature];
+    return this.hasFullAccess() || this.hasAnyRole(access.create ?? []) ||
+      (!!access.ministryMember && this.activeMinistryMember());
+  }
+
+  /** Editing does not imply permission to create or delete. */
   canWrite(feature: FeatureId): boolean {
-    return this.hasAnyRole([...SUPER_ROLES, ...FEATURE_ACCESS[feature].write]);
+    const access = FEATURE_ACCESS[feature];
+    return (access.ministryMember === 'write' && this.activeMinistryMember()) ||
+      this.hasAnyRole([...SUPER_ROLES, ...access.write]);
   }
 
   /** Alias of `canRead`, kept for the route and nav callers. */

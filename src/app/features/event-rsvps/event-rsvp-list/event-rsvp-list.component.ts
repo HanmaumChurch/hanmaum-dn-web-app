@@ -86,6 +86,7 @@ export class EventRsvpListComponent implements OnInit {
   private readonly messageService = inject(MessageService);
   private readonly destroyRef     = inject(DestroyRef);
   private readonly roles          = inject(RoleService);
+  protected readonly fullAccess = this.roles.hasFullAccess;
   private readonly lang           = injectAppLang();
 
   readonly isPhone = inject(BreakpointService).isPhone;
@@ -155,14 +156,16 @@ export class EventRsvpListComponent implements OnInit {
   }
 
   openAdd(): void {
-    if (!this.canWrite()) return;
+    if (!this.fullAccess()) return;
     this.editing.set(null);
     this.dialogVisible.set(true);
   }
 
   openEdit(publicId: string): void {
     if (!this.canWrite()) return;
-    this.editing.set(this.rsvps().find(r => r.publicId === publicId) ?? null);
+    const event = this.rsvps().find(r => r.publicId === publicId);
+    if (!event) return;
+    this.editing.set(event);
     this.dialogVisible.set(true);
   }
 

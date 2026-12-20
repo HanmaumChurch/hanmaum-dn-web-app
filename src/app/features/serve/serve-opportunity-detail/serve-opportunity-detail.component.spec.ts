@@ -79,6 +79,21 @@ describe('ServeOpportunityDetailComponent', () => {
     harness.detectChanges();
   }
 
+  it('allows operations editors to edit but not cancel, and viewers to read only', async () => {
+    roles.set(['general_operations_editor']);
+    await open();
+    detail();
+    entries(firstId, ['Person A']);
+    const action = (id: string) => harness.routeNativeElement?.querySelector(`[data-testid="${id}"]`);
+    expect(action('serve-edit')).not.toBeNull();
+    expect(action('serve-delete')).toBeNull();
+    roles.set(['general_operations_viewer']);
+    harness.detectChanges();
+    expect(names()).toEqual(['Person A']);
+    expect(action('serve-edit')).toBeNull();
+    expect(action('serve-remove')).toBeNull();
+  });
+
   it('lets a pastor open the detail and shows ordered names, including equal names', async () => {
     roles.set(['pastor']);
     await open();
