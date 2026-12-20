@@ -1,32 +1,11 @@
 import { Component, DestroyRef, ElementRef, computed, inject, input, output, viewChild } from '@angular/core';
 import { Popover, PopoverModule } from 'primeng/popover';
 import { FilterChipComponent } from '../filter-chip/filter-chip.component';
+import { releasePopover, toggleExclusive } from '../popover/exclusive-popover';
 
 export interface FilterSelectOption<T> {
   label: string;
   value: T | null;
-}
-
-/**
- * The one filter list open on the page. PrimeNG stops the click that opens a
- * popover, so another open popover never sees it as an outside click and would
- * stay open; opening a filter closes this one instead (#301).
- *
- * Kept in sync inside the click handler, from `overlayVisible`, which
- * `show()`/`hide()` set synchronously. PrimeNG's `onShow` only fires once the
- * popover renders, so two chip clicks in one frame would both still see the
- * older value and leave two lists open.
- */
-let openPopover: Popover | null = null;
-
-/**
- * `hide()` only clears `overlayVisible`; `render` stays set. A popover opened
- * and closed within one frame has no container yet, so no leave animation will
- * ever reset `render` — it would still be created, visible, on the next render.
- */
-function close(popover: Popover): void {
-  popover.hide();
-  if (!popover.container) popover.render = false;
 }
 
 /**
@@ -95,26 +74,16 @@ export class FilterSelectComponent<T> {
   constructor() {
     // A destroyed filter may still be marked visible; it must not stay the open one.
     inject(DestroyRef).onDestroy(() => {
-      if (openPopover === this.popover()) openPopover = null;
+      releasePopover(this.popover(), true);
     });
   }
 
   protected toggle(event: Event): void {
-    const own = this.popover();
-    if (openPopover && openPopover !== own) close(openPopover);
-    own.toggle(event, this.host.nativeElement);
-    // A second click closed it through `hide()`, possibly before its first render.
-    if (!own.overlayVisible) close(own);
-    openPopover = own.overlayVisible ? own : null;
+    toggleExclusive(this.popover(), event, this.host.nativeElement);
   }
 
-  /**
-   * `onHide` fires at the end of the leave animation, possibly after this
-   * popover was opened again — then it is still the open one.
-   */
   protected closed(): void {
-    const own = this.popover();
-    if (openPopover === own && !own.overlayVisible) openPopover = null;
+    releasePopover(this.popover());
   }
 
   protected choose(value: T | null): void {

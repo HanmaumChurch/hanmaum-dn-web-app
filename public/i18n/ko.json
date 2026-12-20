@@ -481,6 +481,15 @@
     "appLinked": {
       "true": "연결됨",
       "false": "미연결"
+    },
+    "trainingDetails": {
+      "title": "양육 상세",
+      "open": "{{course}} 양육 상세 보기",
+      "openAll": "양육 상세 보기",
+      "loading": "양육 기록을 불러오는 중",
+      "forbidden": "양육 상세를 볼 권한이 없습니다",
+      "error": "양육 기록을 불러오지 못했습니다",
+      "retry": "다시 시도"
     }
   },
   "ministry": {

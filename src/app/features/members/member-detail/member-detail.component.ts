@@ -22,10 +22,6 @@ import {
   BAPTISM_LABELS,
 } from '../../../core/models/member.model';
 import {
-  catalogEntryForTraining,
-  showsCohort,
-  showsMentor,
-  trainingLabel,
   MinistryHistory,
   monthYearFromCompletedAt,
   TrainingStatus,
@@ -39,19 +35,9 @@ import { EmptyStateComponent } from '../../../core/ui/empty-state/empty-state.co
 import { PageHeaderComponent } from '../../../core/ui/page-header/page-header.component';
 import { SectionHeaderComponent } from '../../../core/ui/section-header/section-header.component';
 import { SkeletonComponent } from '../../../core/ui/skeleton/skeleton.component';
+import { TrainingRecordComponent } from '../../../core/ui/training-record/training-record.component';
+import { trainingBadgeVariant, trainingRecordViews } from '../../../core/ui/training-record/training-record-view';
 
-/**
- * 양육 badge color per 상태: 신청/등록 grey, 진행 중 orange, 수료 green,
- * 중단/미확인 red (`deleted` is the red pair).
- */
-const TRAINING_BADGE_VARIANTS: Record<TrainingStatus, BadgeVariant> = {
-  APPLIED:     'neutral',
-  ENROLLED:    'neutral',
-  IN_PROGRESS: 'training-progress',
-  COMPLETED:   'training-completed',
-  DROPPED:     'deleted',
-  UNKNOWN:     'deleted',
-};
 
 @Component({
   selector: 'app-member-detail',
@@ -67,6 +53,7 @@ const TRAINING_BADGE_VARIANTS: Record<TrainingStatus, BadgeVariant> = {
     SectionHeaderComponent,
     SkeletonComponent,
     ToastModule,
+    TrainingRecordComponent,
     TranslatePipe,
   ],
   providers: [ConfirmationService, MessageService],
@@ -156,20 +143,8 @@ export class MemberDetailComponent implements OnInit {
     return { label: '전 순장', value: `${past.startDate} ~ ${past.endDate}${otherGroup}` };
   });
 
-  readonly trainings = computed(() => {
-    const catalog = this.trainingCatalog.entries();
-    const lang = this.lang();
-    return (this.member()?.trainings ?? []).map(record => {
-      const course = catalogEntryForTraining(catalog, record);
-      const code = course?.code ?? null;
-      return {
-        record,
-        name: course ? trainingLabel(course, lang) : record.name,
-        showCohort: showsCohort(code),
-        showMentor: showsMentor(code),
-      };
-    });
-  });
+  readonly trainings = computed(() =>
+    trainingRecordViews(this.trainingCatalog.entries(), this.member()?.trainings, this.lang()));
 
   ministries(): MinistryHistory[] { return this.member()?.ministries ?? []; }
 
@@ -307,7 +282,7 @@ export class MemberDetailComponent implements OnInit {
   // --- Training / ministry display ---
 
   trainingVariant(status: TrainingStatus): BadgeVariant {
-    return TRAINING_BADGE_VARIANTS[status] ?? 'deleted';
+    return trainingBadgeVariant(status);
   }
 
   /** Ministries still running — the badge row above the history. */

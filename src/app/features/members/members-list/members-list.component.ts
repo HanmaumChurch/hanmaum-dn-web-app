@@ -42,6 +42,7 @@ import { PageHeaderComponent } from '../../../core/ui/page-header/page-header.co
 import { SearchFieldComponent } from '../../../core/ui/search-field/search-field.component';
 import { SkeletonComponent } from '../../../core/ui/skeleton/skeleton.component';
 import { ToolbarComponent } from '../../../core/ui/toolbar/toolbar.component';
+import { TrainingDetailsPopoverComponent } from './training-details-popover.component';
 import { BadgeVariant, MemberPillStage, resolveBadgeVariant } from '../../../core/ui/variant-tokens';
 import { MemberService, MemberSortProperty, UNASSIGNED_GROUP } from '../member.service';
 
@@ -92,6 +93,10 @@ const STAGE_BY_TRAINING_CODE: Readonly<Record<string, MemberPillStage>> = {
 interface TrainingTag {
   readonly label: string;
   readonly stage: MemberPillStage;
+  /** The DTO course name, which the details popover puts first; null for 없음. */
+  readonly trainingName: string | null;
+  /** Whether activating the tag opens the 양육 details (HDT-215). */
+  readonly opensDetails: boolean;
 }
 
 /**
@@ -126,6 +131,7 @@ interface TrainingTag {
     ListCardComponent,
     EmptyStateComponent,
     SkeletonComponent,
+    TrainingDetailsPopoverComponent,
   ],
   providers: [ConfirmationService, MessageService],
   // The host is what `<router-outlet>` inserts into `<main>`; without a height
@@ -661,13 +667,6 @@ export class MembersListComponent implements OnInit {
     return resolveBadgeVariant(member.memberStatus.toLowerCase());
   }
 
-  /**
-   * The member's completed courses as tags, in catalog order; a single 없음 tag
-   * when there are none. The column used to show `memberPillStage()`, which
-   * reduces every training to the highest one reached — a member who finished
-   * 큐베세 *and* 제자반 only read as 제자반 (#82). The stage rule itself stays
-   * where it is: the 순 matrix and its legend are built on it.
-   */
   /** The card's 양육 half (#133): the latest completed course, or 양육 없음. */
   private latestTrainingLabel(member: MemberSummary): string {
     return member.latestTraining
@@ -679,6 +678,17 @@ export class MembersListComponent implements OnInit {
     this.filtersOpen.update(open => !open);
   }
 
+  /**
+   * The member's completed courses as tags, in catalog order; a single 없음 tag
+   * when there are none. The column used to show `memberPillStage()`, which
+   * reduces every training to the highest one reached — a member who finished
+   * 큐베세 *and* 제자반 only read as 제자반 (#82). The stage rule itself stays
+   * where it is: the 순 matrix and its legend are built on it.
+   *
+   * Each tag opens the 양육 details (HDT-215) with its course first. The 없음 tag
+   * opens them too when the member has courses that are only applied for or in
+   * progress — those have details worth seeing even though no tag names them.
+   */
   trainingTags(member: MemberSummary): readonly TrainingTag[] {
     const catalog = this.trainingCatalog.entries();
     const lang = this.lang();
@@ -688,6 +698,7 @@ export class MembersListComponent implements OnInit {
       .map(training => ({
         entry: catalogEntryByName(catalog, training.name),
         label: trainingLabelForName(catalog, training.name, lang),
+        name: training.name,
       }))
       // A course missing from the catalog has no sort order — it goes last
       // rather than jumping ahead of the courses that do have one. Comparing
@@ -698,14 +709,21 @@ export class MembersListComponent implements OnInit {
         const rankB = b.entry?.sortOrder ?? Number.MAX_SAFE_INTEGER;
         return rankA === rankB ? 0 : rankA - rankB;
       })
-      .map(({ entry, label }) => ({
+      .map(({ entry, label, name }): TrainingTag => ({
         label,
         stage: (entry && STAGE_BY_TRAINING_CODE[entry.code]) ?? 'none',
+        trainingName: name,
+        opensDetails: true,
       }));
 
     return tags.length > 0
       ? tags
-      : [{ label: this.translate.instant('members.stage.none'), stage: 'none' as MemberPillStage }];
+      : [{
+          label: this.translate.instant('members.stage.none'),
+          stage: 'none',
+          trainingName: null,
+          opensDetails: (member.trainings?.length ?? 0) > 0,
+        }];
   }
 
   /**
