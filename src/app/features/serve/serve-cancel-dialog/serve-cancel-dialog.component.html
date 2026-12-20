@@ -1,0 +1,17 @@
+<p-dialog [header]="'serve.delete' | translate" [modal]="true" [draggable]="false"
+  [resizable]="false" [closable]="false" [closeOnEscape]="false"
+  [visible]="true" (visibleChange)="!$event && dismiss()"
+  [style]="{ width: 'min(92vw, 400px)' }">
+  <p class="type-body text-ink [overflow-wrap:anywhere]">
+    {{ 'serve.confirmDelete' | translate: { title: opportunity().title } }}
+  </p>
+  @if (deleteError()) {
+    <p role="alert" class="type-body-sm text-[var(--color-badge-deleted-fg)]">{{ deleteError() | translate }}</p>
+  }
+  <ng-template #footer>
+    <p-button severity="secondary" [outlined]="true" [label]="'serve.dialog.cancel' | translate"
+      [disabled]="deleting()" (onClick)="dismiss()" />
+    <p-button severity="danger" [label]="'serve.delete' | translate" [loading]="deleting()"
+      data-testid="serve-confirm-delete" (onClick)="cancelOpportunity()" />
+  </ng-template>
+</p-dialog>

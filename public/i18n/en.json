@@ -53,8 +53,6 @@
     },
     "menu": {
       "aria": "Account menu",
-      "profile": "My Profile",
-      "settings": "Settings",
       "logout": "Logout"
     }
   },
@@ -483,6 +481,15 @@
     "appLinked": {
       "true": "Linked",
       "false": "Not linked"
+    },
+    "trainingDetails": {
+      "title": "Training details",
+      "open": "Show training details for {{course}}",
+      "openAll": "Show training details",
+      "loading": "Loading training records",
+      "forbidden": "You do not have access to training details",
+      "error": "Could not load training records",
+      "retry": "Try again"
     }
   },
   "ministry": {
@@ -519,8 +526,6 @@
       "history": "Member history",
       "historyEmpty": "No history yet",
       "statusActive": "Active",
-      "statusPending": "Pending",
-      "review": "Review",
       "roles": {
         "LEADER": "Leader",
         "SUB_LEADER": "Sub-leader",
@@ -561,10 +566,7 @@
         "memberUpdateFailed": "Could not save the team member.",
         "memberRemoved": "Membership ended.",
         "memberRemoveFailed": "Could not end the membership.",
-        "historyFailed": "Could not load the member history.",
-        "approved": "Application approved.",
-        "rejected": "Application rejected.",
-        "reviewFailed": "Could not process the application."
+        "historyFailed": "Could not load the member history."
       },
       "addDialog": {
         "header": "Add member",
@@ -606,19 +608,6 @@
         "message": "End {{name}}'s membership? Today is recorded as the end date.",
         "accept": "End",
         "cancel": "Cancel"
-      },
-      "reviewDialog": {
-        "header": "Review application",
-        "applicant": "Applicant",
-        "appliedAt": "Applied on",
-        "selfIntroduction": "Introduction",
-        "message": "Message",
-        "messagePlaceholder": "A message for the applicant",
-        "messageHint": "A message is required to reject.",
-        "messageRequired": "Enter a reason for rejecting.",
-        "cancel": "Cancel",
-        "reject": "Reject",
-        "approve": "Approve"
       }
     },
     "form": {
@@ -2261,7 +2250,17 @@
     "title": "Short-term serve",
     "subtitle": "Post upcoming short-term serve opportunities and track sign-ups.",
     "add": "Post opportunity",
-    "listHeading": "Upcoming opportunities",
+    "upcoming": "Upcoming opportunities",
+    "history": "History",
+    "historyEmpty": "No cancelled opportunities",
+    "historyHint": "Cancelled opportunities will appear here.",
+    "cancelled": "Cancelled",
+    "edit": "Edit",
+    "editHeader": "Edit opportunity",
+    "editIntro": "Times are in Berlin time. Capacity must cover all sign-ups.",
+    "delete": "Cancel opportunity",
+    "confirmDelete": "Cancel “{{title}}”? Everyone signed up will be notified. The opportunity will move to History. This cannot be undone.",
+    "deleteFailed": "Could not cancel the opportunity. Check the list and try again.",
     "empty": "No upcoming opportunities",
     "emptyHint": "Post the first short-term serve opportunity.",
     "loadFailed": "Could not load the list",
@@ -2274,6 +2273,10 @@
       "back": "Back to opportunities",
       "information": "Opportunity information",
       "participants": "Participants",
+      "remove": "Remove participant",
+      "removeName": "Remove {{name}}",
+      "confirmRemove": "Remove {{name}} from this opportunity? They can sign up again.",
+      "removeFailed": "Could not remove the participant. Try again.",
       "participantsCount": "Participants {{count}}/{{capacity}}",
       "empty": "No one has signed up yet",
       "emptyHint": "Names will appear here when people sign up.",
@@ -2297,6 +2300,7 @@
       "QUALIFICATION_REQUIRED": "Qualification required"
     },
     "toast": {
+      "updated": "Opportunity updated.",
       "created": "Opportunity posted."
     },
     "dialog": {
@@ -2310,7 +2314,7 @@
       "capacityPlaceholder": "12",
       "date": "Date",
       "time": "Time",
-      "timePlaceholder": "10:00",
+      "timePlaceholder": "HH:mm",
       "location": "Location",
       "contactPerson": "Contact person",
       "eligibility": "Eligibility",
@@ -2320,11 +2324,13 @@
       "save": "Save",
       "refreshList": "Refresh list",
       "failure": {
+        "unavailable": "This opportunity is no longer available for changes.",
         "unclear": "We could not confirm whether it was saved. Check the list before saving again.",
-        "forbidden": "You do not have permission to post opportunities.",
+        "forbidden": "You do not have permission to save opportunities.",
         "invalid": "Could not save. Check your input."
       },
       "errors": {
+        "belowRegistrations": "Capacity cannot be lower than the number of sign-ups.",
         "titleRequired": "Enter a title.",
         "qualificationTextRequired": "Enter the qualification.",
         "required": "This field is required.",
@@ -2332,7 +2338,8 @@
         "capacity": "Enter a whole number of 1 or more.",
         "server": "Check this value.",
         "startsAt": {
-          "required": "Enter a date and time.",
+          "dateRequired": "Select a date.",
+          "timeRequired": "Enter a time, for example 10:00.",
           "format": "Enter the time as HH:mm.",
           "gap": "This time does not exist because clocks go forward.",
           "ambiguous": "This time happens twice because clocks go back. Pick another time.",

@@ -213,7 +213,22 @@
           <ng-template appDataCell="training" let-record>
             <span class="flex flex-wrap items-center gap-[var(--space-4)]">
               @for (tag of trainingTags(memberFor(record)); track tag.label) {
-                <app-member-pill [stage]="tag.stage" [label]="tag.label" [stageLabel]="tag.label" />
+                @if (tag.opensDetails) {
+                  <!-- HDT-215: the tag opens the 양육 details; it never selects the row. -->
+                  <button
+                    #trigger
+                    type="button"
+                    data-testid="training-tag"
+                    class="cursor-pointer rounded-[var(--radius-full)] border-0 bg-transparent p-0 focus-visible:[outline-offset:2px] focus-visible:[outline:2px_solid_var(--color-focus)]"
+                    aria-haspopup="dialog"
+                    [attr.aria-label]="(tag.trainingName ? 'members.trainingDetails.open' : 'members.trainingDetails.openAll') | translate: { course: tag.label }"
+                    [attr.aria-expanded]="details.isOpenOn(trigger)"
+                    (click)="$event.stopPropagation(); details.toggle($event, trigger, record.id, tag.trainingName)">
+                    <app-member-pill [stage]="tag.stage" [label]="tag.label" [stageLabel]="tag.label" />
+                  </button>
+                } @else {
+                  <app-member-pill [stage]="tag.stage" [label]="tag.label" [stageLabel]="tag.label" />
+                }
               }
             </span>
           </ng-template>
@@ -313,3 +328,4 @@
 <!-- Figma 748:42429 / 780:86768: 400px panel, 16px gutter on Phone. -->
 <p-confirmDialog [style]="{ width: '400px', maxWidth: 'calc(100vw - 32px)' }" />
 <p-toast />
+<app-training-details-popover #details />

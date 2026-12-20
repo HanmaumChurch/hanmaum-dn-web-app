@@ -1,5 +1,5 @@
 import {
-  Component, DestroyRef, ElementRef, computed, effect, inject, model, output, signal, untracked, viewChild,
+  Component, DestroyRef, ElementRef, computed, effect, inject, input, model, output, signal, untracked, viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
@@ -17,7 +17,7 @@ import { TextareaModule } from 'primeng/textarea';
 import { readApiError } from '../../../core/http/api-error';
 import { injectAppLang } from '../../../core/i18n/language';
 import { SegmentOption, SegmentedControlComponent } from '../../../core/ui/segmented-control/segmented-control.component';
-import { berlinToInstant, parseTime } from '../berlin-time';
+import { berlinWallTime, berlinToInstant, parseTime } from '../berlin-time';
 import {
   CreateServeOpportunityRequest,
   SERVE_CATEGORIES,
@@ -34,7 +34,7 @@ import { ServeOpportunitiesService } from '../serve-opportunities.service';
 export type StartsAtError = 'required' | 'format' | 'gap' | 'ambiguous' | 'past';
 
 /** What the message box at the top of the dialog says. */
-export type SaveFailure = 'unclear' | 'forbidden' | 'invalid';
+export type SaveFailure = 'unclear' | 'forbidden' | 'invalid' | 'unavailable';
 
 type ControlName =
   | 'title' | 'category' | 'capacity' | 'date' | 'time' | 'location'
@@ -96,11 +96,13 @@ function present(c: AbstractControl): ValidationErrors | null {
   templateUrl: './serve-opportunity-dialog.component.html',
 })
 export class ServeOpportunityDialogComponent {
+  readonly actionFailed = output<number>();
   private readonly service    = inject(ServeOpportunitiesService);
   private readonly translate  = inject(TranslateService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly lang       = injectAppLang();
 
+  readonly opportunity = input<ServeOpportunityDetail>();
   readonly visible = model(false);
   readonly saved = output<ServeOpportunityDetail>();
   /** 목록 새로고침 — the parent repeats only its GET. */
@@ -156,6 +158,8 @@ export class ServeOpportunityDialogComponent {
   readonly needsQualification = computed(() => this.eligibility() === 'QUALIFICATION_REQUIRED');
 
   constructor() {
+    this.form.controls.capacity.addValidators(c =>
+      Number(c.value) < (this.opportunity()?.registrationCount ?? 0) ? { belowRegistrations: true } : null);
     this.form.setValidators(() => this.startsAtGroupError());
     this.form.controls.qualificationText.setValidators(c =>
       this.form?.controls.eligibility.value === 'QUALIFICATION_REQUIRED'
@@ -181,11 +185,21 @@ export class ServeOpportunityDialogComponent {
         qualification.updateValueAndValidity();
       });
 
+    let editingId: string | undefined;
     effect(() => {
-      if (!this.visible()) return;
-      // A running POST keeps the lock; closing is blocked, this is only a guard.
+      if (!this.visible()) {
+        editingId = undefined;
+        return;
+      }
       if (untracked(() => this.saving())) return;
-      untracked(() => this.reset());
+      const item = this.opportunity();
+      if (item && item.publicId === editingId) {
+        // A late participant response changes occupancy, not the user's draft.
+        untracked(() => this.form.controls.capacity.updateValueAndValidity());
+        return;
+      }
+      editingId = item?.publicId;
+      untracked(() => this.reset(item));
     });
 
     this.lockWhileSaving();
@@ -237,18 +251,34 @@ export class ServeOpportunityDialogComponent {
     control.markAsDirty();
   }
 
+  // The original instant disambiguates the repeated Berlin hour and retains seconds.
+  private resolveStart(date: Date, time: { hour: number; minute: number }) {
+    const year = date.getFullYear();
+    const month = date.getMonth() + 1;
+    const day = date.getDate();
+    const original = this.opportunity()?.startsAt;
+    if (original) {
+      const wall = berlinWallTime(new Date(original));
+      if (year === wall.year && month === wall.month && day === wall.day &&
+          time.hour === wall.hour && time.minute === wall.minute) {
+        return { kind: 'ok' as const, startsAt: original };
+      }
+    }
+    const result = berlinToInstant({ year, month, day, ...time });
+    return result.kind === 'ok'
+      ? { kind: 'ok' as const, startsAt: result.instant.toISOString() }
+      : result;
+  }
+
   /** The date/time problem, or null when they make a future Berlin time. */
   startsAtError(): StartsAtError | null {
     const { date, time } = this.form.controls;
     if (!date.value || !(time.value ?? '').trim()) return 'required';
     const parsed = parseTime(time.value ?? '');
     if (!parsed) return 'format';
-    const d = date.value;
-    const result = berlinToInstant({
-      year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate(), ...parsed,
-    });
+    const result = this.resolveStart(date.value, parsed);
     if (result.kind !== 'ok') return result.kind;
-    return result.instant.getTime() <= Date.now() ? 'past' : null;
+    return Date.parse(result.startsAt) <= Date.now() ? 'past' : null;
   }
 
   private startsAtGroupError(): ValidationErrors | null {
@@ -267,11 +297,15 @@ export class ServeOpportunityDialogComponent {
       if (c.hasError('server') || this.form.controls.time.hasError('server')) {
         return name === 'time' ? 'serve.dialog.errors.server' : '';
       }
-      const both = this.submitted()
-        || ((this.form.controls.date.touched || this.form.controls.date.dirty)
-          && (this.form.controls.time.touched || this.form.controls.time.dirty));
       const error = this.form.getError('startsAt') as StartsAtError | null;
-      if (!error || (!both && error === 'required')) return null;
+      if (!error) return null;
+      if (error === 'required') {
+        if (name === 'date') {
+          return this.form.controls.date.value ? null : 'serve.dialog.errors.startsAt.dateRequired';
+        }
+        return this.form.controls.time.value?.trim() ? null : 'serve.dialog.errors.startsAt.timeRequired';
+      }
+      if (error === 'format' && name === 'date') return null;
       return name === 'time' ? `serve.dialog.errors.startsAt.${error}` : '';
     }
 
@@ -282,6 +316,7 @@ export class ServeOpportunityDialogComponent {
         : 'serve.dialog.errors.required';
     }
     if (c.hasError('tooLong')) return 'serve.dialog.errors.tooLong';
+    if (c.hasError('belowRegistrations')) return 'serve.dialog.errors.belowRegistrations';
     if (c.hasError('capacity')) return 'serve.dialog.errors.capacity';
     return null;
   }
@@ -308,11 +343,15 @@ export class ServeOpportunityDialogComponent {
 
     this.saving.set(true);
     this.failure.set(null);
-    // No input and no second submit while the POST is running.
+    // No input and no second submit while the request is running.
     this.form.disable({ emitEvent: false });
     // The focused 저장 button turns into a disabled spinner; keep the focus in the dialog.
     this.holdFocus();
-    this.service.createOpportunity(request)
+    const item = this.opportunity();
+    const save = item
+      ? this.service.updateOpportunity(item.publicId, request)
+      : this.service.createOpportunity(request);
+    save
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: saved => {
@@ -325,6 +364,8 @@ export class ServeOpportunityDialogComponent {
           this.form.enable({ emitEvent: false });
           this.saving.set(false);
           this.handleError(err);
+          const status = readApiError(err)?.status;
+          if (status) this.actionFailed.emit(status);
         },
       });
   }
@@ -344,16 +385,14 @@ export class ServeOpportunityDialogComponent {
     const v = this.form.getRawValue();
     const time = parseTime(v.time ?? '');
     if (!v.date || !time || !v.category || !v.eligibility) return null;
-    const result = berlinToInstant({
-      year: v.date.getFullYear(), month: v.date.getMonth() + 1, day: v.date.getDate(), ...time,
-    });
+    const result = this.resolveStart(v.date, time);
     if (result.kind !== 'ok') return null;
 
     const description = (v.description ?? '').trim();
     return {
       title: oneLine(v.title),
       category: v.category,
-      startsAt: result.instant.toISOString(),
+      startsAt: result.startsAt,
       location: oneLine(v.location),
       contactPerson: oneLine(v.contactPerson),
       capacity: Number(String(v.capacity).trim()),
@@ -366,6 +405,7 @@ export class ServeOpportunityDialogComponent {
   private handleError(err: unknown): void {
     const api = readApiError(err);
     if (api?.status === 403) { this.failure.set('forbidden'); return; }
+    if (api?.status === 404 || api?.status === 409) { this.failure.set('unavailable'); return; }
     if (api?.status === 400) {
       const controls = Object.keys(api.fieldErrors)
         .map(field => FIELD_TO_CONTROL[field])
@@ -382,12 +422,24 @@ export class ServeOpportunityDialogComponent {
     this.failure.set('unclear');
   }
 
-  private reset(): void {
+  private reset(item?: ServeOpportunityDetail): void {
     this.saving.set(false);
     this.failure.set(null);
     this.submitted.set(false);
     // PrimeNG reads internal signals when the form writes values to its controls.
-    this.form.reset({
+    const wall = item && berlinWallTime(new Date(item.startsAt));
+    this.form.reset(item && wall ? {
+      title: item.title,
+      category: item.category,
+      capacity: String(item.capacity),
+      date: new Date(wall.year, wall.month - 1, wall.day),
+      time: [wall.hour, wall.minute].map(n => String(n).padStart(2, '0')).join(':'),
+      location: item.location,
+      contactPerson: item.contactPerson,
+      eligibility: item.eligibility,
+      qualificationText: item.qualificationText ?? '',
+      description: item.description ?? '',
+    } : {
       title: '',
       category: null,
       capacity: '',

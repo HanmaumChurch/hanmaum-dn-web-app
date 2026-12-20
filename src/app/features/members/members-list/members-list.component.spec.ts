@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { ActivatedRoute, provideRouter, convertToParamMap } from '@angular/router';
+import { ActivatedRoute, Router, provideRouter, convertToParamMap } from '@angular/router';
 import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { of, throwError } from 'rxjs';
@@ -89,21 +89,30 @@ describe('MembersListComponent — 양육 tags', () => {
     );
 
     expect(tags).toEqual([
-      { label: 'QT Basic Seminar', stage: 'qbs' },
-      { label: 'Youth Power Discipleship', stage: 'discipleship' },
+      { label: 'QT Basic Seminar', stage: 'qbs', trainingName: 'QT Basic Seminar', opensDetails: true },
+      { label: 'Youth Power Discipleship', stage: 'discipleship', trainingName: 'Youth Power Discipleship', opensDetails: true },
     ]);
   });
 
-  it('ignores courses that are only in progress and falls back to 없음', () => {
+  it('ignores courses that are only in progress and falls back to 없음, which opens the details', () => {
     const tags = component.trainingTags(
       member([{ name: 'One-to-One Discipleship Training', status: 'IN_PROGRESS' }]),
     );
 
-    expect(tags).toEqual([{ label: 'None', stage: 'none' }]);
+    expect(tags).toEqual([{ label: 'None', stage: 'none', trainingName: null, opensDetails: true }]);
+  });
+
+  it('lets a 없음 tag for applied-only courses open the details too (HDT-215)', () => {
+    const tags = component.trainingTags(member([{ name: 'QT Basic Seminar', status: 'APPLIED' }]));
+
+    expect(tags).toEqual([{ label: 'None', stage: 'none', trainingName: null, opensDetails: true }]);
   });
 
   it('renders 없음 for a member without any training at all', () => {
-    expect(component.trainingTags(member(undefined))).toEqual([{ label: 'None', stage: 'none' }]);
+    expect(component.trainingTags(member(undefined)))
+      .toEqual([{ label: 'None', stage: 'none', trainingName: null, opensDetails: false }]);
+    expect(component.trainingTags(member([])))
+      .toEqual([{ label: 'None', stage: 'none', trainingName: null, opensDetails: false }]);
   });
 
   it('gives a course outside the three stages a neutral pill, sorted by the catalog', () => {
@@ -115,8 +124,8 @@ describe('MembersListComponent — 양육 tags', () => {
     );
 
     expect(tags).toEqual([
-      { label: 'QT Basic Seminar', stage: 'qbs' },
-      { label: 'Summer Retreat', stage: 'none' },
+      { label: 'QT Basic Seminar', stage: 'qbs', trainingName: 'QT Basic Seminar', opensDetails: true },
+      { label: 'Summer Retreat', stage: 'none', trainingName: 'Summer Retreat', opensDetails: true },
     ]);
   });
 
@@ -127,7 +136,9 @@ describe('MembersListComponent — 양육 tags', () => {
       member([{ name: 'Youth Power Discipleship', status: 'COMPLETED' }]),
     );
 
-    expect(tags).toEqual([{ label: '제자반', stage: 'discipleship' }]);
+    expect(tags).toEqual([
+      { label: '제자반', stage: 'discipleship', trainingName: 'Youth Power Discipleship', opensDetails: true },
+    ]);
   });
 
   it('formats 최근 활동 with hyphens as in Figma (#130)', () => {
@@ -815,5 +826,70 @@ describe('MembersListComponent — 승인 순 select', () => {
       const options = Array.from(overlay!.querySelectorAll('[role="option"]')).map(o => o.textContent!.trim());
       expect(options).withContext(row.publicId).toEqual(['1순', '2순', '3순']);
     }
+  });
+});
+
+// HDT-215: the 양육 tag opens the details popover on demand — it never loads
+// details with the list and never navigates the row.
+describe('MembersListComponent — training details trigger', () => {
+  function setup() {
+    TestBed.configureTestingModule({
+      imports: [MembersListComponent],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        provideNoopAnimations(),
+        provideTranslateService({ fallbackLang: 'en' }),
+        { provide: BreakpointService, useValue: { isPhone: signal(false) } },
+        { provide: ActivatedRoute, useValue: { queryParamMap: of(convertToParamMap({})) } },
+      ],
+    });
+    TestBed.inject(TrainingCatalogService).entries.set(CATALOG);
+    const fixture = TestBed.createComponent(MembersListComponent);
+    return { fixture, http: TestBed.inject(HttpTestingController), router: TestBed.inject(Router) };
+  }
+
+  function ok<T>(data: T) {
+    return { success: true, message: null, data };
+  }
+
+  async function renderWithSyntheticMember() {
+    const ctx = setup();
+    ctx.fixture.detectChanges();
+    ctx.http.match(r => r.url.endsWith('/v1/members')).forEach(req =>
+      req.flush(ok({
+        content: [member([{ name: 'QT Basic Seminar', status: 'COMPLETED' }])],
+        totalElements: 1,
+        totalPages: 1,
+        number: 0,
+        size: 20,
+      })),
+    );
+    ctx.fixture.detectChanges();
+    await ctx.fixture.whenStable();
+    ctx.fixture.detectChanges();
+    return ctx;
+  }
+
+  afterEach(() => document.querySelectorAll('.p-popover').forEach(el => el.remove()));
+
+  it('requests no member details while the list loads', async () => {
+    const { http } = await renderWithSyntheticMember();
+    // `/v1/members/count` feeds the 대기중 label; a detail request names the member.
+    expect(http.match(r => r.url.endsWith('/v1/members/m-1')).length).toBe(0);
+  });
+
+  it('opens the details from the tag without navigating the row', async () => {
+    const { fixture, http, router } = await renderWithSyntheticMember();
+    const navigate = spyOn(router, 'navigate');
+    const tag = fixture.nativeElement.querySelector('[data-testid="training-tag"]') as HTMLButtonElement;
+    expect(tag).withContext('the 양육 tag is a button').not.toBeNull();
+
+    tag.click();
+    fixture.detectChanges();
+
+    expect(navigate).not.toHaveBeenCalled();
+    expect(http.match(r => r.url.endsWith('/v1/members/m-1')).length).toBe(1);
   });
 });

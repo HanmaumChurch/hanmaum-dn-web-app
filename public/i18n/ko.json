@@ -53,8 +53,6 @@
     },
     "menu": {
       "aria": "계정 메뉴",
-      "profile": "내 정보",
-      "settings": "설정",
       "logout": "로그아웃"
     }
   },
@@ -483,6 +481,15 @@
     "appLinked": {
       "true": "연결됨",
       "false": "미연결"
+    },
+    "trainingDetails": {
+      "title": "양육 상세",
+      "open": "{{course}} 양육 상세 보기",
+      "openAll": "양육 상세 보기",
+      "loading": "양육 기록을 불러오는 중",
+      "forbidden": "양육 상세를 볼 권한이 없습니다",
+      "error": "양육 기록을 불러오지 못했습니다",
+      "retry": "다시 시도"
     }
   },
   "ministry": {
@@ -519,8 +526,6 @@
       "history": "팀원 히스토리",
       "historyEmpty": "아직 기록이 없습니다",
       "statusActive": "활동",
-      "statusPending": "대기",
-      "review": "검토",
       "roles": {
         "LEADER": "리더",
         "SUB_LEADER": "부리더",
@@ -561,10 +566,7 @@
         "memberUpdateFailed": "팀원 정보 저장에 실패했습니다.",
         "memberRemoved": "팀원 활동이 종료되었습니다.",
         "memberRemoveFailed": "팀원 활동 종료에 실패했습니다.",
-        "historyFailed": "팀원 히스토리를 불러올 수 없습니다.",
-        "approved": "신청을 승인했습니다.",
-        "rejected": "신청을 거절했습니다.",
-        "reviewFailed": "신청을 처리하지 못했습니다."
+        "historyFailed": "팀원 히스토리를 불러올 수 없습니다."
       },
       "addDialog": {
         "header": "팀원 추가",
@@ -606,19 +608,6 @@
         "message": "{{name}}님의 활동을 종료할까요? 종료일이 오늘로 기록됩니다.",
         "accept": "종료",
         "cancel": "취소"
-      },
-      "reviewDialog": {
-        "header": "신청 검토",
-        "applicant": "신청자",
-        "appliedAt": "신청일",
-        "selfIntroduction": "자기소개",
-        "message": "메시지",
-        "messagePlaceholder": "신청자에게 전할 메시지",
-        "messageHint": "거절할 때는 메시지가 필요합니다.",
-        "messageRequired": "거절 사유를 입력해 주세요.",
-        "cancel": "취소",
-        "reject": "거절",
-        "approve": "승인"
       }
     },
     "form": {
@@ -2261,7 +2250,17 @@
     "title": "단기 사역",
     "subtitle": "예정된 단기 사역을 올리고 신청 현황을 확인하세요.",
     "add": "사역 올리기",
-    "listHeading": "예정된 사역",
+    "upcoming": "예정된 사역",
+    "history": "취소된 사역",
+    "historyEmpty": "취소된 사역이 없습니다",
+    "historyHint": "취소된 사역이 여기에 표시됩니다.",
+    "cancelled": "취소됨",
+    "edit": "수정",
+    "editHeader": "사역 수정",
+    "editIntro": "시간은 베를린 시간 기준입니다. 모집 인원은 현재 신청 인원보다 적게 줄일 수 없습니다.",
+    "delete": "사역 취소",
+    "confirmDelete": "‘{{title}}’ 사역을 취소할까요? 신청자 모두에게 알림이 전송되고 사역은 ‘취소된 사역’ 탭으로 이동합니다. 되돌릴 수 없습니다.",
+    "deleteFailed": "사역을 취소하지 못했습니다. 목록을 확인한 후 다시 시도해 주세요.",
     "empty": "예정된 사역이 없습니다",
     "emptyHint": "첫 번째 단기 사역을 올려 보세요.",
     "loadFailed": "목록을 불러오지 못했습니다",
@@ -2274,6 +2273,10 @@
       "back": "목록으로 돌아가기",
       "information": "사역 정보",
       "participants": "참여자",
+      "remove": "참여자 제외",
+      "removeName": "{{name}} 님 제외",
+      "confirmRemove": "{{name}} 님을 참여자 목록에서 제외할까요? 다시 신청할 수 있습니다.",
+      "removeFailed": "참여자를 제외하지 못했습니다. 다시 시도해 주세요.",
       "participantsCount": "참여자 {{count}}/{{capacity}}명",
       "empty": "아직 신청한 사람이 없습니다",
       "emptyHint": "신청하면 여기에 이름이 표시됩니다.",
@@ -2297,6 +2300,7 @@
       "QUALIFICATION_REQUIRED": "자격 필요"
     },
     "toast": {
+      "updated": "사역을 수정했습니다.",
       "created": "단기 사역을 올렸습니다."
     },
     "dialog": {
@@ -2310,7 +2314,7 @@
       "capacityPlaceholder": "12",
       "date": "날짜",
       "time": "시간",
-      "timePlaceholder": "10:00",
+      "timePlaceholder": "HH:mm",
       "location": "장소",
       "contactPerson": "담당자",
       "eligibility": "신청 자격",
@@ -2320,11 +2324,13 @@
       "save": "저장",
       "refreshList": "목록 새로고침",
       "failure": {
+        "unavailable": "이미 시작되었거나 취소 또는 삭제된 사역입니다.",
         "unclear": "저장 결과를 확인하지 못했습니다. 목록을 확인한 뒤 다시 저장해 주세요.",
-        "forbidden": "단기 사역을 올릴 권한이 없습니다.",
+        "forbidden": "단기 사역을 저장할 권한이 없습니다.",
         "invalid": "저장하지 못했습니다. 입력한 값을 확인해 주세요."
       },
       "errors": {
+        "belowRegistrations": "모집 인원은 현재 신청 인원보다 적을 수 없습니다.",
         "titleRequired": "제목을 입력해 주세요.",
         "qualificationTextRequired": "자격 요건을 입력해 주세요.",
         "required": "필수 항목입니다.",
@@ -2332,7 +2338,8 @@
         "capacity": "1 이상의 정수를 입력해 주세요.",
         "server": "입력한 값을 확인해 주세요.",
         "startsAt": {
-          "required": "날짜와 시간을 입력해 주세요.",
+          "dateRequired": "날짜를 선택해 주세요.",
+          "timeRequired": "시간을 입력해 주세요 (예: 10:00).",
           "format": "시간은 HH:mm 형식으로 입력해 주세요.",
           "gap": "서머타임 전환으로 존재하지 않는 시간입니다.",
           "ambiguous": "서머타임 해제로 두 번 있는 시간입니다. 다른 시간을 선택해 주세요.",

@@ -80,6 +80,13 @@ describe('MemberDetailComponent — 교회 정보', () => {
     expect(render({ city: 'Berlin' }).component.address()).toBe('Berlin');
   });
 
+  it('orders the cards 기본 정보, 교회 정보, 사역, 양육 so 양육 sits under 교회 정보', () => {
+    const { el } = render({});
+    const ids = Array.from(el.querySelectorAll('section[data-testid$="-card"]'))
+      .map(s => s.getAttribute('data-testid'));
+    expect(ids).toEqual(['basic-card', 'church-card', 'ministry-card', 'training-card']);
+  });
+
   it('shows the occupation in 기본 정보', () => {
     const { basicCard } = render({ occupation: '개발자' });
     expect(basicCard()).toContain('개발자');

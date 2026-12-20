@@ -2,11 +2,27 @@
   @let view = state();
   <app-page-header
     hasBack
+    alignActionsWithTitle
     [backLabel]="'serve.detail.back' | translate"
     [eyebrow]="'serve.eyebrow' | translate"
     [heading]="view.kind === 'loaded' ? view.detail.title : ('serve.title' | translate)"
     [subtitle]="view.kind === 'loaded' ? startsAt() + ' · ' + view.detail.location : undefined"
-    (back)="goBack()" />
+    (back)="goBack()">
+    <div appActions class="flex flex-wrap gap-[var(--space-8)]">
+      @if (view.kind === 'loaded') {
+        @if (view.detail.cancelled) {
+          <app-badge variant="deleted" [label]="'serve.cancelled' | translate" />
+        } @else if (canWrite() && !view.detail.hasStarted && view.registrations.kind !== 'started') {
+          <p-button size="small" severity="secondary" [text]="true" styleClass="!border-0" icon="pi pi-pencil"
+            [ariaLabel]="'serve.edit' | translate" [title]="'serve.edit' | translate"
+            data-testid="serve-edit" (onClick)="editing.set(true)" />
+          <p-button size="small" severity="danger" [text]="true" styleClass="!border-0" icon="pi pi-trash"
+            [ariaLabel]="'serve.delete' | translate" [title]="'serve.delete' | translate"
+            data-testid="serve-delete" (onClick)="confirming.set(true)" />
+        }
+      }
+    </div>
+  </app-page-header>
 
   @switch (view.kind) {
     @case ('loading') {
@@ -39,6 +55,34 @@
     @case ('loaded') {
       @let detail = view.detail;
       @let registrations = view.registrations;
+      @if (canWrite() && !detail.cancelled && !detail.hasStarted && registrations.kind !== 'started') {
+        <app-serve-opportunity-dialog [opportunity]="detail" [(visible)]="editing"
+          (actionFailed)="actionFailed($event)" (saved)="load()" (refreshList)="load()" />
+        @if (confirming()) {
+          <app-serve-cancel-dialog [opportunity]="detail" (actionFailed)="actionFailed($event)" (closed)="confirming.set(false)" (cancelled)="showHistory()" />
+        }
+      }
+      @if (conflict()) {
+        <p role="alert" class="type-body text-[var(--color-badge-deleted-fg)]">{{ 'serve.dialog.failure.unavailable' | translate }}</p>
+      }
+      @if (selected(); as entry) {
+        <p-dialog [header]="'serve.detail.remove' | translate" [modal]="true" [visible]="true"
+          [draggable]="false" [resizable]="false" [closable]="!removing()" [closeOnEscape]="!removing()"
+          (visibleChange)="!$event && dismissRemoval()" [style]="{ width: 'min(92vw, 400px)' }">
+          <p class="type-body text-ink [overflow-wrap:anywhere]">
+            {{ 'serve.detail.confirmRemove' | translate: { name: entry.name } }}
+          </p>
+          @if (removeFailed()) {
+            <p role="alert" class="type-body-sm text-[var(--color-badge-deleted-fg)]">{{ 'serve.detail.removeFailed' | translate }}</p>
+          }
+          <ng-template #footer>
+            <p-button severity="secondary" [outlined]="true" [label]="'serve.dialog.cancel' | translate"
+              data-testid="serve-dismiss-remove" [disabled]="removing()" (onClick)="dismissRemoval()" />
+            <p-button severity="danger" [label]="'serve.detail.remove' | translate" [loading]="removing()"
+              data-testid="serve-confirm-remove" (onClick)="remove()" />
+          </ng-template>
+        </p-dialog>
+      }
       <div class="grid items-start gap-gutter md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <section
           class="bg-surface border-line-subtle shadow-elevation-sm flex min-w-0 flex-col gap-[var(--space-16)] rounded-[var(--radius-lg)] border p-card"
@@ -122,7 +166,13 @@
                       class="border-line-subtle flex items-center gap-[var(--space-12)] border-b py-[var(--space-12)]"
                       data-testid="serve-participant">
                       <app-avatar decorative [name]="entry.name" />
-                      <span class="type-body text-ink min-w-0">{{ entry.name }}</span>
+                      <span class="type-body text-ink min-w-0 flex-1">{{ entry.name }}</span>
+                      @if (canWrite() && !detail.cancelled) {
+                        <p-button size="small" severity="danger" [text]="true" icon="pi pi-user-minus"
+                          [ariaLabel]="'serve.detail.removeName' | translate: { name: entry.name }"
+                          [title]="'serve.detail.remove' | translate" data-testid="serve-remove"
+                          (onClick)="selected.set(entry)" />
+                      }
                     </li>
                   }
                 </ul>
