@@ -49,6 +49,7 @@ export class EventRsvpDialogComponent {
   readonly visible = model(false);
   /** null opens 추가, an event opens 수정. */
   readonly rsvp = input<EventRsvpDto | null>(null);
+  readonly canChangePublication = computed(() => !this.rsvp()?.isActive || this.roles.canDelete('eventRsvps'));
 
   readonly saved  = output<EventRsvpDto>();
   readonly failed = output<void>();
@@ -162,10 +163,12 @@ export class EventRsvpDialogComponent {
     const windowEnd = endOfDay(v.windowEnd!).toISOString();
 
     const r = this.rsvp();
+    // Omitting an unchanged status also lets editors update inactive events without deactivating them.
+    const publication = r && this.canChangePublication() && isActive !== r.isActive ? { isActive } : {};
     const announcement = this.canLinkAnnouncement() && v.announcementId && v.announcementId !== r?.announcementPublicId
       ? { announcementId: v.announcementId } : {};
     const request$: Observable<EventRsvpDto> = r
-      ? this.service.updateRsvp(r.publicId, { title, description, isActive, windowStart, windowEnd, ...announcement })
+      ? this.service.updateRsvp(r.publicId, { title, description, windowStart, windowEnd, ...publication, ...announcement })
       : this.service
           .createRsvp({ title, description: description || null, isActive, windowStart, windowEnd, ...announcement })
           // A server without #226 ignores `isActive` and opens every new event.

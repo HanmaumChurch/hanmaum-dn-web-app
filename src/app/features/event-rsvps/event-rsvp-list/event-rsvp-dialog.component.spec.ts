@@ -89,6 +89,42 @@ describe('EventRsvpDialogComponent', () => {
     expect(service.updateRsvp).toHaveBeenCalledWith('e1', { isActive: false });
   });
 
+  it('does not send a deactivation after delete permission is revoked', () => {
+    const roles = TestBed.inject(RoleService);
+    roles.setPermissions({ eventRsvps: ['READ', 'UPDATE', 'DELETE'] });
+    service.updateRsvp.and.returnValue(of(RSVP));
+    const c = render(RSVP);
+    c.form.patchValue({ isActive: false });
+    roles.setPermissions({ eventRsvps: ['READ', 'UPDATE'] });
+    expect(c.canChangePublication()).toBeFalse();
+    c.submit();
+    expect('isActive' in service.updateRsvp.calls.mostRecent().args[1]).toBeFalse();
+  });
+
+  it('lets an editor rename an inactive event and explicitly reactivate it', () => {
+    TestBed.inject(RoleService).setPermissions({ eventRsvps: ['READ', 'UPDATE'] });
+    service.updateRsvp.and.returnValue(of(RSVP));
+    const c = render({ ...RSVP, isActive: false });
+    c.form.patchValue({ title: 'Updated' });
+    c.submit();
+    const update = service.updateRsvp.calls.mostRecent().args[1];
+    expect(update.title).toBe('Updated');
+    expect('isActive' in update).toBeFalse();
+    expect(c.canChangePublication()).toBeTrue();
+    c.form.patchValue({ isActive: true });
+    c.submit();
+    expect(service.updateRsvp.calls.mostRecent().args[1].isActive).toBeTrue();
+  });
+
+  it('sends an explicit deactivation with delete permission', () => {
+    TestBed.inject(RoleService).setPermissions({ eventRsvps: ['READ', 'UPDATE', 'DELETE'] });
+    service.updateRsvp.and.returnValue(of({ ...RSVP, isActive: false }));
+    const c = render(RSVP);
+    c.form.patchValue({ isActive: false });
+    c.submit();
+    expect(service.updateRsvp.calls.mostRecent().args[1].isActive).toBeFalse();
+  });
+
   it('edits without touching the linked announcement', () => {
     service.updateRsvp.and.returnValue(of(RSVP));
     const c = render(RSVP);

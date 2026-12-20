@@ -54,10 +54,12 @@
             appendTo="body"
             class="min-w-0 flex-1"
             data-testid="event-status" />
-          <span class="flex items-center gap-[var(--space-8)]">
-            <p-checkbox inputId="event-active" formControlName="isActive" [binary]="true" />
-            <label for="event-active" class="type-body text-ink-strong whitespace-nowrap">{{ 'events.dialog.publishNow' | translate }}</label>
-          </span>
+          @if (canChangePublication()) {
+            <span class="flex items-center gap-[var(--space-8)]">
+              <p-checkbox inputId="event-active" formControlName="isActive" [binary]="true" />
+              <label for="event-active" class="type-body text-ink-strong whitespace-nowrap">{{ 'events.dialog.publishNow' | translate }}</label>
+            </span>
+          }
         </div>
       </div>
     </div>
