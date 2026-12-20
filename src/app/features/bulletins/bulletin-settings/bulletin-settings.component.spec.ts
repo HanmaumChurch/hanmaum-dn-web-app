@@ -44,7 +44,7 @@ describe('BulletinSettingsComponent — 주보 설정 (#194)', () => {
         provideNoopAnimations(),
         provideTranslateService({ fallbackLang: 'ko' }),
         { provide: BulletinsService, useValue: service },
-        { provide: RoleService, useValue: { canWrite: () => options.canWrite ?? true, hasAnyRole: () => true, isAdmin: () => true } },
+        { provide: RoleService, useValue: { canCreate: () => options.canWrite ?? true, canDelete: () => options.canWrite ?? true, canWrite: () => options.canWrite ?? true, hasAnyRole: () => true, isAdmin: () => true } },
       ],
     });
     const fixture = TestBed.createComponent(BulletinSettingsComponent);

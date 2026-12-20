@@ -10,6 +10,8 @@ export interface MinistrySummary {
 }
 
 export interface Ministry {
+  canManageMembers?: boolean;
+  canReviewApplications?: boolean;
   publicId: string;
   title: string;
   subtitle: string;
@@ -68,7 +70,7 @@ export interface UpdateMinistryRequest {
   schedules: MinistrySchedule[];
   contacts: MinistryContact[];
   imageUrl: string;
-  isActive: boolean;
+  isActive?: boolean;
 }
 
 /** Lightweight 맴버 entry for the add-member picker (`GET /v1/members/names`). */

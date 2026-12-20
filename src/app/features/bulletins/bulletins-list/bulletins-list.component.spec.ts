@@ -62,7 +62,7 @@ describe('BulletinsListComponent — 주보 목록 (#36)', () => {
         provideNoopAnimations(),
         provideTranslateService({ fallbackLang: 'ko' }),
         { provide: BulletinsService, useValue: service },
-        { provide: RoleService, useValue: { canWrite: () => options.canWrite ?? true, hasAnyRole: () => true, isAdmin: () => true } },
+        { provide: RoleService, useValue: { canCreate: () => options.canWrite ?? true, canDelete: () => options.canWrite ?? true, canWrite: () => options.canWrite ?? true, hasAnyRole: () => true, isAdmin: () => true } },
       ],
     });
     const fixture = TestBed.createComponent(BulletinsListComponent);

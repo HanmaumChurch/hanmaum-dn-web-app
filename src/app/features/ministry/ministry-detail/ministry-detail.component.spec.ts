@@ -37,7 +37,7 @@ const KO = {
 };
 
 const MINISTRY = {
-  publicId: 'min-1', title: '찬양팀', subtitle: '주일 예배 찬양', isActive: true,
+  canManageMembers: true, canReviewApplications: true, publicId: 'min-1', title: '찬양팀', subtitle: '주일 예배 찬양', isActive: true,
 } as unknown as Ministry;
 
 const MEMBERS = [
@@ -79,7 +79,7 @@ describe('MinistryDetailComponent', () => {
         { provide: MinistryService, useValue: service },
         { provide: MinistryAssignmentService, useValue: assignments },
         { provide: BreakpointService, useValue: { isPhone } },
-        { provide: RoleService, useValue: { canWrite: () => canWrite } },
+        { provide: RoleService, useValue: { canRead: () => canWrite, canDelete: () => canWrite, canWrite: () => canWrite } },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ publicId: 'min-1' }) } } },
       ],
     });
@@ -220,6 +220,20 @@ describe('MinistryDetailComponent', () => {
     expect(c.moreItems()).toEqual([]);
   });
 
+  it('limits a ministry editor to content without roster management or archive permissions', () => {
+    service.getMinistry.and.returnValue(of({ ...MINISTRY, canManageMembers: false, canReviewApplications: false }));
+    const grants = TestBed.inject(RoleService);
+    spyOn(grants, 'canRead').and.returnValue(false);
+    spyOn(grants, 'canDelete').and.returnValue(false);
+    const fixture = render();
+    expect(fixture.componentInstance.canWrite()).toBeTrue();
+    expect(fixture.componentInstance.moreItems()).toEqual([]);
+    expect(service.getMemberHistory).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.querySelector('[data-testid="history-card"]')).toBeNull();
+    fixture.componentInstance.openAddMember();
+    expect(fixture.componentInstance.addDialogVisible()).toBeFalse();
+  });
+
   it('shows a viewer the members without 관리, 팀원 추가, 수정 or 더보기 (#213)', () => {
     canWrite = false;
     const fixture = render();
@@ -327,7 +341,7 @@ describe('MinistryDetailComponent — requests (HDT-64)', () => {
           ]),
         },
         { provide: BreakpointService, useValue: { isPhone: signal(false) } },
-        { provide: RoleService, useValue: { canWrite: () => true } },
+        { provide: RoleService, useValue: { canRead: () => true, canDelete: () => true, canWrite: () => true } },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ publicId: 'min-1' }) } } },
       ],
     });

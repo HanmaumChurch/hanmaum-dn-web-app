@@ -65,6 +65,8 @@ export class ServeOpportunitiesListComponent implements OnInit {
   private readonly translate  = inject(TranslateService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly roles      = inject(RoleService);
+  protected readonly canCreate = computed(() => this.roles.canCreate('serveOpportunities'));
+  protected readonly mayDelete = computed(() => this.roles.canDelete('serveOpportunities'));
   private readonly lang       = injectAppLang();
 
   protected readonly canWrite = computed(() => this.roles.canWrite('serveOpportunities'));
@@ -200,6 +202,7 @@ export class ServeOpportunitiesListComponent implements OnInit {
   }
 
   openAdd(): void {
+    if (!this.canCreate()) return;
     this.editing.set(undefined);
     this.dialogVisible.set(true);
   }

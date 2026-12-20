@@ -15,7 +15,7 @@
         { value: 'history', label: 'serve.history' | translate }
       ]"
       [value]="tab()" (valueChange)="selectTab($event)" />
-    @if (canWrite()) {
+    @if (canCreate()) {
       <p-button
         size="small"
         class="shrink-0 max-sm:[&_.p-button-label]:hidden"
@@ -55,7 +55,7 @@
         <app-empty-state
           [heading]="(history ? 'serve.historyEmpty' : 'serve.empty') | translate"
           [description]="(history ? 'serve.historyHint' : 'serve.emptyHint') | translate"
-          [actionLabel]="!history && canWrite() ? ('serve.add' | translate) : undefined"
+          [actionLabel]="!history && canCreate() ? ('serve.add' | translate) : undefined"
           actionIcon="pi pi-plus"
           data-testid="serve-empty"
           (action)="openAdd()" />
@@ -79,9 +79,11 @@
                     [ariaLabel]="('serve.edit' | translate) + ' ' + row.title" [title]="'serve.edit' | translate"
                     [loading]="fetching() === row.publicId" [disabled]="!!fetching()"
                     data-testid="serve-row-edit" (onClick)="openEdit(row)" />
-                  <p-button size="small" severity="danger" [text]="true" styleClass="!border-0" icon="pi pi-trash"
-                    [ariaLabel]="('serve.delete' | translate) + ' ' + row.title" [title]="'serve.delete' | translate"
-                    [disabled]="!!fetching()" data-testid="serve-row-delete" (onClick)="cancelling.set(row)" />
+                  @if (mayDelete()) {
+                    <p-button size="small" severity="danger" [text]="true" styleClass="!border-0" icon="pi pi-trash"
+                      [ariaLabel]="('serve.delete' | translate) + ' ' + row.title" [title]="'serve.delete' | translate"
+                      [disabled]="!!fetching()" data-testid="serve-row-delete" (onClick)="cancelling.set(row)" />
+                  }
                 </div>
               }
               <span class="type-body-sm text-ink col-start-1" data-testid="serve-row-date">{{ row.startsAt }}</span>
@@ -104,13 +106,15 @@
   }
 </div>
 
-<app-serve-opportunity-dialog
-  [opportunity]="editing()"
-  [(visible)]="dialogVisible"
-  (saved)="onSaved()"
-  (refreshList)="load()" />
+@if (editing() ? canWrite() : canCreate()) {
+  <app-serve-opportunity-dialog
+    [opportunity]="editing()"
+    [(visible)]="dialogVisible"
+    (saved)="onSaved()"
+    (refreshList)="load()" />
+}
 
-@if (canWrite() && !history && cancelling(); as row) {
+@if (mayDelete() && !history && cancelling(); as row) {
   <app-serve-cancel-dialog [opportunity]="row" (closed)="cancelling.set(null)"
     (cancelled)="cancelling.set(null); selectTab('history')" />
 }

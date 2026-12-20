@@ -14,7 +14,9 @@ export class ServeOpportunitiesService {
   private readonly api = inject(ApiService);
 
   getOpportunities(): Observable<ServeOpportunitySummary[]> {
-    return this.api.get<ServeOpportunitySummary[]>('/v1/serve/opportunities');
+    return this.api.get<ServeOpportunitySummary[]>('/v1/serve/opportunities/admin').pipe(
+      map(items => items.filter(item => !item.cancelled)),
+    );
   }
 
   getHistory(): Observable<ServeOpportunitySummary[]> {
@@ -32,7 +34,7 @@ export class ServeOpportunitiesService {
   }
 
   getOpportunity(publicId: string): Observable<ServeOpportunityDetail> {
-    return this.api.get<ServeOpportunityDetail>(`/v1/serve/opportunities/${publicId}`);
+    return this.api.get<ServeOpportunityDetail>(`/v1/serve/opportunities/admin/${publicId}`);
   }
 
   getRegistrations(publicId: string): Observable<ServeRegistration[]> {

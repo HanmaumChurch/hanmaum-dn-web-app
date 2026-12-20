@@ -1,12 +1,13 @@
-import { CanActivateFn } from '@angular/router';
 import { inject } from '@angular/core';
+import { CanActivateFn } from '@angular/router';
 import { AuthService } from '../services/auth.service';
+import { TabPermissionsService } from '../services/tab-permissions.service';
 
-/**
- * Lets a logged-in user through. A session started on a public page (#42)
- * has no login yet; navigating inward starts it here.
- */
-export const authGuard: CanActivateFn = () => {
+/** Resolve server grants before the shell checks web access, including on deep links. */
+export const authGuard: CanActivateFn = async () => {
   const auth = inject(AuthService);
-  return auth.isAuthenticated() || auth.ensureLogin();
+  const permissions = inject(TabPermissionsService);
+  if (!await auth.ensureLogin()) return false;
+  await permissions.load();
+  return true;
 };

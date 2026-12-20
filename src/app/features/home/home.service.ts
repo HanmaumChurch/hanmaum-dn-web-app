@@ -138,7 +138,7 @@ export class HomeService {
         }
         return forkJoin(
           sundays.map(date =>
-            this.attendance.getGroupCounts({ definitionId: sundayService.publicId, date }),
+            this.attendance.getHomeGroupCounts({ definitionId: sundayService.publicId, date }),
           ),
         ).pipe(map(counts => buildAttendanceRows(roster, counts, sundays.length)));
       }),
@@ -207,7 +207,7 @@ export class HomeService {
           return of({ date: null, response: null });
         }
         return this.attendance
-          .getGroupCounts({ definitionId: sundayService.publicId, date })
+          .getHomeGroupCounts({ definitionId: sundayService.publicId, date })
           .pipe(map(response => ({ date, response })));
       }),
     );

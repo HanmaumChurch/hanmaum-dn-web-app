@@ -74,7 +74,10 @@ export class MinistryDetailComponent implements OnInit {
 
   readonly isPhone = inject(BreakpointService).isPhone;
 
-  /** 총괄팀 viewers read the members and the history; every edit and deactivate stays absent (#213). */
+  readonly canAddMember = computed(() => this.canWrite() && this.ministry()?.canReviewApplications === true);
+  readonly canManage = computed(() => this.canWrite() && this.canDelete() && this.ministry()?.canManageMembers === true);
+  readonly canSeeHistory = computed(() => this.roles.canRead('archive'));
+  readonly canDelete = computed(() => this.roles.canDelete('ministry'));
   readonly canWrite = computed(() => this.roles.canWrite('ministry'));
 
   readonly ministry         = signal<Ministry | null>(null);
@@ -114,7 +117,7 @@ export class MinistryDetailComponent implements OnInit {
       { type: 'date', header: t('startDate') },
       { type: 'custom', key: 'note', header: t('note'), sortKey: 'cells.note' },
     ];
-    if (this.canWrite()) columns.push({ type: 'custom', key: 'manage', header: t('actions') });
+    if (this.canManage()) columns.push({ type: 'custom', key: 'manage', header: t('actions') });
     return columns;
   });
 
@@ -161,7 +164,7 @@ export class MinistryDetailComponent implements OnInit {
 
   readonly moreItems = computed<MenuItem[]>(() => {
     this.lang();
-    if (!this.canWrite() || !this.ministry()?.isActive) return [];
+    if (!this.canDelete() || !this.ministry()?.isActive) return [];
     return [{
       label: this.translate.instant('ministry.detail.deactivate') as string,
       icon: 'pi pi-ban',
@@ -180,7 +183,10 @@ export class MinistryDetailComponent implements OnInit {
     this.ministryService.getMinistry(this.publicId)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: m => { this.ministry.set(m); this.loading.set(false); },
+        next: m => {
+          this.ministry.set(m);
+          this.loading.set(false);
+        },
         error: () => {
           this.loading.set(false);
           this.toastError('ministry.detail.toast.loadFailed');
@@ -202,6 +208,7 @@ export class MinistryDetailComponent implements OnInit {
   }
 
   loadHistory(): void {
+    if (!this.canSeeHistory()) return;
     this.historyLoading.set(true);
     this.ministryService.getMemberHistory(this.publicId)
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -239,7 +246,7 @@ export class MinistryDetailComponent implements OnInit {
   }
 
   openAddMember(): void {
-    if (!this.canWrite()) return;
+    if (!this.canAddMember()) return;
     this.addDialogVisible.set(true);
   }
 
@@ -247,7 +254,7 @@ export class MinistryDetailComponent implements OnInit {
   onMemberAdded(): void { this.loadMembersAndHistory(); }
 
   openEditMember(publicId: string): void {
-    if (!this.canWrite()) return;
+    if (!this.canManage()) return;
     this.editingMember.set(this.activeMembers().find(m => m.publicId === publicId) ?? null);
     this.editDialogVisible.set(true);
   }
@@ -260,7 +267,7 @@ export class MinistryDetailComponent implements OnInit {
   onMemberEditFailed(): void { this.toastError('ministry.detail.toast.memberUpdateFailed'); }
 
   confirmRemoveMember(publicId: string): void {
-    if (!this.canWrite()) return;
+    if (!this.canManage()) return;
     const member = this.activeMembers().find(m => m.publicId === publicId);
     if (!member) return;
     const t = (key: string) => this.translate.instant(`ministry.detail.removeDialog.${key}`) as string;
@@ -278,7 +285,7 @@ export class MinistryDetailComponent implements OnInit {
   toggleMore(event: Event): void { this.moreMenu()?.toggle(event); }
 
   confirmDeactivate(event: Event): void {
-    if (!this.canWrite()) return;
+    if (!this.canDelete()) return;
     const t = (key: string) => this.translate.instant(`ministry.detail.deactivateDialog.${key}`) as string;
     this.confirmService.confirm({
       target: event.target as EventTarget,
@@ -297,6 +304,7 @@ export class MinistryDetailComponent implements OnInit {
 
   /** Ends the assignment today; the member leaves the active list. */
   private removeMember(memberPublicId: string): void {
+    if (!this.canManage()) return;
     this.assignments.endAssignment(memberPublicId, this.publicId, localDateToIso(new Date())!)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -315,6 +323,7 @@ export class MinistryDetailComponent implements OnInit {
   }
 
   private deactivate(): void {
+    if (!this.canDelete()) return;
     this.ministryService.deactivateMinistry(this.publicId)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({

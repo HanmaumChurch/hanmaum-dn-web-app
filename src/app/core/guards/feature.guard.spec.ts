@@ -1,3 +1,5 @@
+import { DASHBOARD_TABS } from '../navigation/feature-access';
+import { RoleService } from '../services/role.service';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree, provideRouter } from '@angular/router';
 import { AuthService } from '../services/auth.service';
@@ -8,12 +10,23 @@ describe('featureGuard', () => {
     roles: string[],
     feature: Parameters<typeof featureGuard>[0],
     mode: Parameters<typeof featureGuard>[1] = 'read',
+    actions: string[] = [],
   ) {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     TestBed.inject(AuthService).roles.set(roles);
+    TestBed.inject(RoleService).setPermissions({ [feature]: actions });
     return TestBed.runInInjectionContext(() =>
       featureGuard(feature, mode)({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot),
     );
+  }
+
+  for (const tab of DASHBOARD_TABS) {
+    it(`rejects direct ${tab} access without a server grant even with an admin token`, () => {
+      expect(run(['admin'], tab) instanceof UrlTree).toBeTrue();
+    });
+    it(`accepts a direct ${tab} link with a read grant`, () => {
+      expect(run([], tab, 'read', ['READ'])).toBeTrue();
+    });
   }
 
   it('lets a granted role through', () => {
@@ -31,16 +44,28 @@ describe('featureGuard', () => {
   });
 
   it('lets a read-only role read', () => {
-    expect(run(['general_operations_viewer'], 'attendance')).toBeTrue();
+    expect(run(['general_operations_viewer'], 'serveOpportunities', 'read', ['READ'])).toBeTrue();
   });
 
   it('sends a read-only role on a write route to /forbidden', () => {
-    const result = run(['general_operations_viewer'], 'attendance', 'write');
+    const result = run(['general_operations_viewer'], 'serveOpportunities', 'write', ['READ']);
     expect(TestBed.inject(Router).serializeUrl(result as UrlTree)).toBe('/forbidden');
   });
 
   it('lets a write role through a write route', () => {
-    expect(run(['note_taker'], 'announcements', 'write')).toBeTrue();
+    expect(run(['general_operations_editor'], 'eventRsvps', 'write', ['READ', 'UPDATE'])).toBeTrue();
+  });
+
+  it('denies attendance even to an operations editor', () => {
+    expect(run(['general_operations_editor'], 'attendance') instanceof UrlTree).toBeTrue();
+  });
+
+  it('checks create separately from update on direct ministry links', () => {
+    expect(run(['admin'], 'ministry', 'create', ['READ', 'UPDATE']) instanceof UrlTree).toBeTrue();
+  });
+
+  it('allows creation through the server grant without a local role', () => {
+    expect(run([], 'ministry', 'create', ['READ', 'CREATE'])).toBeTrue();
   });
 
   it('lets a pastor write every screen', () => {
