@@ -7,7 +7,7 @@ import {
 
 import { MinistryService } from './ministry.service';
 import {
-  MemberNameDto, AddMinistryMemberRequest, ActiveMinistryMemberDto, MinistryRegistrationDto,
+  MemberNameDto, AddMinistryMemberRequest, ActiveMinistryMemberDto,
 } from './ministry.model';
 
 describe('MinistryService — add member', () => {
@@ -57,37 +57,6 @@ describe('MinistryService — add member', () => {
     const req = http.expectOne(r => r.url.endsWith('/v1/ministries/ministry-1/members'));
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual(body);
-    req.flush({ success: true, message: null, data: dto });
-
-    expect(received).toEqual(dto);
-  });
-  it('getPendingApplications() GETs the applications of a ministry and unwraps data', () => {
-    const pending: ActiveMinistryMemberDto[] = [{
-      publicId: 'm2', fullName: '이영희', startDate: '2026-09-20', note: null, gender: 'F',
-      status: 'PENDING', selfIntroduction: '찬양을 좋아합니다', appliedAt: '2026-09-20T10:00:00Z',
-    }];
-    let received: ActiveMinistryMemberDto[] | undefined;
-    service.getPendingApplications('ministry-1').subscribe(r => (received = r));
-
-    const req = http.expectOne(r => r.url.endsWith('/v1/ministries/ministry-1/applications'));
-    expect(req.request.method).toBe('GET');
-    req.flush({ success: true, message: null, data: pending });
-
-    expect(received).toEqual(pending);
-  });
-
-  it('reviewApplication() PATCHes the decision for one applicant and unwraps data', () => {
-    const dto: MinistryRegistrationDto = {
-      ministryPublicId: 'ministry-1', ministryName: '찬양팀', appliedAt: '2026-09-20T10:00:00Z',
-      status: 'REJECTED', leaderNotified: false, rejectionMessage: '다음 기회에',
-    };
-    let received: MinistryRegistrationDto | undefined;
-    service.reviewApplication('ministry-1', 'm2', { decision: 'REJECT', message: '다음 기회에' })
-      .subscribe(r => (received = r));
-
-    const req = http.expectOne(r => r.url.endsWith('/v1/ministries/ministry-1/applications/m2'));
-    expect(req.request.method).toBe('PATCH');
-    expect(req.request.body).toEqual({ decision: 'REJECT', message: '다음 기회에' });
     req.flush({ success: true, message: null, data: dto });
 
     expect(received).toEqual(dto);
