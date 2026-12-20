@@ -39,7 +39,7 @@
       class="bg-surface border-line-subtle shadow-elevation-sm flex flex-col gap-[var(--space-12)] rounded-[var(--radius-lg)] border p-card"
       data-testid="members-card">
       <app-section-header [heading]="'ministry.detail.members' | translate">
-        @if (canReview()) {
+        @if (canAddMember()) {
           <p-button
             appActions
             icon="pi pi-plus"
@@ -61,7 +61,7 @@
         } @else {
           <div class="flex flex-col gap-[var(--space-8)]">
             @for (r of records(); track r.id) {
-              <app-list-card [record]="r" [selectable]="isPending(r.id) ? canReview() : canManage()" (selected)="openMember($event.id)" />
+              <app-list-card [record]="r" [selectable]="canManage()" (selected)="openEditMember($event.id)" />
             }
           </div>
         }
@@ -82,16 +82,9 @@
               [tooltipDisabled]="!note"
               tooltipPosition="top">{{ note || '—' }}</span>
           </ng-template>
-          <!-- 대기: 검토. 활동: ✎ and 🗑 exactly like the table's own actions cell. -->
+          <!-- ✎ and 🗑 exactly like the table's own actions cell. -->
           <ng-template appDataCell="manage" let-record>
-            @if (isPending(record.id) && canReview()) {
-              <p-button
-                size="small"
-                icon="pi pi-inbox"
-                [label]="'ministry.detail.review' | translate"
-                [attr.data-testid]="'review-' + record.id"
-                (onClick)="openReview(record.id)" />
-            } @else if (canManage()) {
+            @if (canManage()) {
               <span class="flex items-center gap-[var(--space-8)]">
                 <button
                   class="text-ink-muted hover:bg-surface-subtle flex size-[28px] items-center justify-center rounded-[var(--radius-md)] focus-visible:[outline:2px_solid_var(--color-focus)]"
@@ -155,7 +148,7 @@
       </section>
     }
 
-    @if (canReview()) {
+    @if (canAddMember()) {
       <app-ministry-add-member-dialog
         [(visible)]="addDialogVisible"
         [ministryPublicId]="ministry()!.publicId"
@@ -169,15 +162,6 @@
         [member]="editingMember()"
         (saved)="onMemberEdited()"
         (failed)="onMemberEditFailed()" />
-    }
-
-    @if (canReview()) {
-      <app-ministry-application-review-dialog
-        [(visible)]="reviewDialogVisible"
-        [ministryPublicId]="ministry()!.publicId"
-        [applicant]="reviewingApplicant()"
-        (reviewed)="onApplicationReviewed($event)"
-        (failed)="onApplicationReviewFailed()" />
     }
   } @else {
     <app-empty-state
