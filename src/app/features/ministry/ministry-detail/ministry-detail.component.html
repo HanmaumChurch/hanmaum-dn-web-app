@@ -61,7 +61,7 @@
         } @else {
           <div class="flex flex-col gap-[var(--space-8)]">
             @for (r of records(); track r.id) {
-              <app-list-card [record]="r" [selectable]="canWrite()" (selected)="openMember($event.id)" />
+              <app-list-card [record]="r" [selectable]="canWrite()" (selected)="openEditMember($event.id)" />
             }
           </div>
         }
@@ -82,35 +82,26 @@
               [tooltipDisabled]="!note"
               tooltipPosition="top">{{ note || '—' }}</span>
           </ng-template>
-          <!-- 대기: 검토. 활동: ✎ and 🗑 exactly like the table's own actions cell. -->
+          <!-- ✎ and 🗑 exactly like the table's own actions cell. -->
           <ng-template appDataCell="manage" let-record>
-            @if (isPending(record.id)) {
-              <p-button
-                size="small"
-                icon="pi pi-inbox"
-                [label]="'ministry.detail.review' | translate"
-                [attr.data-testid]="'review-' + record.id"
-                (onClick)="openReview(record.id)" />
-            } @else {
-              <span class="flex items-center gap-[var(--space-8)]">
-                <button
-                  class="text-ink-muted hover:bg-surface-subtle flex size-[28px] items-center justify-center rounded-[var(--radius-md)] focus-visible:[outline:2px_solid_var(--color-focus)]"
-                  type="button"
-                  [pTooltip]="'ministry.detail.editMember' | translate"
-                  [attr.aria-label]="'ministry.detail.editMember' | translate"
-                  (click)="openEditMember(record.id)">
-                  <i class="pi pi-pencil text-[16px]" aria-hidden="true"></i>
-                </button>
-                <button
-                  class="text-ink-muted hover:bg-surface-subtle flex size-[28px] items-center justify-center rounded-[var(--radius-md)] focus-visible:[outline:2px_solid_var(--color-focus)]"
-                  type="button"
-                  [pTooltip]="'ministry.detail.removeMember' | translate"
-                  [attr.aria-label]="'ministry.detail.removeMember' | translate"
-                  (click)="confirmRemoveMember(record.id)">
-                  <i class="pi pi-trash text-[16px]" aria-hidden="true"></i>
-                </button>
-              </span>
-            }
+            <span class="flex items-center gap-[var(--space-8)]">
+              <button
+                class="text-ink-muted hover:bg-surface-subtle flex size-[28px] items-center justify-center rounded-[var(--radius-md)] focus-visible:[outline:2px_solid_var(--color-focus)]"
+                type="button"
+                [pTooltip]="'ministry.detail.editMember' | translate"
+                [attr.aria-label]="'ministry.detail.editMember' | translate"
+                (click)="openEditMember(record.id)">
+                <i class="pi pi-pencil text-[16px]" aria-hidden="true"></i>
+              </button>
+              <button
+                class="text-ink-muted hover:bg-surface-subtle flex size-[28px] items-center justify-center rounded-[var(--radius-md)] focus-visible:[outline:2px_solid_var(--color-focus)]"
+                type="button"
+                [pTooltip]="'ministry.detail.removeMember' | translate"
+                [attr.aria-label]="'ministry.detail.removeMember' | translate"
+                (click)="confirmRemoveMember(record.id)">
+                <i class="pi pi-trash text-[16px]" aria-hidden="true"></i>
+              </button>
+            </span>
           </ng-template>
         </app-data-table>
       }
@@ -164,13 +155,6 @@
       [member]="editingMember()"
       (saved)="onMemberEdited()"
       (failed)="onMemberEditFailed()" />
-
-    <app-ministry-application-review-dialog
-      [(visible)]="reviewDialogVisible"
-      [ministryPublicId]="ministry()!.publicId"
-      [applicant]="reviewingApplicant()"
-      (reviewed)="onApplicationReviewed($event)"
-      (failed)="onApplicationReviewFailed()" />
   } @else {
     <app-empty-state
       variant="error"
