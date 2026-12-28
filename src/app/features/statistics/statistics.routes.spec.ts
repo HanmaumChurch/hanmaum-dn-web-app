@@ -1,3 +1,4 @@
+import { RoleService } from '../../core/services/role.service';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
@@ -44,6 +45,7 @@ describe('STATISTICS_ROUTES (#277)', () => {
       ],
     });
     TestBed.inject(AuthService).roles.set(roles);
+    TestBed.inject(RoleService).setPermissions({ analytics: roles.some(r => ['admin', 'pastor'].includes(r.toLowerCase())) ? ['READ', 'UPDATE'] : [] });
   }
 
   const current = (harness: RouterTestingHarness) =>

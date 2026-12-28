@@ -33,12 +33,14 @@ describe('EventRsvpListComponent', () => {
   let service: jasmine.SpyObj<EventRsvpService>;
   let isPhone: ReturnType<typeof signal<boolean>>;
   let canWrite: boolean;
+  let fullAccess: boolean;
 
   beforeEach(() => {
     service = jasmine.createSpyObj<EventRsvpService>('EventRsvpService', ['getRsvps', 'createRsvp', 'updateRsvp']);
     service.getRsvps.and.returnValue(of(RSVPS));
     isPhone = signal(false);
     canWrite = true;
+    fullAccess = true;
     TestBed.configureTestingModule({
       imports: [EventRsvpListComponent],
       providers: [
@@ -47,7 +49,7 @@ describe('EventRsvpListComponent', () => {
         provideTranslateService({ fallbackLang: 'ko' }),
         { provide: EventRsvpService, useValue: service },
         { provide: BreakpointService, useValue: { isPhone } },
-        { provide: RoleService, useValue: { canWrite: () => canWrite } },
+        { provide: RoleService, useValue: { canRead: () => false, canCreate: () => fullAccess, canWrite: () => canWrite } },
       ],
     });
     const translate = TestBed.inject(TranslateService);
@@ -103,14 +105,28 @@ describe('EventRsvpListComponent', () => {
     expect(el.querySelector('app-data-table')).toBeNull();
   });
 
-  it('shows 새 이벤트 and 수정 to an editor', () => {
+  it('shows 새 이벤트 and 수정 to an admin', () => {
     const el: HTMLElement = render().nativeElement;
     expect(el.querySelector('[data-testid="add-event"]')).not.toBeNull();
     expect(el.querySelector('[data-testid="edit-open"]')).not.toBeNull();
   });
 
+  it('lets an operations editor edit existing events only', () => {
+    fullAccess = false;
+    const fixture = render();
+    const c = fixture.componentInstance;
+    expect(fixture.nativeElement.querySelector('[data-testid="add-event"]')).toBeNull();
+    c.openAdd();
+    c.openEdit('missing');
+    expect(c.dialogVisible()).toBeFalse();
+    c.openEdit('past');
+    expect(c.dialogVisible()).toBeTrue();
+    expect(c.editing()?.publicId).toBe('past');
+  });
+
   it('keeps 참석자 but hides 새 이벤트 and 수정 from a viewer (#213)', () => {
     canWrite = false;
+    fullAccess = false;
     const fixture = render();
     const el: HTMLElement = fixture.nativeElement;
     expect(el.querySelector('[data-testid="add-event"]')).toBeNull();

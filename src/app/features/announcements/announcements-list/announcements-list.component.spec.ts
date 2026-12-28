@@ -1,3 +1,5 @@
+import { RoleService } from '../../../core/services/role.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { TranslateService, provideTranslateService } from '@ngx-translate/core';
@@ -48,6 +50,8 @@ describe('AnnouncementsListComponent', () => {
         { provide: ActivatedRoute, useFactory: () => ({ snapshot: { queryParamMap: convertToParamMap(focus ? { focus } : {}) } }) },
       ],
     });
+    TestBed.inject(AuthService).roles.set(['admin']);
+    TestBed.inject(RoleService).setPermissions({ announcements: ['READ', 'CREATE', 'UPDATE', 'DELETE'] });
     const translate = TestBed.inject(TranslateService);
     translate.setTranslation('ko', KO);
     translate.use('ko');
@@ -103,6 +107,17 @@ describe('AnnouncementsListComponent', () => {
     expect(c.dialogVisible()).toBeTrue();
     c.openEdit('a3');
     expect(c.editing()).toBe(ITEMS[2]);
+  });
+
+  it('allows a leader to create but never edit through a focus link', () => {
+    TestBed.inject(AuthService).roles.set(['group_leader']);
+    TestBed.inject(RoleService).setPermissions({ announcements: ['READ', 'CREATE'] });
+    focus = 'a1';
+    const c = render().componentInstance;
+    expect(c.dialogVisible()).toBeFalse();
+    c.openAdd();
+    expect(c.dialogVisible()).toBeTrue();
+    expect(c.editing()).toBeNull();
   });
 
   it('opens ?focus=<id> for editing', () => {

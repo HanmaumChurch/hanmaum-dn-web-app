@@ -39,7 +39,7 @@
       class="bg-surface border-line-subtle shadow-elevation-sm flex flex-col gap-[var(--space-12)] rounded-[var(--radius-lg)] border p-card"
       data-testid="members-card">
       <app-section-header [heading]="'ministry.detail.members' | translate">
-        @if (canWrite()) {
+        @if (canAddMember()) {
           <p-button
             appActions
             icon="pi pi-plus"
@@ -61,7 +61,7 @@
         } @else {
           <div class="flex flex-col gap-[var(--space-8)]">
             @for (r of records(); track r.id) {
-              <app-list-card [record]="r" [selectable]="canWrite()" (selected)="openEditMember($event.id)" />
+              <app-list-card [record]="r" [selectable]="canManage()" (selected)="openEditMember($event.id)" />
             }
           </div>
         }
@@ -84,77 +84,85 @@
           </ng-template>
           <!-- ✎ and 🗑 exactly like the table's own actions cell. -->
           <ng-template appDataCell="manage" let-record>
-            <span class="flex items-center gap-[var(--space-8)]">
-              <button
-                class="text-ink-muted hover:bg-surface-subtle flex size-[28px] items-center justify-center rounded-[var(--radius-md)] focus-visible:[outline:2px_solid_var(--color-focus)]"
-                type="button"
-                [pTooltip]="'ministry.detail.editMember' | translate"
-                [attr.aria-label]="'ministry.detail.editMember' | translate"
-                (click)="openEditMember(record.id)">
-                <i class="pi pi-pencil text-[16px]" aria-hidden="true"></i>
-              </button>
-              <button
-                class="text-ink-muted hover:bg-surface-subtle flex size-[28px] items-center justify-center rounded-[var(--radius-md)] focus-visible:[outline:2px_solid_var(--color-focus)]"
-                type="button"
-                [pTooltip]="'ministry.detail.removeMember' | translate"
-                [attr.aria-label]="'ministry.detail.removeMember' | translate"
-                (click)="confirmRemoveMember(record.id)">
-                <i class="pi pi-trash text-[16px]" aria-hidden="true"></i>
-              </button>
-            </span>
-          </ng-template>
-        </app-data-table>
-      }
-    </section>
-
-    <section
-      class="bg-surface border-line-subtle shadow-elevation-sm flex flex-col gap-[var(--space-12)] rounded-[var(--radius-lg)] border p-card"
-      data-testid="history-card">
-      <app-section-header [heading]="'ministry.detail.history' | translate" />
-
-      @if (isPhone()) {
-        @if (historyLoading()) {
-          <app-skeleton variant="card" />
-        } @else if (historyRecords().length === 0) {
-          <app-empty-state [heading]="'ministry.detail.historyEmpty' | translate" />
-        } @else {
-          <div class="flex flex-col gap-[var(--space-8)]">
-            @for (r of historyRecords(); track r.id) {
-              <app-list-card [record]="{ id: r.id, title: r.title, subtitle: r.subtitle, meta: historyPeriod(r) }" selectable="false" />
+            @if (canManage()) {
+              <span class="flex items-center gap-[var(--space-8)]">
+                <button
+                  class="text-ink-muted hover:bg-surface-subtle flex size-[28px] items-center justify-center rounded-[var(--radius-md)] focus-visible:[outline:2px_solid_var(--color-focus)]"
+                  type="button"
+                  [pTooltip]="'ministry.detail.editMember' | translate"
+                  [attr.aria-label]="'ministry.detail.editMember' | translate"
+                  (click)="openEditMember(record.id)">
+                  <i class="pi pi-pencil text-[16px]" aria-hidden="true"></i>
+                </button>
+                <button
+                  class="text-ink-muted hover:bg-surface-subtle flex size-[28px] items-center justify-center rounded-[var(--radius-md)] focus-visible:[outline:2px_solid_var(--color-focus)]"
+                  type="button"
+                  [pTooltip]="'ministry.detail.removeMember' | translate"
+                  [attr.aria-label]="'ministry.detail.removeMember' | translate"
+                  (click)="confirmRemoveMember(record.id)">
+                  <i class="pi pi-trash text-[16px]" aria-hidden="true"></i>
+                </button>
+              </span>
             }
-          </div>
-        }
-      } @else {
-        <app-data-table
-          [rows]="historyRecords()"
-          [columns]="historyColumns()"
-          [loading]="historyLoading()"
-          [caption]="'ministry.detail.history' | translate"
-          [emptyHeading]="'ministry.detail.historyEmpty' | translate"
-          selectable="false">
-          <ng-template appDataCell="note" let-record>
-            @let note = noteOf(record);
-            <span
-              class="type-body text-ink-muted block max-w-[240px] truncate"
-              [pTooltip]="note"
-              [tooltipDisabled]="!note"
-              tooltipPosition="top">{{ note || '—' }}</span>
           </ng-template>
         </app-data-table>
       }
     </section>
 
-    <app-ministry-add-member-dialog
-      [(visible)]="addDialogVisible"
-      [ministryPublicId]="ministry()!.publicId"
-      (added)="onMemberAdded()" />
+    @if (canSeeHistory()) {
+      <section
+        class="bg-surface border-line-subtle shadow-elevation-sm flex flex-col gap-[var(--space-12)] rounded-[var(--radius-lg)] border p-card"
+        data-testid="history-card">
+        <app-section-header [heading]="'ministry.detail.history' | translate" />
 
-    <app-ministry-member-edit-dialog
-      [(visible)]="editDialogVisible"
-      [ministryPublicId]="ministry()!.publicId"
-      [member]="editingMember()"
-      (saved)="onMemberEdited()"
-      (failed)="onMemberEditFailed()" />
+        @if (isPhone()) {
+          @if (historyLoading()) {
+            <app-skeleton variant="card" />
+          } @else if (historyRecords().length === 0) {
+            <app-empty-state [heading]="'ministry.detail.historyEmpty' | translate" />
+          } @else {
+            <div class="flex flex-col gap-[var(--space-8)]">
+              @for (r of historyRecords(); track r.id) {
+                <app-list-card [record]="{ id: r.id, title: r.title, subtitle: r.subtitle, meta: historyPeriod(r) }" selectable="false" />
+              }
+            </div>
+          }
+        } @else {
+          <app-data-table
+            [rows]="historyRecords()"
+            [columns]="historyColumns()"
+            [loading]="historyLoading()"
+            [caption]="'ministry.detail.history' | translate"
+            [emptyHeading]="'ministry.detail.historyEmpty' | translate"
+            selectable="false">
+            <ng-template appDataCell="note" let-record>
+              @let note = noteOf(record);
+              <span
+                class="type-body text-ink-muted block max-w-[240px] truncate"
+                [pTooltip]="note"
+                [tooltipDisabled]="!note"
+                tooltipPosition="top">{{ note || '—' }}</span>
+            </ng-template>
+          </app-data-table>
+        }
+      </section>
+    }
+
+    @if (canAddMember()) {
+      <app-ministry-add-member-dialog
+        [(visible)]="addDialogVisible"
+        [ministryPublicId]="ministry()!.publicId"
+        (added)="onMemberAdded()" />
+    }
+
+    @if (canManage()) {
+      <app-ministry-member-edit-dialog
+        [(visible)]="editDialogVisible"
+        [ministryPublicId]="ministry()!.publicId"
+        [member]="editingMember()"
+        (saved)="onMemberEdited()"
+        (failed)="onMemberEditFailed()" />
+    }
   } @else {
     <app-empty-state
       variant="error"

@@ -12,7 +12,7 @@ export const MINISTRY_ROUTES: Routes = [
     path: 'new',
     loadComponent: () =>
       import('./ministry-edit/ministry-edit.component').then(m => m.MinistryEditComponent),
-    canActivate: [featureGuard('ministry', 'write')],
+    canActivate: [featureGuard('ministry', 'create')],
   },
   {
     path: ':publicId',

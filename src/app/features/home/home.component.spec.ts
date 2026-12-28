@@ -1,3 +1,4 @@
+import { RoleService } from '../../core/services/role.service';
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
@@ -132,6 +133,9 @@ function createHarness(
     ],
   });
   TestBed.inject(AuthService).roles.set(roles);
+  if (roles.some(r => ['admin', 'pastor', 'general_operations_viewer', 'general_operations_editor'].includes(r.toLowerCase()))) {
+    TestBed.inject(RoleService).setPermissions({ eventRsvps: ['READ'] });
+  }
   TestBed.inject(AuthService).username.set(username);
 
   const fixture = TestBed.createComponent(HomeComponent);

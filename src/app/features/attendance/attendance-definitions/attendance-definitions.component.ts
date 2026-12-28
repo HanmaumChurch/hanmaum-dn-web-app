@@ -97,7 +97,8 @@ export class AttendanceDefinitionsComponent implements OnInit {
   private readonly lang           = injectAppLang();
 
   readonly isPhone = inject(BreakpointService).isPhone;
-  /** 총괄팀 viewers read the definitions; add, edit and deactivate stay absent (#213). */
+  readonly canCreate = computed(() => this.roles.canCreate('attendance'));
+  readonly canDelete = computed(() => this.roles.canDelete('attendance'));
   readonly canWrite = computed(() => this.roles.canWrite('attendance'));
 
   readonly definitions   = signal<DefinitionDto[]>([]);
@@ -137,7 +138,7 @@ export class AttendanceDefinitionsComponent implements OnInit {
       { type: 'text', key: 'window', header: t('window'), width: '180px' },
       { type: 'badge', header: t('status') },
     ];
-    if (this.canWrite()) columns.push({ type: 'actions', header: t('actions') });
+    if (this.canWrite() && this.canDelete()) columns.push({ type: 'actions', header: t('actions') });
     return columns;
   });
 
@@ -305,14 +306,16 @@ export class AttendanceDefinitionsComponent implements OnInit {
   }
 
   openAdd(): void {
-    if (!this.canWrite()) return;
+    if (!this.canCreate()) return;
     this.editing.set(null);
     this.dialogVisible.set(true);
   }
 
   openEdit(publicId: string): void {
     if (!this.canWrite()) return;
-    this.editing.set(this.definitions().find(d => d.publicId === publicId) ?? null);
+    const definition = this.definitions().find(d => d.publicId === publicId);
+    if (!definition) return;
+    this.editing.set(definition);
     this.dialogVisible.set(true);
   }
 
@@ -327,7 +330,7 @@ export class AttendanceDefinitionsComponent implements OnInit {
   }
 
   confirmDeactivate(publicId: string): void {
-    if (!this.canWrite()) return;
+    if (!this.canDelete()) return;
     const def = this.definitions().find(d => d.publicId === publicId);
     if (!def) return;
     this.confirmService.confirm({
@@ -428,6 +431,7 @@ export class AttendanceDefinitionsComponent implements OnInit {
   }
 
   private deactivate(def: DefinitionDto): void {
+    if (!this.canDelete()) return;
     this.service.deactivateDefinition(def.publicId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => this.load(),
       error: () => this.toastError('attendance.errors.deactivate'),

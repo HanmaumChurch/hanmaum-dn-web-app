@@ -49,7 +49,7 @@ describe('MinistryListComponent', () => {
       imports: [MinistryListComponent],
       providers: [
         { provide: MinistryService, useValue: service },
-        { provide: RoleService, useValue: { canWrite: () => canWrite } },
+        { provide: RoleService, useValue: { canCreate: () => canWrite } },
         provideRouter([]),
         provideTranslateService({ fallbackLang: 'ko' }),
       ],

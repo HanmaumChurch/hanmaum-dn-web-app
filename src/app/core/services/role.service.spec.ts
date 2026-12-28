@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Route } from '@angular/router';
 import { APP_ROUTES } from '../../app.routes';
-import { FEATURE_ACCESS, FeatureId } from '../navigation/feature-access';
+import { DASHBOARD_TABS, FEATURE_ACCESS, FeatureId } from '../navigation/feature-access';
 import { HOME_BLOCKS } from '../navigation/home-blocks';
 import { NAV_GROUPS } from '../navigation/nav-config';
 import { AuthService } from './auth.service';
@@ -10,7 +10,23 @@ import { RoleService } from './role.service';
 /** `RoleService` reads the roles at call time, so one TestBed serves several calls. */
 function withRoles(roles: string[]): RoleService {
   TestBed.inject(AuthService).roles.set(roles);
-  return TestBed.inject(RoleService);
+  const service = TestBed.inject(RoleService);
+  const keys = roles.map(role => role.toLowerCase());
+  // Fixture for the existing navigation tests. Production grants only arrive from the API.
+  const grants: Record<string, string[]> = {};
+  if (keys.some(key => ['admin', 'pastor'].includes(key))) {
+    for (const tab of DASHBOARD_TABS) grants[tab] = ['READ', 'CREATE', 'UPDATE', 'DELETE'];
+  }
+  if (keys.some(key => ['group_leader', 'leader', 'ministry_leader'].includes(key))) {
+    grants['announcements'] = ['READ', 'CREATE'];
+  }
+  if (keys.some(key => key.startsWith('general_operations_'))) {
+    for (const tab of ['eventRsvps', 'serveOpportunities', 'bulletin']) {
+      grants[tab] = keys.includes('general_operations_editor') ? ['READ', 'UPDATE'] : ['READ'];
+    }
+  }
+  service.setPermissions(grants);
+  return service;
 }
 
 /** The paths the shell route actually declares, `/`-prefixed like nav-config. */
@@ -90,41 +106,64 @@ describe('RoleService', () => {
       const roles = withRoles(['group_leader', 'NEWCOMER_VIEWER']);
       expect(roles.canAccess('churchGroups')).toBeTrue();
       expect(roles.canAccess('newcomers')).toBeTrue();
-      expect(roles.canAccess('announcements')).toBeFalse();
+      expect(roles.canAccess('announcements')).toBeTrue();
     });
   });
 
-  describe('note_taker', () => {
-    it('reads 홈, 출석, 이벤트, 공지사항 and 주보, in any case (#205)', () => {
-      const ALL = Object.keys(FEATURE_ACCESS) as FeatureId[];
-      ['note_taker', 'NOTE_TAKER'].forEach(role => {
-        const roles = withRoles([role]);
-        expect(ALL.filter(feature => roles.canRead(feature))).toEqual([
-          'home',
-          'attendance',
-          'eventRsvps',
-          'announcements',
-          'bulletin',
-        ]);
-      });
+  describe('HDT-234', () => {
+    it('never falls back to local roles when grants are malformed or missing', () => {
+      const roles = withRoles(['admin', 'general_operations_editor']);
+      roles.setPermissions({ ministry: 'READ', announcements: ['CREATE'], bulletin: ['UNKNOWN'], unknown: ['READ'] });
+      for (const tab of DASHBOARD_TABS) {
+        expect(roles.canRead(tab)).toBeFalse();
+        expect(roles.canCreate(tab)).toBeFalse();
+        expect(roles.canWrite(tab)).toBeFalse();
+        expect(roles.canDelete(tab)).toBeFalse();
+      }
     });
 
-    it('writes 출석, 이벤트, 주보 and 공지사항, but not 청년 (#205)', () => {
-      const roles = withRoles(['note_taker']);
-      (['attendance', 'eventRsvps', 'bulletin', 'announcements'] as FeatureId[]).forEach(feature =>
-        expect(roles.canWrite(feature)).withContext(feature).toBeTrue(),
-      );
-      expect(roles.canWrite('members')).toBeFalse();
-      expect(roles.canRead('members')).toBeFalse();
-      expect(roles.canRead('churchGroups')).toBeFalse();
+    it('does not grant legacy tab access to note takers', () => {
+      const roles = withRoles(['NOTE_TAKER']);
+      for (const feature of Object.keys(FEATURE_ACCESS) as FeatureId[]) {
+        expect(roles.canRead(feature)).withContext(feature).toBe(feature === 'home');
+        expect(roles.canWrite(feature)).toBeFalse();
+      }
+    });
+
+    it('allows leaders to create announcements without editing or gaining ministry access', () => {
+      for (const role of ['leader', 'GROUP_LEADER', 'ministry_leader']) {
+        const roles = withRoles([role]);
+        expect(roles.canRead('announcements')).toBeTrue();
+        expect(roles.canCreate('announcements')).toBeTrue();
+        expect(roles.canWrite('announcements')).toBeFalse();
+        expect(roles.canRead('ministry')).toBeFalse();
+      }
+    });
+
+    it('combines grants without opening privileged tabs', () => {
+      const roles = withRoles(['general_operations_viewer', 'GENERAL_OPERATIONS_EDITOR', 'note_taker']);
+      roles.setPermissions({
+        eventRsvps: ['READ', 'UPDATE'], bulletin: ['READ', 'UPDATE'], serveOpportunities: ['READ', 'UPDATE'],
+        ministry: ['READ', 'CREATE', 'UPDATE'], announcements: ['READ', 'CREATE'],
+      });
+      for (const feature of ['eventRsvps', 'serveOpportunities', 'bulletin'] as const) {
+        expect(roles.canWrite(feature)).toBeTrue();
+        expect(roles.canCreate(feature)).toBeFalse();
+      }
+      for (const feature of ['archive', 'analytics', 'attendance'] as const) {
+        expect(roles.canRead(feature)).toBeFalse();
+        expect(roles.canWrite(feature)).toBeFalse();
+      }
+      expect(roles.canWrite('ministry')).toBeTrue();
+      expect(roles.canCreate('announcements')).toBeTrue();
     });
   });
 
   describe('총괄팀 (#213)', () => {
     const ALL = Object.keys(FEATURE_ACCESS) as FeatureId[];
-    const GENERAL_OPERATIONS: FeatureId[] = ['attendance', 'eventRsvps', 'ministry', 'bulletin', 'announcements'];
+    const GENERAL_OPERATIONS: FeatureId[] = ['eventRsvps', 'serveOpportunities', 'bulletin'];
 
-    it('reads 홈, 출석, 이벤트, 사역, 주보 and 공지사항, in any case', () => {
+    it('reads 홈, 이벤트, 단기 사역 and 주보, in any case', () => {
       ['general_operations_viewer', 'GENERAL_OPERATIONS_EDITOR'].forEach(role => {
         const roles = withRoles([role]);
         expect(ALL.filter(feature => roles.canRead(feature)))
@@ -133,7 +172,7 @@ describe('RoleService', () => {
       });
     });
 
-    it('lets the editor write those five screens and nothing else', () => {
+    it('lets the editor write those three screens and nothing else', () => {
       const roles = withRoles(['general_operations_editor']);
       expect(ALL.filter(feature => roles.canWrite(feature)))
         .toEqual(jasmine.arrayWithExactContents(GENERAL_OPERATIONS));
@@ -144,13 +183,13 @@ describe('RoleService', () => {
       ALL.forEach(feature => expect(roles.canWrite(feature)).withContext(feature).toBeFalse());
     });
 
-    it('shows both roles 홈, 출석, 이벤트, 사역, 주보 and 공지사항 in the navigation', () => {
+    it('shows both roles 홈, 이벤트, 단기 사역 and 주보 in the navigation', () => {
       ['general_operations_viewer', 'general_operations_editor'].forEach(role => {
         const routes = withRoles([role])
           .navGroups()
           .flatMap(group => group.items.map(item => item.route));
         expect(routes).withContext(role).toEqual(
-          jasmine.arrayWithExactContents(['/', '/attendance', '/event-rsvps', '/ministry', '/bulletins', '/announcements']),
+          jasmine.arrayWithExactContents(['/', '/event-rsvps', '/serve/opportunities', '/bulletins']),
         );
       });
     });
@@ -214,9 +253,9 @@ describe('RoleService', () => {
       });
     });
 
-    it('keeps 단기 사역 closed to note_taker, 총괄팀 and every other role', () => {
+    it('keeps 단기 사역 closed to unrelated roles', () => {
       [
-        'note_taker', 'general_operations_viewer', 'general_operations_editor',
+        'note_taker',
         'group_leader', 'newcomer_editor', 'training_editor', 'member',
       ].forEach(role => {
         const roles = withRoles([role]);
@@ -281,19 +320,19 @@ describe('RoleService', () => {
       expect(withRoles(['member']).navGroups()).toEqual([]);
     });
 
-    it('shows a note_taker 홈, 출석, 이벤트, 주보 and 공지사항 (#205)', () => {
+    it('shows a note_taker only 홈', () => {
       const routes = withRoles(['note_taker'])
         .navGroups()
         .flatMap(group => group.items.map(item => item.route));
       expect(routes).toEqual(
-        jasmine.arrayWithExactContents(['/', '/attendance', '/event-rsvps', '/bulletins', '/announcements']),
+        jasmine.arrayWithExactContents(['/']),
       );
     });
 
-    it('shows a 순장 홈 and 순, and drops the empty groups', () => {
+    it('shows a 순장 홈, 순 and 공지사항', () => {
       const groups = withRoles(['group_leader']).navGroups();
-      expect(groups.flatMap(group => group.items.map(item => item.route))).toEqual(['/', '/church-groups']);
-      expect(groups.map(group => group.labelKey)).toEqual(['nav.groups.people']);
+      expect(groups.flatMap(group => group.items.map(item => item.route))).toEqual(['/', '/church-groups', '/announcements']);
+      expect(groups.map(group => group.labelKey)).toEqual(['nav.groups.people', 'nav.groups.admin']);
     });
 
     it('shows 통계 to admin and pastor only', () => {

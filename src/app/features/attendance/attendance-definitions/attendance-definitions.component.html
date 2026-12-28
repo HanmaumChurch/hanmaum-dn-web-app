@@ -7,7 +7,7 @@
     [eyebrow]="'attendance.eyebrow' | translate"
     [heading]="'attendance.title' | translate"
     [subtitle]="subtitle()">
-    @if (canWrite()) {
+    @if (canCreate()) {
       <div appActions>
         <p-button
           icon="pi pi-plus"
@@ -186,11 +186,13 @@
   </p-tabs>
 </div>
 
-<app-attendance-definition-dialog
-  [(visible)]="dialogVisible"
-  [definition]="editing()"
-  (saved)="onSaved($event)"
-  (failed)="onSaveFailed()" />
+@if (editing() ? canWrite() : canCreate()) {
+  <app-attendance-definition-dialog
+    [(visible)]="dialogVisible"
+    [definition]="editing()"
+    (saved)="onSaved($event)"
+    (failed)="onSaveFailed()" />
+}
 
 <p-confirmDialog />
 <p-toast />

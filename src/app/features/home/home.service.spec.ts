@@ -151,7 +151,7 @@ describe('HomeService — 빠른 기록 (#202)', () => {
         { provide: MemberCountService, useValue: jasmine.createSpyObj('MemberCountService', ['count']) },
         { provide: MinistryService, useValue: jasmine.createSpyObj('MinistryService', ['getMinistries']) },
         { provide: EventRsvpService, useValue: jasmine.createSpyObj('EventRsvpService', ['getActiveRsvps', 'getRsvps']) },
-        { provide: AttendanceService, useValue: jasmine.createSpyObj('AttendanceService', ['getDefinitions', 'getGroupCounts']) },
+        { provide: AttendanceService, useValue: jasmine.createSpyObj('AttendanceService', ['getDefinitions', 'getHomeGroupCounts']) },
       ],
     });
 
@@ -192,10 +192,10 @@ describe('HomeService — 일요일 순별 참석 현황 (#211)', () => {
   }
 
   beforeEach(() => {
-    attendance = jasmine.createSpyObj<AttendanceService>('AttendanceService', ['getDefinitions', 'getGroupCounts']);
+    attendance = jasmine.createSpyObj<AttendanceService>('AttendanceService', ['getDefinitions', 'getHomeGroupCounts']);
     members = jasmine.createSpyObj<MemberService>('MemberService', ['getMembers']);
     attendance.getDefinitions.and.returnValue(of([FRIDAY, SUNDAY]));
-    attendance.getGroupCounts.and.returnValue(of(counts([{ name: '2순', count: 11 }, { name: '1순', count: 4 }])));
+    attendance.getHomeGroupCounts.and.returnValue(of(counts([{ name: '2순', count: 11 }, { name: '1순', count: 4 }])));
 
     TestBed.configureTestingModule({
       providers: [
@@ -214,7 +214,7 @@ describe('HomeService — 일요일 순별 참석 현황 (#211)', () => {
     // Tuesday 2026-10-13 → Sunday 2026-10-11.
     const result = await firstValueFrom(service.loadSundayGroupCounts(new Date(2026, 9, 13)));
 
-    expect(attendance.getGroupCounts).toHaveBeenCalledOnceWith({ definitionId: 'def-sun', date: '2026-10-11' });
+    expect(attendance.getHomeGroupCounts).toHaveBeenCalledOnceWith({ definitionId: 'def-sun', date: '2026-10-11' });
     expect(members.getMembers).not.toHaveBeenCalled();
     expect(result.date).toBe('2026-10-11');
     expect(result.rows.map(row => [row.groupName, row.count, row.sizeClass])).toEqual([
@@ -224,7 +224,7 @@ describe('HomeService — 일요일 순별 참석 현황 (#211)', () => {
   });
 
   it('names the members without a 순', async () => {
-    attendance.getGroupCounts.and.returnValue(of(counts([{ name: null, count: 2 }])));
+    attendance.getHomeGroupCounts.and.returnValue(of(counts([{ name: null, count: 2 }])));
 
     const result = await firstValueFrom(service.loadSundayGroupCounts(new Date(2026, 9, 13)));
 
@@ -237,7 +237,7 @@ describe('HomeService — 일요일 순별 참석 현황 (#211)', () => {
     const result = await firstValueFrom(service.loadSundayGroupCounts(new Date(2026, 9, 13)));
 
     expect(result).toEqual({ date: null, rows: [] });
-    expect(attendance.getGroupCounts).not.toHaveBeenCalled();
+    expect(attendance.getHomeGroupCounts).not.toHaveBeenCalled();
   });
 
   it('answers an empty table when no service is defined', async () => {
@@ -246,7 +246,7 @@ describe('HomeService — 일요일 순별 참석 현황 (#211)', () => {
     const result = await firstValueFrom(service.loadSundayGroupCounts());
 
     expect(result).toEqual({ date: null, rows: [] });
-    expect(attendance.getGroupCounts).not.toHaveBeenCalled();
+    expect(attendance.getHomeGroupCounts).not.toHaveBeenCalled();
   });
 
   describe('이번 주 순별 체크인 (#206)', () => {
@@ -257,13 +257,13 @@ describe('HomeService — 일요일 순별 참석 현황 (#211)', () => {
     ].forEach(({ today, sunday, label }) =>
       it(label, async () => {
         const result = await firstValueFrom(service.loadSundayCheckins(today));
-        expect(attendance.getGroupCounts).toHaveBeenCalledOnceWith({ definitionId: 'def-sun', date: sunday });
+        expect(attendance.getHomeGroupCounts).toHaveBeenCalledOnceWith({ definitionId: 'def-sun', date: sunday });
         expect(result.date).toBe(sunday);
       }),
     );
 
     it('sorts the tiles by name, puts members without a 순 last and sums them', async () => {
-      attendance.getGroupCounts.and.returnValue(
+      attendance.getHomeGroupCounts.and.returnValue(
         of(counts([{ name: null, count: 2 }, { name: '2순', count: 11 }, { name: '1순', count: 4 }])),
       );
 
@@ -284,7 +284,7 @@ describe('HomeService — 일요일 순별 참석 현황 (#211)', () => {
       const result = await firstValueFrom(service.loadSundayCheckins(new Date(2026, 9, 13)));
 
       expect(result).toEqual({ date: null, tiles: [], total: 0 });
-      expect(attendance.getGroupCounts).not.toHaveBeenCalled();
+      expect(attendance.getHomeGroupCounts).not.toHaveBeenCalled();
     });
   });
   describe('빠른 등록 (#223)', () => {
@@ -319,7 +319,7 @@ describe('HomeService — 일요일 순별 참석 현황 (#211)', () => {
       };
     }
 
-    beforeEach(() => attendance.getGroupCounts.and.returnValue(of(withNewcomers())));
+    beforeEach(() => attendance.getHomeGroupCounts.and.returnValue(of(withNewcomers())));
 
     it('carries the quick records into the Sunday rows and tiles, defaulting to 0', async () => {
       const table = await firstValueFrom(service.loadSundayGroupCounts(new Date(2026, 9, 13)));
@@ -338,7 +338,7 @@ describe('HomeService — 일요일 순별 참석 현황 (#211)', () => {
       members.getMembers.and.returnValue(
         of({ content: [rosterMember('g-new', '새가족')], totalElements: 1, totalPages: 1, number: 0, size: 1 }),
       );
-      attendance.getGroupCounts.and.returnValue(
+      attendance.getHomeGroupCounts.and.returnValue(
         of({
           ...withNewcomers(),
           totalCount: 1,

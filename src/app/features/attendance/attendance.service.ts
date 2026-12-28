@@ -29,6 +29,13 @@ export class AttendanceService {
     return this.api.delete(`/v1/attendance/definitions/${publicId}`);
   }
 
+  getHomeGroupCounts(params: {
+    definitionId: string;
+    date: string;
+  }): Observable<AttendanceGroupCountsResponse> {
+    return this.api.get<AttendanceGroupCountsResponse>('/v1/attendance/home/group-counts', params);
+  }
+
   getGroupCounts(params: {
     definitionId: string;
     date: string;

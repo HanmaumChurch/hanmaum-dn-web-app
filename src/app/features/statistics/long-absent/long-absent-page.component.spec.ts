@@ -1,3 +1,4 @@
+import { RoleService } from '../../../core/services/role.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -60,6 +61,7 @@ describe('LongAbsentPageComponent (#277)', () => {
       ],
     });
     TestBed.inject(AuthService).roles.set(['pastor']);
+    TestBed.inject(RoleService).setPermissions({ analytics: ['READ', 'CREATE', 'UPDATE', 'DELETE'] });
     const translate = TestBed.inject(TranslateService);
     translate.setTranslation('ko', KO);
     translate.use('ko');
@@ -467,6 +469,7 @@ describe('LongAbsentPageComponent (#277)', () => {
 
     it('hides 복귀 for read-only roles; 이력 stays available for every person', () => {
       TestBed.inject(AuthService).roles.set(['leader']);
+      TestBed.inject(RoleService).setPermissions({ analytics: [] });
       const f = render();
       expect(all(f, 'long-absent-return').length).toBe(0);
       f.componentInstance.onFilterChange('all');

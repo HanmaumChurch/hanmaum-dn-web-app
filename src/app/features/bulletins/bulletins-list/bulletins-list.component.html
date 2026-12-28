@@ -7,7 +7,7 @@
     [eyebrow]="'bulletins.eyebrow' | translate"
     [heading]="'bulletins.title' | translate"
     [subtitle]="subtitle()">
-    @if (canWrite()) {
+    @if (canCreate()) {
       <p-button
         appActions
         size="small"
@@ -69,7 +69,7 @@
                       [ariaLabel]="'bulletins.edit' | translate"
                       [attr.data-testid]="'edit-' + record.id"
                       (onClick)="$event.stopPropagation(); openEdit(record.id)" />
-                    @if (canWrite() && canDelete(record.id)) {
+                    @if (mayDelete() && canDelete(record.id)) {
                       <p-button
                         icon="pi pi-trash"
                         severity="danger"
@@ -92,7 +92,7 @@
 
 <!-- Figma #197: 1073:113839 Light / 1077:117924 Dark; states linked in the issue. -->
 <p-dialog
-  [visible]="createVisible()"
+  [visible]="canCreate() && createVisible()"
   (visibleChange)="closeCreate()"
   [modal]="true"
   [style]="{ width: 'min(92vw, 400px)' }"

@@ -1,3 +1,4 @@
+import { RoleService } from '../../../core/services/role.service';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Component, signal } from '@angular/core';
@@ -24,7 +25,6 @@ describe('ServeOpportunityDetailComponent', () => {
   const roles = signal(['admin']);
 
   beforeEach(async () => {
-    roles.set(['admin']);
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
@@ -38,6 +38,8 @@ describe('ServeOpportunityDetailComponent', () => {
       ],
     });
     http = TestBed.inject(HttpTestingController);
+    roles.set(['admin']);
+    TestBed.inject(RoleService).setPermissions({ serveOpportunities: ['READ', 'CREATE', 'UPDATE', 'DELETE'] });
     harness = await RouterTestingHarness.create();
   });
 
@@ -48,7 +50,7 @@ describe('ServeOpportunityDetailComponent', () => {
   }
 
   function detail(id = firstId, patch = {}) {
-    http.expectOne({ method: 'GET', url: `${api}/${id}` }).flush({
+    http.expectOne({ method: 'GET', url: `${api}/admin/${id}` }).flush({
       success: true,
       data: {
         publicId: id, title: 'Sunday cleanup', category: 'CLEANING',
@@ -79,8 +81,27 @@ describe('ServeOpportunityDetailComponent', () => {
     harness.detectChanges();
   }
 
+  it('allows operations editors to edit but not cancel, and viewers to read only', async () => {
+    roles.set(['general_operations_editor']);
+    TestBed.inject(RoleService).setPermissions({ serveOpportunities: ['READ', 'UPDATE'] });
+    await open();
+    detail();
+    entries(firstId, ['Person A']);
+    const action = (id: string) => harness.routeNativeElement?.querySelector(`[data-testid="${id}"]`);
+    expect(action('serve-edit')).not.toBeNull();
+    expect(action('serve-delete')).toBeNull();
+    expect(action('serve-remove')).toBeNull();
+    roles.set(['general_operations_viewer']);
+    TestBed.inject(RoleService).setPermissions({ serveOpportunities: ['READ'] });
+    harness.detectChanges();
+    expect(names()).toEqual(['Person A']);
+    expect(action('serve-edit')).toBeNull();
+    expect(action('serve-remove')).toBeNull();
+  });
+
   it('lets a pastor open the detail and shows ordered names, including equal names', async () => {
     roles.set(['pastor']);
+    TestBed.inject(RoleService).setPermissions({ serveOpportunities: ['READ', 'CREATE', 'UPDATE', 'DELETE'] });
     await open();
     detail();
     expect(harness.routeNativeElement?.querySelector('[data-testid="serve-participants"]')?.getAttribute('aria-busy'))
@@ -208,7 +229,7 @@ describe('ServeOpportunityDetailComponent', () => {
     await harness.fixture.whenStable();
     harness.detectChanges();
     expect(TestBed.inject(Router).url).toBe(route);
-    http.expectOne(api).flush({ success: true, data: [] });
+    http.expectOne(`${api}/admin`).flush({ success: true, data: [] });
     harness.detectChanges();
     expect(text()).not.toContain('Archived event');
   });
@@ -251,11 +272,13 @@ describe('ServeOpportunityDetailComponent', () => {
 
   it('guards a direct link for other roles and handles an invalid ID locally', async () => {
     roles.set(['note_taker']);
+    TestBed.inject(RoleService).setPermissions({ serveOpportunities: [] });
     await open();
     expect(TestBed.inject(Router).url).toBe('/forbidden');
     http.expectNone(() => true);
 
     roles.set(['admin']);
+    TestBed.inject(RoleService).setPermissions({ serveOpportunities: ['READ', 'CREATE', 'UPDATE', 'DELETE'] });
     await open('invalid-id');
     expect(text()).toContain('serve.detail.notFound');
     http.expectNone(() => true);
@@ -278,6 +301,7 @@ describe('ServeOpportunityDetailComponent', () => {
     detail();
     entries(firstId, ['Participant']);
     roles.set(['note_taker']);
+    TestBed.inject(RoleService).setPermissions({ serveOpportunities: [] });
     harness.detectChanges();
 
     expect(names()).toEqual([]);

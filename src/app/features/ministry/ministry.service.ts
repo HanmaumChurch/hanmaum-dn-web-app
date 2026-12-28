@@ -22,7 +22,7 @@ export class MinistryService {
   }
 
   getMinistry(publicId: string): Observable<Ministry> {
-    return this.api.get<Ministry>(`/v1/ministries/${publicId}`);
+    return this.api.get<Ministry>(`/v1/ministries/admin/${publicId}`);
   }
 
   createMinistry(req: CreateMinistryRequest): Observable<Ministry> {

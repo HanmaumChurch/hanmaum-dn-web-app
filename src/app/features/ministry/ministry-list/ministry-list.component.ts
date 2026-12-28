@@ -46,8 +46,7 @@ export class MinistryListComponent implements OnInit {
   private readonly destroyRef      = inject(DestroyRef);
   private readonly roles           = inject(RoleService);
 
-  /** 총괄팀 viewers browse the ministries; the add button stays absent (#213). */
-  readonly canWrite = computed(() => this.roles.canWrite('ministry'));
+  readonly canCreate = computed(() => this.roles.canCreate('ministry'));
 
   readonly ministries = signal<MinistrySummary[]>([]);
   /** Active members per ministry publicId. */

@@ -6,12 +6,14 @@ import { RoleService } from '../services/role.service';
 /**
  * Blocks a direct URL to a screen the role matrix does not grant, and sends the
  * user to the 403 page (Figma 745:41755) instead of an empty or broken screen.
- * `write` is for create and edit routes: reading the screen is not enough.
+ * Creation and editing require their own grants in addition to read access.
  */
-export function featureGuard(feature: FeatureId, mode: 'read' | 'write' = 'read'): CanActivateFn {
+export function featureGuard(feature: FeatureId, mode: 'read' | 'write' | 'create' = 'read'): CanActivateFn {
   return () => {
     const roles = inject(RoleService);
-    const granted = mode === 'write' ? roles.canWrite(feature) : roles.canRead(feature);
+    const granted = mode === 'create' ? roles.canCreate(feature)
+      : mode === 'write' ? roles.canWrite(feature)
+      : roles.canRead(feature);
     return granted || inject(Router).createUrlTree(['/forbidden']);
   };
 }
