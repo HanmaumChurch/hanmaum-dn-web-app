@@ -1038,6 +1038,7 @@
       "placeholder": "Search title or content"
     },
     "category": {
+      "RELEASE_NOTE": "Release Notes",
       "NOTICE": "Notice",
       "MINISTRY": "Ministry",
       "EVENT": "Event"

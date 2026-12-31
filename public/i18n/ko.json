@@ -1038,6 +1038,7 @@
       "placeholder": "제목 또는 내용으로 검색"
     },
     "category": {
+      "RELEASE_NOTE": "릴리스 노트",
       "NOTICE": "공지",
       "MINISTRY": "사역",
       "EVENT": "행사"
