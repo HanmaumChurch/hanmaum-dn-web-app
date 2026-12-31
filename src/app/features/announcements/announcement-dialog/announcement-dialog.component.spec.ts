@@ -67,6 +67,14 @@ describe('AnnouncementDialogComponent', () => {
     expect(new Date(req.endAt!).getHours()).toBe(23);
   });
 
+  it('submits the release note category without requiring a tag', () => {
+    const c = render().componentInstance;
+    expect(c.form.value.category).toBe('NOTICE');
+    c.form.patchValue({ title: '1.0', body: 'Update', category: 'RELEASE_NOTE', startAt: new Date(2026, 8, 1) });
+    c.submit();
+    expect(service.createAnnouncement.calls.mostRecent().args[0].category).toBe('RELEASE_NOTE');
+  });
+
   it('keeps the category selected from the dropdown when opening an existing announcement', async () => {
     const fixture = render();
     fixture.componentRef.setInput('announcement', EXISTING);
@@ -79,7 +87,7 @@ describe('AnnouncementDialogComponent', () => {
     await fixture.whenStable();
 
     const options = document.querySelectorAll<HTMLElement>('[role="option"]');
-    expect(options.length).toBe(3);
+    expect(options.length).toBe(4);
     options[1].click();
     fixture.detectChanges();
     await fixture.whenStable();

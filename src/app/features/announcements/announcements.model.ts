@@ -1,15 +1,16 @@
 import { BadgeVariant } from '../../core/ui/variant-tokens';
 
-export type AnnouncementCategory = 'NOTICE' | 'MINISTRY' | 'EVENT';
+export type AnnouncementCategory = 'NOTICE' | 'MINISTRY' | 'EVENT' | 'RELEASE_NOTE';
 
 /** Order of the 카테고리 chips and select options, as in Figma 222:9396. */
-export const ANNOUNCEMENT_CATEGORIES: readonly AnnouncementCategory[] = ['NOTICE', 'MINISTRY', 'EVENT'];
+export const ANNOUNCEMENT_CATEGORIES: readonly AnnouncementCategory[] = ['NOTICE', 'MINISTRY', 'EVENT', 'RELEASE_NOTE'];
 
 /** Figma: 공지 gray, 사역 blue, 행사 violet. */
 export const ANNOUNCEMENT_CATEGORY_BADGE: Record<AnnouncementCategory, BadgeVariant> = {
   NOTICE:   'neutral',
   MINISTRY: 'ministry-active',
   EVENT:    'pending',
+  RELEASE_NOTE: 'ministry-active',
 };
 
 export interface AnnouncementDto {

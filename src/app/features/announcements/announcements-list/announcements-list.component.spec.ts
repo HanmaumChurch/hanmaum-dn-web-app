@@ -13,7 +13,7 @@ import { AnnouncementsListComponent } from './announcements-list.component';
 const KO = {
   announcements: {
     all: '전체',
-    category: { NOTICE: '공지', MINISTRY: '사역', EVENT: '행사' },
+    category: { NOTICE: '공지', MINISTRY: '사역', EVENT: '행사', RELEASE_NOTE: '릴리스 노트' },
     period: '게시 기간 {{start}} - {{end}}',
     openEnd: '종료일 없음',
     edit: '수정',
@@ -76,7 +76,15 @@ describe('AnnouncementsListComponent', () => {
 
   it('counts the chips 전체 | 공지 | 사역 | 행사', () => {
     expect(render().componentInstance.chips().map(c => `${c.label} ${c.count}`))
-      .toEqual(['전체 3', '공지 1', '사역 1', '행사 1']);
+      .toEqual(['전체 3', '공지 1', '사역 1', '행사 1', '릴리스 노트 0']);
+  });
+
+  it('filters release notes independently of notices', () => {
+    service.getAnnouncements.and.returnValue(of([...ITEMS, { ...ITEMS[0], id: 'release', category: 'RELEASE_NOTE' }]));
+    const c = render().componentInstance;
+    c.selectCategory('RELEASE_NOTE');
+    expect(c.rows().map(r => r.id)).toEqual(['release']);
+    expect(c.rows()[0].badge.label).toBe('릴리스 노트');
   });
 
   it('filters by chip and clears on the same chip again', () => {
