@@ -1,0 +1,2352 @@
+{
+  "common": {
+    "none": "(없음)",
+    "unsavedChanges": {
+      "header": "변경사항 저장 안 됨",
+      "message": "저장하지 않은 변경사항이 있습니다. 이 페이지를 나가면 변경사항이 사라집니다.",
+      "leave": "나가기",
+      "stay": "취소"
+    }
+  },
+  "nav": {
+    "groups": {
+      "people": "사람 · People",
+      "activity": "활동 · Activity",
+      "admin": "관리 · Admin"
+    },
+    "items": {
+      "home": "홈",
+      "members": "청년",
+      "newcomers": "새가족",
+      "quickRecords": "빠른 기록",
+      "churchGroups": "양육",
+      "attendance": "출석",
+      "eventRsvps": "이벤트",
+      "ministry": "사역",
+      "serveOpportunities": "단기 사역",
+      "announcements": "공지사항",
+      "archive": "기록",
+      "analytics": "통계",
+      "bulletins": "주보",
+      "guide": "예배 인원 집계"
+    }
+  },
+  "shell": {
+    "nav": {
+      "aria": "주요 메뉴",
+      "open": "메뉴 열기"
+    },
+    "sidebar": {
+      "expand": "사이드바 펼치기",
+      "collapse": "사이드바 접기"
+    },
+    "pending": {
+      "label": "대기 {{count}}명",
+      "aria": "승인 대기 중인 청년 {{count}}명 — 대기 목록 보기"
+    },
+    "theme": {
+      "dark": "다크 모드",
+      "light": "라이트 모드"
+    },
+    "lang": {
+      "aria": "언어 전환"
+    },
+    "menu": {
+      "aria": "계정 메뉴",
+      "logout": "로그아웃"
+    }
+  },
+  "home": {
+    "title": "홈",
+    "groups": {
+      "attention": "확인 필요",
+      "sunday": "이번 주 일요일",
+      "newcomers": "새가족",
+      "church": "교회 현황",
+      "guide": "안내사역팀"
+    },
+    "attention": {
+      "pendingApprovals": "승인 대기",
+      "approve": "승인하기",
+      "awaitingRsvps": "응답 대기",
+      "confirm": "확인",
+      "longAbsent": "장기결석자 · 미연락",
+      "longAbsentSixPlus": "6개월+ {{count}}명",
+      "longAbsentOpen": "명단 보기",
+      "retry": "다시 시도"
+    },
+    "attendance": {
+      "heading": "순별 참석 현황",
+      "group": "순",
+      "attended": "참석",
+      "total": "전체",
+      "ratio": "비율",
+      "totalRow": "합계",
+      "empty": "참석 기록이 없습니다",
+      "range": {
+        "last-sunday": "지난 주일",
+        "last-4-weeks": "최근 4주",
+        "last-3-months": "최근 3개월"
+      }
+    },
+    "overview": {
+      "heading": "현황",
+      "totalMembers": "전체 청년",
+      "activeMembers": "활동 청년",
+      "ministries": "사역"
+    },
+    "recent": {
+      "heading": "최근 활동",
+      "viewAll": "전체 보기",
+      "name": "이름",
+      "role": "역할",
+      "status": "상태",
+      "updated": "최근 수정",
+      "empty": "최근 활동이 없습니다",
+      "roleAdmin": "관리자",
+      "roleMember": "청년"
+    },
+    "events": {
+      "heading": "다가오는 일정",
+      "empty": "예정된 일정이 없습니다"
+    },
+    "quickRecordsIncluded": "빠른 등록 {{count}}명 포함",
+    "sundayCounts": {
+      "heading": "일요일 순별 참석 현황",
+      "loadFailed": "순별 참석 현황을 불러오지 못했습니다.",
+      "group": "순",
+      "count": "인원",
+      "date": "{{month}}월 {{day}}일 (주일)",
+      "empty": "지난 주일 출석 기록이 없습니다.",
+      "legend": {
+        "S": "5명 미만",
+        "M": "5–7명",
+        "L": "8–10명",
+        "XL": "11명 이상"
+      }
+    },
+    "sundayCheckins": {
+      "heading": "이번 주 순별 체크인",
+      "live": "실시간",
+      "noGroup": "소속 없음",
+      "totalAsOf": "합계 · {{time}} 기준",
+      "total": "{{count}}명",
+      "empty": "이번 주 체크인 기록이 없습니다.",
+      "loadFailed": "체크인 현황을 불러오지 못했습니다."
+    },
+    "quickRecords": {
+      "heading": "빠른 기록 · 최근 방문",
+      "viewAll": "전체 보기",
+      "empty": "아직 방문 기록이 없습니다",
+      "loadFailed": "방문 기록을 불러오지 못했습니다"
+    },
+    "empty": "이 계정에 표시할 홈 항목이 없습니다",
+    "guide": {
+      "loading": "예배 인원 불러오는 중",
+      "loadFailed": "안내사역 현황을 불러오지 못했습니다",
+      "retry": "다시 시도",
+      "stale": "새로고침에 실패했습니다. 마지막으로 불러온 자료를 표시합니다.",
+      "navigationFailed": "이번 주 보고서를 확인하지 못했습니다. 다시 시도해 주세요.",
+      "waiting": "이번 주 집계 대기",
+      "COMPLETE": "집계 완료",
+      "PARTIAL": "집계 중",
+      "EMPTY": "집계 전",
+      "waitingHelp": "{{date}}의 집계가 아직 확인되지 않아 최근 저장된 기록을 표시합니다.",
+      "currentHelp": "최근 저장된 집계입니다. 미집계 값은 —로 표시합니다.",
+      "enter": "참석현황 입력",
+      "edit": "참석현황 수정",
+      "continue": "이어서 입력",
+      "attendance": "참석현황",
+      "previousRecord": "지난 주 기록",
+      "total": "전체 인원",
+      "service": "{{service}}부",
+      "summaryOnly": "공간별 내역 없음",
+      "areaCount": "{{count}}개 집계 구역 · 3개 예배",
+      "editDetails": "상세 수정",
+      "area": "공간",
+      "adultCount": "장년",
+      "youthCount": "청년",
+      "schoolCount": "교회학교",
+      "youthHelp": "3부 합계 = 장년 + 청년 + 교회학교 · 청년은 한 번만 포함됩니다.",
+      "metrics": "핵심 통계",
+      "statistics": "통계 보기",
+      "metricDate": "완료 기록 기준일:",
+      "completeOnly": "미집계 제외",
+      "change": "이전 완료 기록 대비",
+      "mean": "최근 4회 완료 기록 평균",
+      "trend": "전체 인원 · 최근 8주",
+      "share": "예배별 비율",
+      "noChartData": "완전 집계된 그래프 자료가 없습니다",
+      "noShares": "미완료 보고서이거나 전체 인원이 0이어서 비율을 계산할 수 없습니다",
+      "gaps": "미집계 및 누락된 일요일은 0이 아닌 빈 구간으로 표시합니다.",
+      "chartValues": "그래프 값을 표로 보기",
+      "recent": "집계 기록 · 최근 4건",
+      "history": "전체 기록",
+      "date": "날짜",
+      "previousWeek": "정확히 7일 전 대비",
+      "notes": "특이사항",
+      "asOf": "자료 기준 시각",
+      "refreshing": "새로고침 중",
+      "empty": "아직 확인된 예배 집계가 없습니다",
+      "emptyHelp": "실제 0명은 집계된 값입니다. 빈 임시 기록은 이전 기록을 대체하지 않습니다.",
+      "reasons": {
+        "NO_CURRENT_DATA": "완료된 일요일 집계가 없습니다.",
+        "NO_BASELINE_DATA": "비교할 이전 완료 일요일 기록이 없습니다.",
+        "ZERO_BASELINE": "비교 기준 인원이 0이어서 증감률을 계산할 수 없습니다."
+      },
+      "latestRecord": "최근 저장 기록"
+    }
+  },
+  "members": {
+    "title": "청년",
+    "eyebrow": "청년 관리",
+    "subtitle": "등록된 청년 {{total}}명 · 활성 {{active}}명",
+    "subtitleDeleted": "삭제된 청년 {{total}}명 · 관리자는 복원하거나 영구 삭제할 수 있습니다",
+    "caption": "청년 목록",
+    "unassigned": "미배정",
+    "noTraining": "양육 없음",
+    "search": {
+      "placeholder": "전체 항목 검색...",
+      "aria": "청년 검색"
+    },
+    "addButton": "청년 추가",
+    "columns": {
+      "name": "이름",
+      "status": "상태",
+      "group": "순",
+      "training": "양육",
+      "ministry": "사역",
+      "baptism": "세례",
+      "updatedAt": "최근 활동",
+      "approve": "승인",
+      "edit": "수정",
+      "origin": "출처",
+      "appLinked": "앱 계정"
+    },
+    "status": {
+      "PENDING": "대기중",
+      "ACTIVE": "활성",
+      "INACTIVE": "비활성",
+      "DELETED": "삭제됨",
+      "REJECTED": "거절됨"
+    },
+    "baptism": {
+      "UNBAPTIZED": "미세례",
+      "INFANT_BAPTIZED": "유아세례",
+      "CONFIRMATION": "입교",
+      "GENERAL_BAPTIZED": "세례"
+    },
+    "trainingStatus": {
+      "APPLIED": "신청",
+      "ENROLLED": "등록",
+      "IN_PROGRESS": "진행중",
+      "COMPLETED": "수료",
+      "DROPPED": "중단",
+      "UNKNOWN": "미확인"
+    },
+    "actions": {
+      "approving": "승인 중…",
+      "selectGroup": "순 선택",
+      "selectGroupPlaceholder": "순 선택…",
+      "cancel": "취소",
+      "approve": "승인",
+      "edit": "청년 정보 수정",
+      "reject": "거절"
+    },
+    "edit": {
+      "churchGroupLeader": "순장",
+      "leaderChangeHint": "현재 순장: {{name}} · 저장하면 교체됩니다",
+      "cardTitle": "청년 정보",
+      "createHeading": "청년 추가",
+      "editHeading": "청년 정보 수정",
+      "createSubtitle": "새 청년의 기본 정보를 입력하세요.",
+      "editSubtitle": "청년의 정보를 수정합니다.",
+      "submit": "저장",
+      "tabs": {
+        "basic": "기본 정보",
+        "church": "교회",
+        "training": "양육",
+        "ministry": "사역"
+      },
+      "training": {
+        "course": "양육 과정",
+        "status": "상태",
+        "completedAt": "수료일",
+        "add": "양육 추가",
+        "remove": "양육 삭제",
+        "emptyHeading": "등록된 양육이 없습니다",
+        "emptyDescription": "아래 버튼으로 첫 양육 과정을 추가하세요"
+      },
+      "ministry": {
+        "name": "사역",
+        "startDate": "시작일",
+        "endDate": "종료일",
+        "add": "사역 추가",
+        "remove": "사역 삭제",
+        "emptyHeading": "등록된 사역이 없습니다",
+        "emptyDescription": "아래 버튼으로 첫 사역을 추가하세요"
+      },
+      "fields": {
+        "lastName": "성",
+        "firstName": "이름",
+        "discriminator": "구분",
+        "birthDate": "생년월일",
+        "gender": "성별",
+        "occupation": "직업",
+        "phone": "전화번호",
+        "phoneCountry": "국가 번호",
+        "email": "이메일",
+        "street": "도로명",
+        "houseNumber": "번지",
+        "zipCode": "우편번호",
+        "city": "도시",
+        "registrationDate": "등록일"
+      },
+      "placeholders": {
+        "select": "선택",
+        "discriminator": "1남",
+        "occupation": "직업 입력",
+        "street": "도로명 입력",
+        "houseNumber": "12a",
+        "city": "도시 입력"
+      },
+      "errors": {
+        "required": "필수 입력 항목입니다.",
+        "email": "이메일 형식이 올바르지 않습니다.",
+        "phone": "휴대폰 번호 형식이 올바르지 않습니다.",
+        "groupRequired": "순 배정은 필수입니다. 순을 배정해 주세요."
+      },
+      "church": {
+        "group": "순",
+        "leaderToggle": "이 청년이 순장입니다",
+        "leaderStart": "순장 시작일",
+        "leaderEnd": "순장 종료일",
+        "baptism": "세례",
+        "status": "상태",
+        "hints": {
+          "start": "저장 시 자동으로 기록됩니다",
+          "end": "순장 해제 후 저장하면 기록됩니다",
+          "pendingEnd": "저장하면 오늘 날짜로 임기가 종료됩니다",
+          "past": "지난 임기 · 다시 켜면 새 임기가 시작됩니다",
+          "pastInGroup": "지난 임기 · {{group}} · 다시 켜면 새 임기가 시작됩니다"
+        }
+      },
+      "leaderDialog": {
+        "assignHeader": "순장 지정",
+        "assign": "{{name}}{{obj}} {{group}} 순장으로 지정할까요?",
+        "replace": "현재 순장 {{leader}} ({{since}}~){{topic}} 오늘 날짜로 종료됩니다.",
+        "assignAccept": "예, 지정합니다",
+        "endHeader": "순장 종료",
+        "end": "{{name}}의 {{group}} 순장 임기를 종료할까요? 종료일은 오늘({{today}})로 기록됩니다.",
+        "endAccept": "예, 종료합니다",
+        "moveHeader": "순장 이동",
+        "move": "{{name}}{{obj}} {{group}} 순장으로 옮길까요?",
+        "moveEndsOld": "{{group}} 순장 임기는 오늘 날짜로 종료됩니다.",
+        "moveReplace": "현재 {{group}} 순장 {{leader}} ({{since}}~)도 오늘 날짜로 종료됩니다.",
+        "moveAccept": "예, 옮깁니다",
+        "cancel": "취소"
+      },
+      "emailAppLinkHint": "이름·생년월일·이메일이 앱 가입 정보와 같아야 앱 계정이 자동으로 연결돼요.",
+      "emailMissingHint": "이메일이 없으면 앱 계정은 수동으로만 연결할 수 있어요."
+    },
+    "toast": {
+      "error": "오류",
+      "done": "완료",
+      "groupsLoadFailed": "순 목록을 불러올 수 없습니다.",
+      "membersLoadFailed": "청년 목록을 불러올 수 없습니다.",
+      "approveFailed": "승인에 실패했습니다.",
+      "approveSuccess": "청년이 승인되었습니다.",
+      "leaderAssignFailed": "순장 지정에 실패했습니다.",
+      "leaderClearFailed": "순장 해제에 실패했습니다.",
+      "rejectFailed": "거절에 실패했습니다.",
+      "rejectSuccess": "{{name}} 청년의 가입이 거절되었습니다."
+    },
+    "stage": {
+      "next-leader": "예비순장",
+      "discipleship": "제자반수료",
+      "one-on-one-completed": "일대일수료",
+      "one-on-one-progress": "일대일진행",
+      "one-on-one-waiting": "일대일대기",
+      "qbs": "큐베세수료",
+      "unbaptized": "세례X / 확인대상",
+      "none": "없음"
+    },
+    "pagination": {
+      "range": "{{from}}–{{to}} / {{total}}",
+      "prev": "이전",
+      "next": "다음"
+    },
+    "filters": {
+      "status": "상태",
+      "statusAll": "전체",
+      "group": "순",
+      "groupAll": "전체",
+      "training": "양육",
+      "trainingAll": "전체",
+      "ministry": "사역",
+      "ministryAll": "전체",
+      "baptism": "세례",
+      "baptismAll": "전체",
+      "toggle": "필터",
+      "updatedFrom": "최근 활동 시작",
+      "updatedTo": "최근 활동 종료",
+      "origin": "출처",
+      "originAll": "출처 전체",
+      "newcomerStatus": "새가족 상태",
+      "newcomerStatusAll": "새가족 상태 전체",
+      "appLinked": "앱 계정",
+      "appLinkedAll": "앱 계정 전체"
+    },
+    "empty": {
+      "heading": "등록된 청년이 없습니다",
+      "description": "첫 청년을 추가해 보세요."
+    },
+    "noResults": {
+      "heading": "검색 결과가 없습니다",
+      "description": "검색어나 필터를 바꿔 보세요.",
+      "action": "필터 초기화"
+    },
+    "error": {
+      "heading": "목록을 불러올 수 없습니다",
+      "description": "잠시 후 다시 시도해 주세요.",
+      "retry": "다시 시도"
+    },
+    "detail": {
+      "breadcrumb": "청년",
+      "subtitle": "{{group}} · {{date}} 등록",
+      "edit": "수정",
+      "more": "더 보기",
+      "delete": "삭제",
+      "cards": {
+        "basic": "기본 정보",
+        "church": "교회 정보",
+        "training": "양육",
+        "ministry": "사역"
+      },
+      "fields": {
+        "name": "이름",
+        "birthDate": "생년월일",
+        "gender": "성별",
+        "occupation": "직업",
+        "phone": "전화번호",
+        "email": "이메일",
+        "address": "주소",
+        "group": "순",
+        "baptism": "세례",
+        "status": "상태",
+        "registrationDate": "등록일"
+      },
+      "trainingEmpty": "등록된 양육이 없습니다",
+      "ministryEmpty": "등록된 사역이 없습니다",
+      "notFound": {
+        "heading": "청년 정보를 불러올 수 없습니다",
+        "description": "목록으로 돌아가 다시 시도하세요.",
+        "action": "청년 리스트로"
+      },
+      "deleteDialog": {
+        "header": "청년 삭제",
+        "message": "{{name}} 청년을 삭제할까요? 삭제됨 상태로 이동하며, 관리자가 언제든 복원할 수 있습니다.",
+        "accept": "삭제",
+        "cancel": "취소"
+      },
+      "restore": "복원",
+      "purge": "영구 삭제",
+      "purgeDialog": {
+        "header": "영구 삭제",
+        "message": "{{name}} 청년을 영구 삭제할까요? 되돌릴 수 없으며 앱 계정도 함께 삭제됩니다. 같은 이메일로 다시 등록할 수 있습니다.",
+        "accept": "영구 삭제",
+        "cancel": "취소"
+      },
+      "toast": {
+        "loadFailed": "청년 정보를 불러올 수 없습니다.",
+        "deleted": "삭제되었습니다.",
+        "deleteFailed": "삭제에 실패했습니다.",
+        "restored": "복원되었습니다.",
+        "restoreConflict": "이메일 중복으로 복원할 수 없습니다.",
+        "restoreFailed": "복원에 실패했습니다.",
+        "purged": "영구 삭제되었습니다.",
+        "purgeFailed": "영구 삭제에 실패했습니다."
+      }
+    },
+    "reject": {
+      "title": "가입 거절",
+      "message": "{{name}} 청년의 가입을 거절하시겠습니까? 거절된 청년은 목록에 거절됨으로 남습니다.",
+      "accept": "거절"
+    },
+    "origin": {
+      "MANUAL": "직접 등록",
+      "NEWCOMER_FORM": "새가족",
+      "APP": "앱 가입"
+    },
+    "appLinked": {
+      "true": "연결됨",
+      "false": "미연결"
+    },
+    "trainingDetails": {
+      "title": "양육 상세",
+      "open": "{{course}} 양육 상세 보기",
+      "openAll": "양육 상세 보기",
+      "loading": "양육 기록을 불러오는 중",
+      "forbidden": "양육 상세를 볼 권한이 없습니다",
+      "error": "양육 기록을 불러오지 못했습니다",
+      "retry": "다시 시도"
+    }
+  },
+  "ministry": {
+    "eyebrow": "사역 관리",
+    "title": "사역",
+    "subtitle": "사역 {{total}}개 · 운영 중 {{active}}개",
+    "addButton": "사역 추가",
+    "search": {
+      "placeholder": "사역 검색...",
+      "aria": "사역 검색"
+    },
+    "active": "운영 중",
+    "memberCount": "팀원 {{count}}명",
+    "empty": {
+      "heading": "등록된 사역이 없습니다",
+      "description": "첫 사역을 추가하세요"
+    },
+    "noResults": {
+      "heading": "검색 결과가 없습니다",
+      "description": "다른 이름으로 검색해 보세요"
+    },
+    "error": {
+      "heading": "사역 목록을 불러올 수 없습니다",
+      "description": "잠시 후 다시 시도하세요",
+      "retry": "다시 시도"
+    },
+    "detail": {
+      "eyebrow": "사역",
+      "edit": "수정",
+      "more": "더보기",
+      "deactivate": "비활성화",
+      "members": "팀원",
+      "addMember": "팀원 추가",
+      "history": "팀원 히스토리",
+      "historyEmpty": "아직 기록이 없습니다",
+      "statusActive": "활동",
+      "roles": {
+        "LEADER": "리더",
+        "SUB_LEADER": "부리더",
+        "MEMBER": "팀원"
+      },
+      "columns": {
+        "name": "이름",
+        "role": "역할",
+        "status": "상태",
+        "startDate": "시작일",
+        "actions": "관리",
+        "endDate": "종료일",
+        "note": "메모"
+      },
+      "membersEmpty": {
+        "heading": "팀원이 없습니다",
+        "description": "팀원을 추가하세요"
+      },
+      "notFound": {
+        "heading": "사역을 찾을 수 없습니다",
+        "description": "삭제되었거나 주소가 잘못되었습니다",
+        "action": "사역 목록으로"
+      },
+      "deactivateDialog": {
+        "header": "사역 비활성화",
+        "message": "{{title}} 사역을 비활성화할까요? 목록에서 비활성으로 표시됩니다.",
+        "accept": "비활성화",
+        "cancel": "취소"
+      },
+      "toast": {
+        "done": "완료",
+        "error": "오류",
+        "deactivated": "사역이 비활성화되었습니다.",
+        "deactivateFailed": "비활성화에 실패했습니다.",
+        "loadFailed": "사역 정보를 불러올 수 없습니다.",
+        "membersFailed": "팀원 목록을 불러올 수 없습니다.",
+        "memberUpdated": "팀원 정보가 저장되었습니다.",
+        "memberUpdateFailed": "팀원 정보 저장에 실패했습니다.",
+        "memberRemoved": "팀원 활동이 종료되었습니다.",
+        "memberRemoveFailed": "팀원 활동 종료에 실패했습니다.",
+        "historyFailed": "팀원 히스토리를 불러올 수 없습니다."
+      },
+      "addDialog": {
+        "header": "팀원 추가",
+        "subtitle": "선택한 청년을 이 사역의 팀원으로 등록합니다.",
+        "member": "팀원",
+        "memberPlaceholder": "팀원 선택",
+        "startDate": "시작일",
+        "startDateHint": "달력에서 날짜를 선택합니다",
+        "note": "메모",
+        "cancel": "취소",
+        "submit": "추가",
+        "toast": {
+          "done": "완료",
+          "info": "알림",
+          "error": "오류",
+          "added": "추가되었습니다.",
+          "conflict": "이미 활동 중인 팀원입니다.",
+          "failed": "추가에 실패했습니다.",
+          "namesFailed": "청년 목록을 불러올 수 없습니다."
+        }
+      },
+      "editMember": "수정",
+      "removeMember": "종료",
+      "editDialog": {
+        "header": "팀원 수정",
+        "subtitle": "종료일을 입력하면 팀원 목록에서 빠지고 팀원 히스토리에만 남습니다.",
+        "member": "팀원",
+        "startDate": "시작일",
+        "endDate": "종료일 (선택)",
+        "endDateHint": "비워 두면 계속 활동 중입니다",
+        "endBeforeStart": "종료일은 시작일 이후여야 합니다",
+        "note": "메모",
+        "required": "필수 항목입니다",
+        "cancel": "취소",
+        "save": "저장"
+      },
+      "removeDialog": {
+        "header": "팀원 활동 종료",
+        "message": "{{name}}님의 활동을 종료할까요? 종료일이 오늘로 기록됩니다.",
+        "accept": "종료",
+        "cancel": "취소"
+      }
+    },
+    "form": {
+      "card": "사역 정보",
+      "editTitle": "사역 정보 수정",
+      "newTitle": "새 사역 추가",
+      "newSubtitle": "새로운 사역 팀을 등록합니다.",
+      "breadcrumbEdit": "수정",
+      "breadcrumbNew": "새 사역 등록",
+      "fields": {
+        "title": "사역명",
+        "subtitle": "한 줄 소개",
+        "leader": "리더",
+        "status": "상태",
+        "about": "설명"
+      },
+      "placeholders": {
+        "title": "예: 찬양팀",
+        "subtitle": "사역을 한 줄로 소개해 주세요",
+        "leader": "리더 선택",
+        "about": "사역을 자세히 소개해 주세요. 모바일 앱의 ‘우리의 마음’에 표시됩니다."
+      },
+      "hints": {
+        "subtitle": "최대 {{max}}자",
+        "leader": "모바일 앱에 리더로 표시됩니다",
+        "about": "줄바꿈은 그대로 표시됩니다"
+      },
+      "status": {
+        "active": "운영 중",
+        "inactive": "비활성"
+      },
+      "errors": {
+        "required": "필수 입력 항목입니다."
+      },
+      "cancel": "취소",
+      "save": "저장",
+      "create": "등록",
+      "toast": {
+        "error": "오류",
+        "loadFailed": "사역 정보를 불러올 수 없습니다.",
+        "saveFailed": "수정에 실패했습니다.",
+        "createFailed": "사역을 등록하지 못했습니다."
+      },
+      "schedules": {
+        "title": "장소 및 시간",
+        "add": "장소 및 시간 추가",
+        "location": "장소",
+        "placeholder": "예: 본당",
+        "start": "시작",
+        "end": "종료",
+        "weekday": "요일",
+        "weekdays": {
+          "MONDAY": "월요일",
+          "TUESDAY": "화요일",
+          "WEDNESDAY": "수요일",
+          "THURSDAY": "목요일",
+          "FRIDAY": "금요일",
+          "SATURDAY": "토요일",
+          "SUNDAY": "일요일"
+        },
+        "incomplete": "장소, 시작, 종료를 모두 입력해 주세요."
+      },
+      "requirements": {
+        "title": "참여 조건",
+        "add": "조건 추가",
+        "placeholder": "예: 양육 수료"
+      },
+      "remove": "삭제"
+    }
+  },
+  "events": {
+    "eyebrow": "활동",
+    "title": "이벤트",
+    "subtitle": "이벤트별 접수 기간을 관리하고 참석자 명단을 확인합니다.",
+    "add": "새 이벤트",
+    "list": "이벤트 목록",
+    "attendees": "응답 현황 보기",
+    "edit": "수정",
+    "saved": "이벤트를 저장했습니다",
+    "stats": {
+      "total": "전체 이벤트",
+      "totalSub": "등록된 이벤트",
+      "open": "접수 중",
+      "openSub": "지금 신청 가능",
+      "scheduled": "예정",
+      "scheduledSub": "접수 시작 전",
+      "closed": "종료·비활성",
+      "closedSub": "접수 마감됨"
+    },
+    "columns": {
+      "title": "이벤트",
+      "windowStart": "접수 시작",
+      "windowEnd": "접수 종료",
+      "status": "상태",
+      "actions": "작업"
+    },
+    "status": {
+      "OPEN": "접수 중",
+      "SCHEDULED": "예정",
+      "CLOSED": "종료",
+      "INACTIVE": "비활성"
+    },
+    "empty": {
+      "heading": "등록된 이벤트가 없습니다",
+      "description": "새 이벤트를 추가하면 여기에 표시됩니다."
+    },
+    "dialog": {
+      "addHeader": "새 이벤트",
+      "editHeader": "이벤트 수정",
+      "subtitle": "접수 기간 동안 앱에서 신청을 받습니다.",
+      "title": "이벤트 이름",
+      "description": "설명",
+      "status": "상태",
+      "statusPlaceholder": "기간에 따라 자동",
+      "publishNow": "바로 공개",
+      "windowStart": "접수 시작",
+      "windowEnd": "접수 종료",
+      "endBeforeStart": "접수 종료는 접수 시작보다 빠를 수 없습니다.",
+      "required": "필수 항목입니다.",
+      "cancel": "취소",
+      "save": "저장",
+      "announcement": "연결된 공지",
+      "announcementPlaceholder": "공지 선택 (선택 사항)",
+      "announcementHint": "이벤트 카테고리의 공지만 연결할 수 있습니다.",
+      "existingAnnouncement": "기존에 연결된 공지"
+    },
+    "breadcrumb": "이동 경로",
+    "back": "이벤트로 돌아가기",
+    "attendeesEyebrow": "이벤트 응답 현황",
+    "attendeesSubtitle": "참석 · 불참 · 미정과 아직 응답하지 않은 청년을 확인합니다.",
+    "refresh": "새로고침",
+    "attendeeList": "응답 명단",
+    "attendeeStats": {
+      "total": "전체 참석자",
+      "totalSub": "체크인 완료",
+      "groups": "참여 순",
+      "announcement": "연결된 공지",
+      "noAnnouncement": "연결된 공지 없음"
+    },
+    "attendeeColumns": {
+      "order": "#",
+      "name": "이름",
+      "group": "순",
+      "checkedInAt": "체크인 시간",
+      "status": "응답",
+      "respondedAt": "응답 시간"
+    },
+    "attendeeEmpty": {
+      "heading": "해당하는 응답이 없습니다",
+      "description": "다른 응답 상태를 선택해 주세요."
+    },
+    "errors": {
+      "summary": "오류",
+      "load": "이벤트를 불러올 수 없습니다.",
+      "save": "이벤트를 저장할 수 없습니다.",
+      "attendees": "응답 명단을 불러올 수 없습니다.",
+      "announcements": "공지를 불러올 수 없습니다."
+    },
+    "responseStatus": {
+      "ALL": "전체",
+      "GOING": "참석",
+      "NOT_GOING": "불참",
+      "MAYBE": "미정",
+      "PENDING": "미응답"
+    },
+    "responseSummary": "전체 {{expected}}명 중 {{responded}}명 응답",
+    "pendingHint": "응답 대기",
+    "respondedHint": "앱 응답",
+    "retryHint": "새로고침을 눌러 다시 시도해 주세요."
+  },
+  "groups": {
+    "eyebrow": "양육 관리",
+    "title": "양육",
+    "subtitle": "{{groups}}개 순 · 청년 {{members}}명 · 단계는 누적 (예비순장 ⊃ 제자반수료 ⊃ 일대일 ⊃ 큐베세)",
+    "all": "전체",
+    "stage": {
+      "next-leader": "예비순장",
+      "discipleship": "제자반수료",
+      "one-on-one-completed": "일대일수료",
+      "one-on-one-progress": "일대일진행",
+      "one-on-one-waiting": "일대일대기",
+      "qbs": "큐베세수료",
+      "unbaptized": "세례 확인대상",
+      "none": "미수료"
+    },
+    "hint": {
+      "filter": "{{stage}} {{count}}명 강조",
+      "assign": "{{stage}} {{count}}명 강조 · 점선 테두리 = 지정 가능한 제자반수료자 · 이름을 눌러 예비순장으로 지정하거나 해제"
+    },
+    "division": {
+      "NEHEMIA": "느헤미야",
+      "DANIEL": "다니엘",
+      "NEWCOMERS": "새가족순",
+      "none": "기타"
+    },
+    "error": {
+      "heading": "양육 명단을 불러오지 못했습니다",
+      "description": "잠시 후 다시 시도해 주세요.",
+      "retry": "다시 시도"
+    },
+    "empty": "등록된 순이 없습니다",
+    "saveFailed": "저장 실패. 다시 시도해주세요.",
+    "rowLabel": {
+      "group": "순",
+      "leader": "순장"
+    },
+    "divisionSwitch": "구분",
+    "tableLabel": "양육 표",
+    "action": {
+      "assign": "{{name}} 예비순장으로 지정",
+      "unassign": "{{name}} 예비순장 해제",
+      "edit": "{{name}} 양육 수정"
+    },
+    "record": {
+      "eyebrow": "양육 관리",
+      "cardTitle": "양육 기록",
+      "gender": {
+        "M": "형제",
+        "F": "자매"
+      },
+      "age": "{{age}}세",
+      "group": "{{name}}순",
+      "count": "기록 {{count}}건",
+      "course": "양육 과정",
+      "status": "상태",
+      "statusText": {
+        "IN_PROGRESS": "진행 중"
+      },
+      "appliedOn": "신청일",
+      "startedOn": "시작일",
+      "completedAt": "수료일",
+      "mentor": "양육자",
+      "cohort": "기수",
+      "note": "기타",
+      "summaryApplied": "신청 {{date}}",
+      "summaryStarted": "시작 {{date}}",
+      "editTitle": "{{course}} 기록 수정",
+      "addTitle": "{{course}} 양육 추가",
+      "addTitleEmpty": "양육 추가",
+      "short": {
+        "QT_BASIC_SEMINAR": "큐베세",
+        "QT_ADVANCED_SEMINAR": "큐심세",
+        "ONE_ON_ONE": "일대일",
+        "ONE_ON_ONE_SCHOOL": "양육자스쿨",
+        "YOUTH_POWER_DISCIPLESHIP": "제자반",
+        "BAPTISM_MEMBERSHIP": "세례교육",
+        "MINISTRY_CLASS": "사역반",
+        "PROSPECTIVE_LEADER": "예비순",
+        "BIBLE_PANORAMA": "성경파노라마",
+        "BIBLE_OVERVIEW": "성경개관",
+        "KAIROS": "카이로스",
+        "KAIROS_FT": "카이로스 FT"
+      },
+      "add": "양육 추가",
+      "edit": "수정",
+      "delete": "삭제",
+      "remove": "양육 삭제",
+      "confirmRemove": {
+        "header": "양육 삭제",
+        "message": "{{course}} 기록을 삭제할까요?",
+        "messageEmpty": "이 양육 기록을 삭제할까요?",
+        "accept": "삭제"
+      },
+      "emptyHeading": "등록된 양육이 없습니다",
+      "emptyDescription": "양육 과정을 추가하세요",
+      "save": "저장",
+      "cancel": "취소",
+      "loadFailed": "양육 기록을 불러오지 못했습니다",
+      "retry": "다시 시도",
+      "saveFailed": "저장하지 못했습니다"
+    }
+  },
+  "attendance": {
+    "eyebrow": "활동",
+    "title": "출석",
+    "subtitle": "출석 정의 {{count}}개 · 활성 {{active}}개",
+    "add": "정의 추가",
+    "tabs": {
+      "definitions": "정의",
+      "records": "기록"
+    },
+    "definitions": "출석 정의",
+    "records": "순별 출석",
+    "edit": "수정",
+    "columns": {
+      "title": "제목",
+      "day": "요일",
+      "window": "체크인 시간",
+      "status": "상태",
+      "actions": "관리",
+      "group": "순",
+      "count": "출석 수",
+      "share": "비율",
+      "inPlace": "교회 안",
+      "outside": "교회 밖",
+      "unconfirmed": "미확인",
+      "name": "이름",
+      "worship": "예배",
+      "checkedInAt": "체크인 시간",
+      "location": "위치"
+    },
+    "status": {
+      "active": "활성",
+      "inactive": "비활성"
+    },
+    "days": {
+      "MONDAY": "월요일",
+      "TUESDAY": "화요일",
+      "WEDNESDAY": "수요일",
+      "THURSDAY": "목요일",
+      "FRIDAY": "금요일",
+      "SATURDAY": "토요일",
+      "SUNDAY": "주일"
+    },
+    "empty": {
+      "heading": "출석 정의가 없습니다",
+      "description": "정의를 추가하면 체크인을 받을 수 있습니다."
+    },
+    "date": "날짜",
+    "definition": "출석 정의",
+    "all": "전체",
+    "people": "{{count}}명",
+    "noGroup": "소속 순 없음",
+    "recordsEmpty": "이 날짜에 출석 기록이 없습니다",
+    "saved": "출석 정의를 저장했습니다",
+    "deactivate": {
+      "header": "출석 정의 비활성화",
+      "message": "'{{title}}'을(를) 비활성화할까요? 기록은 유지됩니다.",
+      "accept": "비활성화"
+    },
+    "dialog": {
+      "addHeader": "출석 정의 추가",
+      "editHeader": "출석 정의 수정",
+      "subtitle": "요일과 체크인 시간을 정하면 그 시간에 체크인할 수 있습니다.",
+      "title": "제목",
+      "description": "설명",
+      "dayOfWeek": "요일",
+      "dayPlaceholder": "요일 선택",
+      "windowStart": "체크인 시작",
+      "windowEnd": "체크인 종료",
+      "required": "필수 항목입니다",
+      "endNotAfterStart": "종료 시간은 시작 시간보다 늦어야 합니다",
+      "overlap": "체크인 시간이 「{{title}}」({{day}} {{start}}–{{end}})와 겹칩니다. 시간을 조정해 주세요.",
+      "overlapGeneric": "체크인 시간이 다른 출석 정의와 겹칩니다. 시간을 조정해 주세요.",
+      "cancel": "취소",
+      "save": "저장"
+    },
+    "errors": {
+      "summary": "오류",
+      "load": "출석 정의를 불러오지 못했습니다",
+      "save": "저장하지 못했습니다",
+      "counts": "출석 기록을 불러오지 못했습니다",
+      "deactivate": "비활성화하지 못했습니다",
+      "roster": "체크인 명단을 불러오지 못했습니다"
+    },
+    "locationTotals": "합계 · {{totals}}.",
+    "unconfirmedHint": "미확인은 체크인 시 위치를 확인하지 못한 인원이며 결석이 아닙니다.",
+    "roster": "체크인 명단",
+    "views": {
+      "label": "보기",
+      "groups": "순별 출석",
+      "rosterCount": "체크인 명단 · {{count}}명"
+    },
+    "rosterEmpty": "이 날짜에 체크인한 사람이 없습니다",
+    "unknownMember": "알 수 없는 교인",
+    "presence": {
+      "IN_PLACE": "교회 안",
+      "OUTSIDE": "교회 밖",
+      "UNCONFIRMED": "미확인"
+    },
+    "logs": {
+      "eyebrow": "출석 집계",
+      "title": "출석 집계",
+      "subtitle": "순별 참석 수를 표시합니다.",
+      "datePlaceholder": "날짜 선택",
+      "total": "총 출석",
+      "group": "순",
+      "distribution": "분포",
+      "empty": "선택한 날짜의 순별 집계가 없습니다",
+      "back": "뒤로",
+      "refresh": "새로고침"
+    }
+  },
+  "forbidden": {
+    "eyebrow": "403",
+    "title": "접근 권한 없음",
+    "subtitle": "이 화면은 권한이 있는 계정에게만 열려 있습니다.",
+    "empty": {
+      "heading": "접근 권한이 없습니다",
+      "description": "이 화면을 볼 수 있는 역할이 계정에 없습니다. 관리자에게 권한을 요청해 주세요.",
+      "action": "홈으로 이동"
+    },
+    "noPage": {
+      "title": "화면 준비 중",
+      "subtitle": "현재 역할에 연결된 화면이 아직 없습니다.",
+      "heading": "이 역할에 제공되는 화면이 아직 없습니다",
+      "description": "현재 역할: {{roles}}. 이 역할의 화면이 준비되면 다시 로그인했을 때 바로 열립니다. 급한 일은 관리자에게 문의해 주세요.",
+      "action": "로그아웃"
+    }
+  },
+  "announcements": {
+    "image": {
+      "choose": "클릭해서 이미지를 선택하세요",
+      "preview": "이미지 미리보기",
+      "remove": "이미지 삭제",
+      "format": "JPEG, PNG 또는 WebP 파일을 선택해 주세요.",
+      "size": "이미지 크기는 10 MB 이하여야 합니다.",
+      "invalid": "이미지를 읽을 수 없습니다. 다른 파일을 선택해 주세요.",
+      "uncertain": "이미 저장되었을 수 있습니다. 같은 내용으로 다시 저장해 확인한 후 목록에서 수정해 주세요.",
+      "validation": "저장하지 못했습니다. 공지 내용과 이미지를 확인한 후 다시 시도해 주세요.",
+      "retry": "업로드에 실패했습니다. 이미지와 연결을 확인한 후 다시 저장해 주세요.",
+      "label": "이미지 (선택)",
+      "tap": "탭해서 이미지 선택",
+      "hint": "JPEG · PNG · WebP, 최대 10 MB",
+      "replace": "이미지 교체",
+      "unavailable": "이미지를 불러올 수 없습니다.",
+      "checking": "이미지 확인 중…",
+      "saving": "저장 및 업로드 중…"
+    },
+    "eyebrow": "관리",
+    "title": "공지사항",
+    "subtitle": "교회 공지와 사역·행사 소식을 작성하고 상단 고정 여부를 관리합니다.",
+    "add": "공지 추가",
+    "all": "전체",
+    "listHeading": "공지 목록",
+    "search": {
+      "aria": "공지 검색",
+      "placeholder": "제목 또는 내용으로 검색"
+    },
+    "category": {
+      "RELEASE_NOTE": "릴리스 노트",
+      "NOTICE": "공지",
+      "MINISTRY": "사역",
+      "EVENT": "행사"
+    },
+    "period": "게시 기간 {{start}} - {{end}}",
+    "openEnd": "종료일 없음",
+    "pinned": "상단 고정",
+    "more": "더보기",
+    "edit": "수정",
+    "empty": "등록된 공지가 없습니다",
+    "noMatch": "조건에 맞는 공지가 없습니다",
+    "loadFailed": "공지를 불러오지 못했습니다",
+    "loadFailedHint": "잠시 후 다시 시도해 주세요.",
+    "delete": {
+      "action": "삭제",
+      "header": "공지 삭제",
+      "message": "\"{{title}}\" 공지를 삭제할까요? 되돌릴 수 없습니다."
+    },
+    "dialog": {
+      "addHeader": "공지 작성",
+      "editHeader": "공지 수정",
+      "subtitle": "게시 기간 동안 청년 앱의 공지 탭과 홈 화면에 표시됩니다.",
+      "title": "제목",
+      "body": "내용",
+      "category": "카테고리",
+      "location": "장소",
+      "contact": "문의",
+      "tags": "추가 태그",
+      "tagsHint": "한 줄에 하나씩 입력하세요. 카테고리는 자동으로 태그에 표시됩니다.",
+      "pinned": "상단 고정",
+      "startAt": "시작일",
+      "endAt": "종료일",
+      "required": "필수 입력 항목입니다.",
+      "endBeforeStart": "종료일은 시작일보다 빠를 수 없습니다.",
+      "cancel": "취소",
+      "save": "저장"
+    },
+    "toast": {
+      "created": "공지를 추가했습니다",
+      "updated": "공지를 수정했습니다",
+      "deleted": "공지를 삭제했습니다",
+      "saveFailed": "공지를 저장하지 못했습니다",
+      "deleteFailed": "공지를 삭제하지 못했습니다"
+    }
+  },
+  "statistics": {
+    "eyebrow": "관리",
+    "title": "통계",
+    "subtitle": "데이터 기반 분석",
+    "period": {
+      "label": "기간",
+      "last30Days": "최근 30일",
+      "quarter": "분기",
+      "year": "연간"
+    },
+    "empty": "데이터가 없습니다",
+    "yearLabel": "{{year}}년",
+    "thisWeek": "이번 주",
+    "lastWeek": "지난 주",
+    "people": "{{count}}명",
+    "trainingTotal": "전체 {{count}}명 · 단계별 현재 인원",
+    "charts": {
+      "growth": "성장 추이",
+      "gender": "성별 분포",
+      "attendanceRate": "출석률",
+      "trainingStages": "양육 단계 분포",
+      "services": "예배별 집계 · 이번 주",
+      "groupShare": "그룹별 출석 비율",
+      "ministries": "사역별 인원"
+    },
+    "tabs": {
+      "label": "통계 화면",
+      "statistics": "통계",
+      "longAbsent": "장기결석자",
+      "countLoading": "미연락 인원 불러오는 중",
+      "countFailed": "인원 다시 불러오기"
+    },
+    "longAbsent": {
+      "heading": "장기결석자",
+      "total": "전체 {{count}}명",
+      "subtitle": "마지막 주일 예배 체크인 후 3개월 이상 지난 청년 · 오래 결석할수록 위에 표시돼요",
+      "filter": {
+        "label": "연락 상태",
+        "all": "전체 {{count}}",
+        "open": "미연락 {{count}}",
+        "done": "연락함 {{count}}"
+      },
+      "columns": {
+        "name": "이름",
+        "group": "순",
+        "lastSunday": "마지막 주일",
+        "absence": "결석 기간",
+        "contact": "연락",
+        "memo": "메모",
+        "actions": "작업"
+      },
+      "badge": "{{months}}개월 · {{level}}개월+",
+      "noGroup": "순 없음",
+      "contacted": "연락함",
+      "notContacted": "미연락",
+      "unknownActor": "알 수 없음",
+      "markContacted": "연락함",
+      "undoContact": "연락 취소",
+      "noMemo": "메모 없음",
+      "editMemo": "메모 편집",
+      "addMemo": "메모 추가",
+      "states": {
+        "empty": "3개월 이상 결석한 사람이 없어요",
+        "noResults": "이 조건에 해당하는 사람이 없어요",
+        "error": "장기결석자 명단을 불러오지 못했어요",
+        "retry": "다시 시도",
+        "forbidden": "접근 권한이 없어요",
+        "forbiddenDescription": "장기결석자 명단은 목사님과 관리자만 볼 수 있어요."
+      },
+      "dialog": {
+        "cancel": "취소",
+        "save": "저장",
+        "close": "닫기"
+      },
+      "memoDialog": {
+        "title": "메모 편집",
+        "label": "메모 (결석 사유)",
+        "privacy": "조직적인 피드백만 적어 주세요. 진단이나 건강 관련 세부 내용은 적지 마세요.",
+        "tooLong": "메모는 최대 {{max}}자까지 저장할 수 있어요."
+      },
+      "undoDialog": {
+        "title": "연락 취소",
+        "message": "{{name}}님의 연락 표시를 취소할까요? 기존 메모는 그대로 남아요.",
+        "label": "추가로 메모에 남길 내용이 있나요? (선택)",
+        "tooLong": "기존 메모와 합쳐 최대 {{max}}자까지 저장할 수 있어요.",
+        "confirm": "연락 취소"
+      },
+      "toast": {
+        "contacted": "연락함으로 표시했어요",
+        "undone": "연락 표시를 취소했어요",
+        "memoSaved": "메모를 저장했어요",
+        "conflict": "그 사이 다른 변경이 있었어요. 명단을 새로 불러왔어요.",
+        "notFound": "이 청년을 더 이상 찾을 수 없어요. 명단을 새로 불러왔어요.",
+        "forbidden": "접근 권한이 없어요",
+        "saveFailed": "저장하지 못했어요. 다시 시도해 주세요.",
+        "refreshFailed": "저장했지만 명단을 새로 고치지 못했어요.",
+        "returned": "{{name}} 님을 돌아옴으로 처리했어요"
+      },
+      "markReturned": "돌아옴",
+      "showHistory": "이력",
+      "returnDialog": {
+        "title": "돌아옴으로 처리할까요?",
+        "message": "장기결석자 목록에서 바로 빠지고, 홈의 장기결석자 수도 곧바로 줄어요. 출석 기록은 만들어지지 않아요. 이후 결석은 지금부터 다시 세요.",
+        "confirm": "돌아옴 처리",
+        "conflictTitle": "다른 사람이 먼저 처리했어요",
+        "conflictMessage": "그 사이 이 결석 기간이 바뀌었어요. 목록을 최신 상태로 불러왔어요.",
+        "reload": "최신 상태 불러오기"
+      },
+      "conflictDialog": {
+        "message": "그 사이 이 결석 기간이 바뀌었어요. 작성한 내용은 저장되지 않았어요. 필요하면 복사한 뒤 닫아 주세요."
+      },
+      "history": {
+        "heading": "지난 장기결석",
+        "subtitle": "종료된 결석 기간 · 최근 종료 순 · 메모는 종료 90일 후 삭제돼요",
+        "error": "지난 장기결석을 불러오지 못했어요",
+        "empty": "종료된 장기결석이 없어요",
+        "ongoing": "진행 중",
+        "endReason": {
+          "CHECK_IN": "체크인으로 종료",
+          "MANUAL_RETURN": "복귀 처리"
+        },
+        "columns": {
+          "name": "이름",
+          "period": "결석 기간",
+          "end": "종료",
+          "contact": "연락",
+          "actions": ""
+        }
+      },
+      "panel": {
+        "title": "{{name}} · 장기결석 이력",
+        "close": "닫기",
+        "memo": "메모",
+        "empty": "비어 있음",
+        "changes": "변경 기록",
+        "changesError": "변경 기록 일부를 불러오지 못했어요.",
+        "more": "더 보기",
+        "error": "이력을 불러오지 못했어요",
+        "unknownTime": "시간 알 수 없음",
+        "change": {
+          "memo": "메모 변경",
+          "contacted": "연락함으로 변경",
+          "notContacted": "미연락으로 변경"
+        },
+        "emptyHeading": "아직 장기결석 이력이 없어요",
+        "emptyText": "이 청년의 결석 기간이 기록되면 여기에 표시돼요",
+        "current": "진행 중",
+        "monthsSince": "{{count}}개월째",
+        "endedPeriod": "종료된 기간",
+        "endReason": "종료 사유",
+        "memoError": "메모를 불러오지 못했어요.",
+        "closedError": "종료된 기간을 불러오지 못했어요."
+      }
+    }
+  },
+  "archive": {
+    "eyebrow": "기록",
+    "title": "기록",
+    "subtitle": "지난 양육 수료자와 사역 팀원",
+    "tabs": {
+      "training": "양육",
+      "ministry": "사역"
+    },
+    "columns": {
+      "name": "이름",
+      "group": "순",
+      "status": "상태",
+      "role": "역할",
+      "startDate": "시작일",
+      "endDate": "종료일"
+    },
+    "status": {
+      "active": "활동",
+      "graduated": "졸업"
+    },
+    "trainingHeading": "{{name}} · 수료 {{count}}명",
+    "ministryHeading": "{{name}} · 지난 팀원 {{count}}명",
+    "empty": {
+      "training": "아직 수료한 청년이 없습니다",
+      "ministry": "아직 지난 팀원이 없습니다"
+    },
+    "error": "기록을 불러오지 못했습니다"
+  },
+  "newcomers": {
+    "eyebrow": "새가족팀",
+    "title": "새가족",
+    "subtitle": "관리 중 {{inCare}}명 · 등반 {{graduated}}명 · 이번 주 신규 {{newThisWeek}}명",
+    "addButton": "새가족 추가",
+    "caption": "새가족 명단",
+    "unassigned": "미배정",
+    "intakeRound": "{{n}}기",
+    "search": {
+      "aria": "새가족 검색",
+      "placeholder": "이름, 전화번호로 검색"
+    },
+    "filters": {
+      "toggle": "필터",
+      "attendance": "출석",
+      "attendanceAll": "전체 출석",
+      "caregiver": "담당자",
+      "caregiverAll": "전체 담당자",
+      "identity": "신분",
+      "identityAll": "전체 신분"
+    },
+    "columns": {
+      "registrationDate": "등록일",
+      "name": "이름",
+      "gender": "성별",
+      "caregiver": "담당자",
+      "group": "순",
+      "attendance": "배정 후 출석",
+      "intakeRound": "기수",
+      "birthDate": "생년월일",
+      "baptism": "세례",
+      "identity": "신분",
+      "workOrSchool": "직장 / 학교"
+    },
+    "error": {
+      "heading": "새가족 명단을 불러오지 못했습니다",
+      "description": "잠시 후 다시 시도해 주세요.",
+      "retry": "다시 시도"
+    },
+    "noResults": {
+      "heading": "조건에 맞는 새가족이 없습니다",
+      "description": "검색어나 필터를 바꿔 보세요.",
+      "action": "필터 초기화"
+    },
+    "empty": {
+      "heading": "아직 등록된 새가족이 없습니다",
+      "description": "새가족이 등록되면 여기에 표시됩니다."
+    },
+    "pagination": {
+      "range": "{{from}}–{{to}} / {{total}}명",
+      "prev": "이전",
+      "next": "다음"
+    },
+    "fields": {
+      "name": "이름",
+      "gender": "성별",
+      "birthDate": "생년월일",
+      "identity": "신분",
+      "workOrSchool": "직장 / 학교",
+      "phone": "전화번호",
+      "email": "이메일",
+      "kakaoId": "카카오톡 ID",
+      "address": "주소",
+      "street": "도로명",
+      "houseNumber": "번지",
+      "zipCode": "우편번호",
+      "city": "도시",
+      "baptism": "세례",
+      "churchExperience": "교회 경험",
+      "previousChurch": "이전 교회",
+      "firstVisitDate": "첫 방문일",
+      "registrationDate": "등록일",
+      "intakeRound": "기수",
+      "caregiver": "담당자",
+      "group": "배정 순",
+      "assignmentReason": "배정 사유",
+      "attendance": "배정 후 출석",
+      "lifecycle": "상태",
+      "notes": "특이사항"
+    },
+    "gender": {
+      "M": "남",
+      "F": "여"
+    },
+    "identity": {
+      "EMPLOYEE": "직장인",
+      "UNIVERSITY_STUDENT": "대학생/대학원생",
+      "EXAM_PREPARATION": "입시 준비",
+      "WORKING_HOLIDAY": "워킹홀리데이",
+      "EXCHANGE_STUDENT": "교환학생",
+      "SELF_EMPLOYED": "자영업",
+      "EXPATRIATE": "주재원",
+      "JOB_SEEKING": "구직 중"
+    },
+    "attendance": {
+      "REGULAR": "정기 출석",
+      "OCCASIONAL": "가끔 출석",
+      "WORSHIP_ONLY": "예배만 출석",
+      "ABSENT_OVER_MONTH": "한 달 이상 결석",
+      "CHANGED_CHURCH": "교회 옮김",
+      "RETURNED_OR_MOVED": "귀국 / 이사"
+    },
+    "lifecycle": {
+      "SUBMITTED": "접수",
+      "IN_CARE": "관리 중",
+      "GRADUATED": "등반",
+      "ARCHIVED": "보관"
+    },
+    "churchExperience": {
+      "FIRST_TIME": "처음",
+      "CHILDHOOD_FEW_TIMES": "어릴 때 몇 번",
+      "IRREGULAR": "불규칙하게",
+      "REGULAR": "꾸준히"
+    },
+    "detail": {
+      "edit": "수정",
+      "more": "더 보기",
+      "graduate": "등반",
+      "delete": "삭제",
+      "registeredOn": "{{date}} 등록",
+      "caredBy": "담당 {{name}}",
+      "notesEmpty": "기록된 특이사항이 없습니다",
+      "cards": {
+        "basic": "기본 정보",
+        "assignment": "배정",
+        "attendance": "출석",
+        "notes": "특이사항"
+      },
+      "deleteDialog": {
+        "header": "새가족 삭제",
+        "message": "{{name}} 님의 기록을 삭제할까요? 되돌릴 수 없습니다.",
+        "accept": "삭제"
+      },
+      "toast": {
+        "deleted": "새가족을 삭제했습니다",
+        "deleteFailed": "삭제하지 못했습니다"
+      },
+      "notFound": {
+        "heading": "새가족을 찾을 수 없습니다",
+        "description": "삭제되었거나 주소가 잘못되었습니다.",
+        "action": "목록으로"
+      }
+    },
+    "form": {
+      "eyebrow": "새가족팀",
+      "createHeading": "새가족 추가",
+      "editHeading": "새가족 수정",
+      "createSubtitle": "새가족 정보를 입력하세요. * 표시는 필수입니다.",
+      "editSubtitle": "정보를 수정한 뒤 저장하세요.",
+      "cardTitle": "새가족 정보",
+      "lastName": "성",
+      "firstName": "이름",
+      "phoneCountry": "국가 번호",
+      "select": "선택",
+      "selectPlaceholder": "선택하세요",
+      "cancel": "취소",
+      "save": "저장",
+      "create": "추가",
+      "hints": {
+        "identity": "현재 직업 또는 체류 신분",
+        "baptism": "유아세례 · 세례 · 입교 · 받지않음",
+        "churchExperience": "이전에 교회를 다녀 본 경험",
+        "caregiver": "서버의 현재 새가족팀 명단에서 불러옵니다",
+        "group": "모든 순에서 선택할 수 있습니다",
+        "attendance": "순 배정 이후의 출석 상태",
+        "notes": "리스트의 특이사항 열과 같은 값입니다"
+      },
+      "errors": {
+        "required": "필수 항목입니다",
+        "email": "이메일 형식이 아닙니다",
+        "phone": "전화번호 형식이 아닙니다"
+      },
+      "toast": {
+        "created": "새가족을 추가했습니다",
+        "updated": "변경 사항을 저장했습니다",
+        "conflict": "다른 사람이 먼저 수정했습니다. 새로고침 후 다시 시도하세요.",
+        "saveFailed": "저장하지 못했습니다"
+      }
+    },
+    "graduate": {
+      "header": "등반 처리",
+      "subtitle": "등반 정보를 입력하면 청년으로 전환됩니다.",
+      "cohort": "기수",
+      "date": "등반일",
+      "group": "배정 순",
+      "groupRequired": "순을 선택하세요",
+      "note": "메모",
+      "submit": "등반",
+      "toast": {
+        "done": "등반 처리했습니다",
+        "failed": "등반 처리하지 못했습니다"
+      }
+    },
+    "toast": {
+      "done": "완료",
+      "error": "오류"
+    },
+    "visits": {
+      "button": "빠른 기록",
+      "eyebrow": "새가족 관리",
+      "title": "빠른 기록",
+      "subtitle": "예배 당일 처음 온 분을 바로 기록합니다 · 기록은 통계용 히스토리로 보관됩니다",
+      "listButton": "새가족 목록",
+      "kpi": {
+        "today": "오늘 방문",
+        "registered": "이번 달 새가족 등록",
+        "graduated": "올해 등반",
+        "people": "{{n}}명",
+        "ratio": "{{part}} / {{whole}}명",
+        "todaySub": "처음 방문 {{first}} · 재방문 {{revisit}}",
+        "registeredSub": "방문 대비 {{pct}}%",
+        "graduatedSub": "등록 대비 {{pct}}%"
+      },
+      "form": {
+        "title": "새 기록",
+        "visitDate": "방문일",
+        "visitDateHint": "오늘 날짜가 자동으로 채워집니다",
+        "required": "필수 입력",
+        "birthYear": "출생연도",
+        "birthYearHint": "1월 1일로 저장 · 나중에 수정",
+        "birthYearInvalid": "1900–2100 사이의 연도를 입력하세요",
+        "visitType": "구분",
+        "source": "알게 된 경로",
+        "sourceHint": "광고 효과 분석에 사용",
+        "note": "기타사항",
+        "notePlaceholder": "소개자, 연락 가능 시간 등 메모",
+        "noteHint": "선택 입력",
+        "reset": "초기화",
+        "save": "저장 후 계속 입력",
+        "editTitle": "기록 수정",
+        "delete": "삭제",
+        "cancel": "취소",
+        "update": "저장"
+      },
+      "type": {
+        "FIRST": "처음 방문",
+        "REVISIT": "재방문"
+      },
+      "source": {
+        "FRIEND_FAMILY": "지인 소개",
+        "ADVERTISEMENT": "광고",
+        "SOCIAL_MEDIA": "SNS",
+        "WEBSITE": "웹사이트",
+        "WALK_IN": "직접 방문",
+        "OTHER": "기타"
+      },
+      "status": {
+        "visited": "방문",
+        "registered": "새가족 등록"
+      },
+      "columns": {
+        "visitDate": "방문일",
+        "name": "이름",
+        "gender": "성별",
+        "birthYear": "출생연도",
+        "visitType": "구분",
+        "source": "경로",
+        "note": "기타사항",
+        "actions": "관리"
+      },
+      "history": {
+        "title": "방문 기록",
+        "caption": "빠른 기록으로 남긴 방문 기록",
+        "error": {
+          "heading": "방문 기록을 불러오지 못했습니다",
+          "description": "잠시 후 다시 시도해 주세요."
+        },
+        "empty": {
+          "heading": "방문 기록이 없습니다",
+          "description": "빠른 기록에서 첫 방문자를 추가하세요."
+        }
+      },
+      "toast": {
+        "saved": "{{name}} 님의 방문을 기록했습니다",
+        "saveFailed": "방문을 기록하지 못했습니다. 다시 시도해 주세요.",
+        "updated": "{{name}} 님의 기록을 수정했습니다",
+        "updateFailed": "기록을 수정하지 못했습니다. 다시 시도해 주세요.",
+        "deleted": "{{name}} 님의 기록을 삭제했습니다",
+        "deleteFailed": "기록을 삭제하지 못했습니다. 다시 시도해 주세요."
+      },
+      "period": {
+        "label": "기간",
+        "30d": "최근 30일",
+        "3m": "최근 3개월",
+        "year": "올해",
+        "all": "전체"
+      },
+      "delete": {
+        "header": "기록 삭제",
+        "message": "{{date}} {{name}} 님의 방문 기록을 삭제할까요? 통계에서도 빠집니다.",
+        "accept": "삭제",
+        "cancel": "취소"
+      }
+    },
+    "qrLinks": {
+      "button": "QR 등록 링크",
+      "eyebrow": "새가족",
+      "title": "QR 등록 링크",
+      "subtitle": "안내 데스크용 임시 등록 링크를 만들고 관리합니다.",
+      "listButton": "새가족 목록",
+      "createButton": "새 QR 링크",
+      "timeZone": "독일 시간",
+      "remaining": "{{hours}}시간 {{minutes}}분 남음",
+      "status": {
+        "active": "활성",
+        "expired": "만료",
+        "revoked": "취소"
+      },
+      "list": {
+        "title": "등록 링크",
+        "activeCount": "활성 {{count}}개",
+        "hint": "QR 코드는 만들 때 한 번만 표시됩니다. 제출된 등록 내용은 이 화면에 나오지 않습니다.",
+        "expires": "만료: {{time}}",
+        "uses": "사용 {{count}}회",
+        "empty": {
+          "heading": "등록 링크가 없습니다",
+          "description": "예배 전에 새 QR 링크를 만들어 안내 데스크에 두세요."
+        },
+        "error": {
+          "heading": "링크를 불러오지 못했습니다",
+          "description": "잠시 후 다시 시도해 주세요."
+        }
+      },
+      "create": {
+        "title": "새 QR 링크",
+        "duration": "유효 기간",
+        "hours": "{{hours}}시간",
+        "durationHint": "기본 12시간, 최대 24시간. 만료되면 링크로 더 이상 등록할 수 없습니다.",
+        "submit": "링크 만들기",
+        "cancel": "취소",
+        "error": "링크를 만들지 못했습니다. 다시 시도해 주세요."
+      },
+      "result": {
+        "title": "QR 링크가 생성되었습니다",
+        "onceWarning": "이 QR 코드와 주소는 지금 한 번만 표시됩니다. 창을 닫기 전에 인쇄하거나 저장하세요.",
+        "qrAlt": "새가족 등록 QR 코드",
+        "url": "등록 주소",
+        "copy": "주소 복사",
+        "download": "PNG 저장",
+        "print": "인쇄"
+      },
+      "print": {
+        "title": "새가족 등록",
+        "expires": "유효 기간: {{time}}까지"
+      },
+      "revoke": {
+        "button": "취소",
+        "header": "링크 취소",
+        "message": "{{time}}에 만료되는 링크를 지금 취소할까요? 이 QR 코드로는 더 이상 등록할 수 없습니다.",
+        "accept": "링크 취소",
+        "cancel": "닫기"
+      },
+      "toast": {
+        "copied": "주소를 복사했습니다",
+        "copyFailed": "주소를 복사하지 못했습니다",
+        "revoked": "링크를 취소했습니다",
+        "revokeFailed": "링크를 취소하지 못했습니다",
+        "qrFailed": "QR 코드를 만들지 못했습니다"
+      }
+    },
+    "reconciliation": {
+      "button": "계정 연결 확인",
+      "title": "계정 연결 확인",
+      "subtitle": "자동으로 연결하지 못한 등록을 기존 계정과 맞춰 봅니다",
+      "listButton": "새가족 목록",
+      "backToList": "목록으로",
+      "statusFilter": "상태",
+      "status": {
+        "OPEN": "대기",
+        "LINKED": "연결됨",
+        "DISMISSED": "제외됨"
+      },
+      "reason": {
+        "EMAIL_MATCH_IDENTITY_MISMATCH": "같은 이메일, 다른 인적 사항",
+        "PROFILE_VALUE_CONFLICT": "입력 값이 다름",
+        "POSSIBLE_NAME_BIRTH_MATCH": "이름과 생년월일 또는 전화번호가 같음",
+        "MULTIPLE_CANDIDATES": "후보가 여러 명",
+        "FORM_EMAIL_MATCH": "새가족 등록 이메일이 기존 계정과 같음"
+      },
+      "field": {
+        "name": "이름",
+        "email": "이메일",
+        "birthDate": "생년월일",
+        "phoneNumber": "전화번호",
+        "gender": "성별",
+        "street": "도로명",
+        "houseNumber": "번지",
+        "zipCode": "우편번호",
+        "city": "도시",
+        "baptism": "세례"
+      },
+      "otherFields": "다른 항목: {{fields}}",
+      "candidates": "후보 {{count}}명",
+      "review": "확인하기",
+      "view": "보기",
+      "loadMore": "더 보기",
+      "empty": {
+        "OPEN": "확인할 등록이 없습니다",
+        "LINKED": "연결된 등록이 없습니다",
+        "DISMISSED": "제외된 등록이 없습니다",
+        "description": "서버가 스스로 판단하지 못한 등록만 여기에 표시됩니다."
+      },
+      "error": {
+        "heading": "불러오지 못했습니다",
+        "description": "잠시 후 다시 시도해 주세요."
+      },
+      "notFound": {
+        "heading": "찾을 수 없습니다",
+        "description": "이미 삭제되었거나 주소가 잘못되었습니다."
+      },
+      "question": "같은 사람인가요?",
+      "caption": "등록 내용과 기존 계정을 비교하고, 같은 사람이면 그 계정과 연결하세요.",
+      "fieldHeader": "항목",
+      "registration": "새가족 등록",
+      "candidate": "기존 계정",
+      "accountLinked": "계정 연결됨",
+      "selected": "선택된 계정",
+      "differs": "다름",
+      "link": "같은 사람 · 이 계정과 연결",
+      "dismiss": "다른 사람 · 제외",
+      "dismissHint": "어느 계정과도 같은 사람이 아니면 제외하세요. 등록은 그대로 남습니다.",
+      "resolvedAt": "처리: {{date}}",
+      "linkDialog": {
+        "header": "{{name}} 계정과 연결할까요?",
+        "message": "등록에 입력된 내용으로 기존 계정의 정보가 업데이트됩니다. 이 작업은 되돌릴 수 없습니다.",
+        "accept": "연결",
+        "cancel": "취소"
+      },
+      "mergeDialog": {
+        "header": "{{name}} 계정과 병합할까요?",
+        "message": "두 계정 모두 새가족 기록이 있어 하나로 병합합니다. 등록에 입력된 내용으로 기존 계정이 업데이트되며 되돌릴 수 없습니다.",
+        "accept": "병합",
+        "cancel": "취소"
+      },
+      "dismissDialog": {
+        "header": "다른 사람으로 제외할까요?",
+        "message": "어느 계정과도 연결하지 않습니다. 등록은 새가족으로 그대로 남습니다.",
+        "accept": "제외",
+        "cancel": "취소"
+      },
+      "toast": {
+        "linked": "계정과 연결했습니다",
+        "merged": "계정을 병합했습니다",
+        "dismissed": "제외했습니다",
+        "errors": {
+          "resolved": "이미 처리되었습니다. 최신 상태를 불러왔습니다.",
+          "stale": "그사이 내용이 바뀌었습니다. 다시 확인해 주세요.",
+          "useMerge": "병합이 필요합니다.",
+          "alreadyLinked": "선택한 계정은 이미 다른 로그인 계정과 연결되어 있습니다.",
+          "registrationUnlinked": "등록이 더 이상 로그인 계정과 연결되어 있지 않습니다.",
+          "memberInactive": "선택한 계정은 더 이상 활성 상태가 아닙니다.",
+          "notCandidate": "선택한 계정은 더 이상 후보가 아닙니다. 최신 상태를 불러왔습니다.",
+          "notFound": "찾을 수 없습니다.",
+          "failed": "처리하지 못했습니다. 다시 시도해 주세요."
+        }
+      },
+      "origin": {
+        "MANUAL": "직접 등록",
+        "NEWCOMER_FORM": "새가족 양식",
+        "APP": "앱 계정"
+      },
+      "emailVerification": {
+        "verified": "인증됨",
+        "unverified": "미인증",
+        "unknown": "확인 불가"
+      }
+    }
+  },
+  "publicRegister": {
+    "eyebrow": "한마음 D+N 청년부",
+    "heading": "새가족 등록",
+    "subtitle": "처음 오신 분은 이 양식을 작성해 주세요. 담당자가 확인 후 연락드립니다.",
+    "cardTitle": "새가족 등록 신청",
+    "fields": {
+      "lastName": "성",
+      "firstName": "이름",
+      "gender": "성별",
+      "birthDate": "생년월일",
+      "phone": "핸드폰",
+      "phoneCountry": "국가 번호",
+      "kakaoId": "카카오톡ID",
+      "email": "이메일",
+      "street": "도로명",
+      "houseNumber": "번지",
+      "zipCode": "우편번호",
+      "city": "도시",
+      "churchExperience": "교회 방문",
+      "baptism": "세례",
+      "previousChurch": "출석하던 교회",
+      "visitMotives": "방문 동기",
+      "otherMotive": "기타 내용",
+      "honeypot": "이 칸은 비워 두세요"
+    },
+    "placeholders": {
+      "street": "도로명 입력",
+      "houseNumber": "12a",
+      "city": "도시 입력",
+      "select": "선택해 주세요",
+      "otherMotive": "직접 입력 (선택)"
+    },
+    "cityChoice": "이 우편번호에 해당하는 도시를 선택해 주세요",
+    "gender": {
+      "M": "남",
+      "F": "여"
+    },
+    "churchExperience": {
+      "FIRST_TIME": "난생 처음",
+      "CHILDHOOD_FEW_TIMES": "어릴적 몇번",
+      "IRREGULAR": "비정기 출석자",
+      "REGULAR": "정기 출석자"
+    },
+    "baptism": {
+      "GENERAL_BAPTIZED": "세례",
+      "CONFIRMATION": "입교",
+      "INFANT_BAPTIZED": "유아 세례",
+      "UNBAPTIZED": "받지 않음"
+    },
+    "motives": {
+      "REFERRAL": "지인의 소개로",
+      "MOVED": "교회 근처로 이사와서 찾아옴",
+      "ANSWER": "하나님께서 속히 나에게 답해 주고 싶어서",
+      "COMMUNITY": "친밀 공동체가 기대되어",
+      "RECOVERY": "신앙의 회복을 소망해서",
+      "OTHER": "기타"
+    },
+    "motivesHint": "하나 이상 선택해 주세요",
+    "consent": "입력하신 정보는 새가족 등록과 담당자 연락 목적으로만 사용되며, 등록 후 1년간 보관됩니다. 이에 동의합니다.",
+    "consentVersion": "동의서 버전 {{version}}",
+    "submit": "제출하기",
+    "submitting": "제출 중…",
+    "footer": "입력하신 내용은 새가족팀만 확인할 수 있습니다.",
+    "errors": {
+      "required": "필수 입력 항목입니다",
+      "email": "올바른 이메일 주소를 입력해 주세요",
+      "phone": "올바른 핸드폰 번호를 입력해 주세요",
+      "motives": "방문 동기를 하나 이상 선택해 주세요",
+      "consent": "개인정보 수집에 동의해 주세요",
+      "rateLimited": "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.",
+      "invalid": "입력 내용을 확인해 주세요.",
+      "generic": "제출하지 못했습니다. 다시 시도해 주세요."
+    },
+    "unavailable": {
+      "heading": "사용할 수 없는 링크입니다",
+      "description": "링크가 만료되었거나 취소되었습니다. 새가족팀에 새 QR 코드를 요청해 주세요."
+    },
+    "loadError": {
+      "heading": "양식을 불러오지 못했습니다",
+      "description": "인터넷 연결을 확인한 뒤 다시 시도해 주세요.",
+      "action": "다시 시도"
+    },
+    "done": {
+      "heading": "신청이 접수되었습니다",
+      "description": "담당자가 확인 후 알려주신 연락처로 연락드립니다. 예배 시간과 장소는 문자로 안내해 드립니다."
+    },
+    "dataCredit": "우편번호 데이터: GeoNames (CC BY 4.0)"
+  },
+  "bulletins": {
+    "eyebrow": "관리",
+    "title": "주보",
+    "subtitle": "주보 {{total}}개 · 초안 {{drafts}}개",
+    "add": "새 주보",
+    "tabs": {
+      "list": "주보 목록",
+      "settings": "설정"
+    },
+    "listHeading": "주보",
+    "sunday": "주일",
+    "volume": "VOL {{volume}}",
+    "columns": {
+      "serviceDate": "주일",
+      "volume": "VOL",
+      "updated": "최근 수정",
+      "status": "상태",
+      "actions": ""
+    },
+    "status": {
+      "DRAFT": "초안",
+      "PUBLISHED": "게시됨",
+      "WITHDRAWN": "철회됨"
+    },
+    "edit": "편집",
+    "cancel": "취소",
+    "empty": {
+      "heading": "아직 주보가 없습니다",
+      "description": "새 주보로 이번 주 주보를 시작하세요."
+    },
+    "loadFailed": "주보를 불러오지 못했습니다",
+    "loadFailedHint": "잠시 후 다시 시도해 주세요.",
+    "delete": {
+      "action": "삭제",
+      "header": "주보 삭제",
+      "message": "{{date}} 초안을 삭제합니다. 되돌릴 수 없습니다."
+    },
+    "create": {
+      "header": "새 주보",
+      "action": "만들기",
+      "copy": "가장 최근 주보 복사",
+      "copyHint": "{{volume}}{{date}} 주보의 예배 순서와 설교 나눔을 가져옵니다. 날짜와 VOL은 새로 매겨집니다.",
+      "blank": "빈 주보로 시작",
+      "blankHint": "내용 없이 새 초안을 만듭니다.",
+      "description": "주일 날짜를 고르고 어떻게 시작할지 선택하세요.",
+      "sunday": "주일",
+      "selectSunday": "주일을 선택하세요",
+      "dateHint": "오늘 이후의 주일만 선택할 수 있습니다. 삭제한 초안의 날짜는 다시 사용할 수 있습니다.",
+      "existingHint": "이 주일의 주보가 이미 있습니다. 기존 주보를 열어 편집하세요.",
+      "openExisting": "기존 주보 열기",
+      "datesLoading": "주일을 불러오는 중…",
+      "datesFailed": "주일을 불러오지 못했습니다. 다시 시도해 주세요.",
+      "moreDates": "다음 주일 더 보기",
+      "retry": "다시 시도",
+      "dateTaken": "이 주일의 주보가 이미 생성되었습니다. 기존 주보를 열어 주세요.",
+      "method": "시작 방법"
+    },
+    "toast": {
+      "created": "주보를 만들었습니다.",
+      "createFailed": "주보를 만들지 못했습니다.",
+      "deleted": "주보를 삭제했습니다.",
+      "deleteFailed": "주보를 삭제하지 못했습니다.",
+      "saved": "저장했습니다.",
+      "saveFailed": "저장하지 못했습니다.",
+      "published": "주보를 게시했습니다.",
+      "publishFailed": "주보를 게시하지 못했습니다.",
+      "incomplete": "게시하려면 빠진 항목을 채워 주세요.",
+      "withdrawn": "주보를 철회했습니다.",
+      "withdrawFailed": "주보를 철회하지 못했습니다."
+    },
+    "editor": {
+      "eyebrow": "주보 편집",
+      "heading": "{{date}} 주보",
+      "crumbEdit": "편집",
+      "crumbDraft": "초안",
+      "back": "주보 목록",
+      "save": "저장",
+      "publish": "게시",
+      "withdraw": "철회",
+      "tabs": {
+        "order": "예배 순서",
+        "sharing": "설교 나눔"
+      },
+      "basic": "기본 정보",
+      "date": "주일",
+      "service": "예배",
+      "serviceHint": "설정 탭에서 관리 · 수정 불가",
+      "volume": "VOL",
+      "volumeHint": "자동 부여 · 수정 불가",
+      "volumeNone": "게시할 때 부여",
+      "songs": "찬양 · {{count}} / {{max}}곡",
+      "songLabel": "{{n}}번 찬양",
+      "addSong": "찬양 추가",
+      "removeSong": "찬양 삭제",
+      "moveUp": "위로",
+      "moveDown": "아래로",
+      "openingPrayer": "대표기도",
+      "offeringSong": "헌금송",
+      "announcements": "교회소식 · {{count}}개",
+      "annTitle": "제목",
+      "annBody": "내용",
+      "addAnnouncement": "소식 추가",
+      "removeAnnouncement": "소식 삭제",
+      "scripture": "성경봉독",
+      "sermon": "말씀선포",
+      "sermonTitle": "제목",
+      "sermonPreacher": "설교자",
+      "responsePrayer": "응답기도",
+      "responseSong": "응답찬양",
+      "fixedHint": "모든 주보에 고정으로 표시됩니다. 수정할 수 없습니다.",
+      "fixed": "고정",
+      "required": "게시하려면 입력해야 합니다.",
+      "conflict": "다른 사람이 이 주보를 먼저 저장했습니다. 입력한 내용은 그대로 있습니다. 새로고침하면 최신 내용을 불러오지만 입력은 사라집니다.",
+      "reload": "새로고침",
+      "readOnly": "게시된 주보는 수정할 수 없습니다. 철회하면 다시 편집할 수 있습니다.",
+      "notFound": "주보를 찾을 수 없습니다",
+      "preview": {
+        "title": "앱 미리보기",
+        "hint": "저장하지 않은 변경도 반영됩니다.",
+        "songs": "찬양",
+        "empty": "—"
+      }
+    },
+    "publish": {
+      "header": "주보 게시",
+      "action": "게시",
+      "message": "{{date}} 주일 · VOL {{volume}} 주보를 게시합니다. 게시하면 앱 홈에 바로 표시되고, 이전 주보는 지난 주보로 내려갑니다.",
+      "messageNew": "{{date}} 주일 주보를 게시합니다. VOL은 게시할 때 부여됩니다. 게시하면 앱 홈에 바로 표시되고, 이전 주보는 지난 주보로 내려갑니다."
+    },
+    "withdraw": {
+      "header": "주보 철회",
+      "action": "철회",
+      "message": "{{date}} 주보를 앱에서 내립니다. VOL은 유지되고, 다시 편집해 게시할 수 있습니다."
+    },
+    "settings": {
+      "subtitle": "예배 {{services}}개 · 섹션 제목 {{titles}}개",
+      "addService": "예배 추가",
+      "servicesHeading": "예배 (1부 · 2부 · 3부)",
+      "titlesHeading": "섹션 제목",
+      "emptyServices": "등록된 예배가 없습니다",
+      "loadFailed": "설정을 불러오지 못했습니다",
+      "columns": {
+        "name": "이름",
+        "day": "요일",
+        "startTime": "시작 시간",
+        "status": "상태",
+        "actions": "관리",
+        "position": "위치",
+        "title": "제목",
+        "default": "기본값"
+      },
+      "sunday": "일요일",
+      "defaultSuffix": "· 주보 기본",
+      "status": {
+        "active": "활성",
+        "inactive": "비활성",
+        "default": "기본값",
+        "changed": "변경됨"
+      },
+      "positions": {
+        "SECTION_WORSHIP": "예배 순서 · 1번째 섹션",
+        "SECTION_OFFERING": "예배 순서 · 2번째 섹션",
+        "SECTION_SENDING": "예배 순서 · 3번째 섹션",
+        "FIXED_BLESSING_PRAYER": "봉헌 · 고정 문구"
+      },
+      "serviceDialog": {
+        "addHeader": "예배 추가",
+        "editHeader": "예배 수정",
+        "name": "이름",
+        "startTime": "시작 시간",
+        "bulletinDefault": "주보 기본 예배"
+      },
+      "titleDialog": {
+        "header": "섹션 제목 수정",
+        "reset": "기본값으로",
+        "defaultHint": "기본값: {{title}}"
+      },
+      "save": "저장",
+      "required": "필수 항목입니다",
+      "toast": {
+        "saved": "저장했습니다",
+        "saveFailed": "저장하지 못했습니다",
+        "deleted": "예배를 삭제했습니다",
+        "deactivated": "주보에서 사용 중이라 비활성으로 바꿨습니다",
+        "deleteFailed": "삭제하지 못했습니다",
+        "defaultConflict": "주보 기본 예배는 삭제할 수 없습니다. 다른 예배를 기본으로 지정하세요."
+      },
+      "delete": {
+        "header": "예배 삭제",
+        "message": "{{name}}을(를) 삭제할까요? 주보에서 사용 중이면 비활성으로 바뀝니다."
+      }
+    },
+    "sharing": {
+      "count": "블록 {{count}}개 · 질문 {{questions}}개",
+      "countEmpty": "블록 0개",
+      "types": {
+        "HEADING": "제목",
+        "PARAGRAPH": "본문",
+        "SCRIPTURE": "성경",
+        "QUESTION": "질문"
+      },
+      "questionNumber": "질문 {{n}}",
+      "scriptureText": "말씀",
+      "reference": "출처",
+      "add": "블록 추가",
+      "remove": "{{n}}번 블록 삭제",
+      "reorder": "{{n}}번 블록 순서 변경",
+      "sortHelp": "끌어서 순서를 변경하세요. 키보드에서는 위·아래 방향키로 이동하고 Home·End로 처음·끝으로 이동합니다.",
+      "moved": "{{block}}번 블록이 {{count}}개 중 {{position}}번째로 이동했습니다.",
+      "moveUp": "{{n}}번 블록 위로 이동",
+      "moveDown": "{{n}}번 블록 아래로 이동",
+      "fieldLabel": "{{label}} ({{n}}번 블록)",
+      "added": "{{position}}번 블록이 추가되었습니다.",
+      "removed": "{{position}}번 블록이 삭제되었습니다. {{count}}개 블록이 남았습니다.",
+      "restored": "블록이 {{position}}번째로 복원되었습니다.",
+      "undo": "삭제 취소",
+      "emptyTitle": "아직 블록이 없습니다",
+      "emptyHint": "블록이 없으면 앱에서 설교 나눔 섹션이 숨겨집니다. 아래에서 첫 블록을 추가하세요.",
+      "previewHidden": "설교 나눔 · 앱에서 숨김",
+      "previewHiddenHint": "블록이 없어 이 섹션은 앱에 표시되지 않습니다.",
+      "limit": "최대 {{max}}개 블록까지 추가할 수 있습니다.",
+      "errors": {
+        "required": "블록 내용을 입력하세요.",
+        "textTooLong": "블록 내용은 최대 {{max}}자입니다.",
+        "referenceTooLong": "출처는 최대 {{max}}자입니다.",
+        "invalid": "설교 나눔의 입력 내용을 확인하세요."
+      }
+    }
+  },
+  "guide": {
+    "areas": {
+      "title": "집계 구역 관리",
+      "subtitle": "새로 작성하는 참석현황에 사용할 공간과 구역을 설정합니다.",
+      "add": "+ 집계 구역 추가",
+      "edit": "수정",
+      "addTitle": "집계 구역 추가",
+      "editTitle": "집계 구역 수정",
+      "futureOnly": "변경사항은 새 기록부터 적용됩니다.",
+      "historySafe": "이미 저장한 참석현황의 구역·이름·인원은 바뀌지 않습니다.",
+      "activeCount": "사용 중 {{count}}개 · 사용 안 함 {{inactive}}개",
+      "sharedRoom": "같은 공간을 A·B처럼 여러 구역으로 나눌 수 있습니다. 사용 중인 구역만 새 기록에 표시됩니다.",
+      "active": "사용 중",
+      "inactive": "사용 안 함",
+      "loading": "구역을 불러오는 중입니다.",
+      "loadFailed": "구역을 불러오지 못했습니다. 다시 시도해 주세요.",
+      "retry": "다시 시도",
+      "noRooms": "선택할 수 있는 공간이 없습니다. 공간 등록 상태를 확인해 주세요.",
+      "empty": "등록된 집계 구역이 없습니다.",
+      "formHelp": "교회에 등록된 공간을 선택하고 집계에 사용할 이름을 입력하세요.",
+      "room": "공간",
+      "selectRoom": "공간 선택",
+      "label": "집계 구역명",
+      "useForNew": "새 기록에서 사용",
+      "unavailableRoom": "사용할 수 없는 공간",
+      "invalidRoom": "사용 가능한 공간을 선택하세요. 기존 공간은 구역을 비활성화할 때만 유지할 수 있습니다.",
+      "invalidLabel": "구역명을 1~200자로 입력하세요.",
+      "conflict": "설정이 변경되었습니다. 입력 내용과 정렬 순서를 유지했습니다. 새로고침 후 확인해 주세요.",
+      "notFound": "이 구역은 더 이상 사용할 수 없습니다. 입력한 값은 유지됩니다. 다시 불러와 주세요.",
+      "save": "변경사항 저장",
+      "reload": "다시 불러오기",
+      "cancel": "취소",
+      "saveError": "저장하지 못했습니다. 입력 내용을 확인하고 다시 시도해 주세요.",
+      "discardTitle": "변경사항을 삭제할까요?",
+      "discardMessage": "이 집계 구역의 변경사항이 저장되지 않았습니다. 변경사항을 삭제하고 창을 닫을까요?",
+      "discard": "변경사항 삭제",
+      "waitForSave": "저장 중입니다. 저장이 끝난 후 이동해 주세요.",
+      "sort": "순서 변경",
+      "saveOrder": "순서 저장",
+      "sortHelp": "드래그하거나 위·아래 버튼으로 이동한 뒤 순서 저장을 누르세요. 취소하면 기존 순서가 유지됩니다.",
+      "moveUp": "{{label}} 위로 이동",
+      "moveDown": "{{label}} 아래로 이동",
+      "drag": "{{label}} 드래그 또는 위·아래 버튼으로 이동",
+      "moved": "{{label}} 구역을 {{total}}개 중 {{position}}번째로 이동했습니다.",
+      "activate": "다시 사용",
+      "deactivate": "비활성화",
+      "remove": "제거",
+      "removeTitle": "{{label}} 구역을 제거할까요?",
+      "removeMessage": "사용하지 않는 집계 구역을 목록에서 제거합니다. 기존 집계 기록과 교회 공간은 그대로 유지됩니다.",
+      "appendHelp": "새 구역은 목록 맨 아래에 추가됩니다. 순서는 목록에서 변경할 수 있습니다.",
+      "editOrderHelp": "순서는 목록에서 변경합니다. 기존 집계 기록은 바뀌지 않습니다.",
+      "discardOrderMessage": "변경한 순서가 저장되지 않았습니다. 변경사항을 취소하고 기존 순서를 유지할까요?"
+    },
+    "reports": {
+      "ministry": "안내사역팀",
+      "title": "예배 인원 집계",
+      "subtitle": "1 · 2 · 3부 예배 인원을 확인하고 관리합니다.",
+      "records": "집계 기록",
+      "year": "연도",
+      "recordCount": "총 {{count}}건",
+      "date": "예배 날짜",
+      "service": "{{service}}부",
+      "total": "계",
+      "delta": "전주 대비",
+      "notes": "특이사항",
+      "actions": "기록 작업",
+      "edit": "수정",
+      "delete": "삭제",
+      "cancel": "취소",
+      "unknown": "미집계",
+      "unknownHelp": "미집계는 기록되지 않은 값입니다. 0은 실제 집계된 값이며 전주 대비는 정확히 7일 전 기록과 비교합니다.",
+      "loading": "집계 기록을 불러오는 중입니다.",
+      "loadFailed": "집계 기록을 불러오지 못했습니다.",
+      "retryHelp": "연결을 확인하고 다시 시도해 주세요.",
+      "retry": "다시 시도",
+      "empty": "집계 기록이 없습니다.",
+      "emptyYear": "선택한 연도의 기록이 없습니다. 다른 연도를 선택해 주세요.",
+      "emptyAll": "아직 등록된 집계 기록이 없습니다.",
+      "readOnly": "읽기 권한 · 집계 기록을 조회할 수 있습니다.",
+      "deleteTitle": "집계 기록을 삭제할까요?",
+      "deleteMessage": "{{date}} 집계 기록을 삭제합니다. 삭제한 기록은 목록과 통계에서 제외됩니다.",
+      "deleteFailed": "삭제하지 못했습니다. 기록을 확인하고 다시 시도해 주세요.",
+      "deleteConflict": "다른 사용자가 기록을 변경했습니다. 최신 목록을 확인하고 다시 삭제해 주세요.",
+      "deleteMissing": "이미 삭제되었거나 존재하지 않는 기록입니다. 목록을 새로 불러왔습니다.",
+      "waitForDelete": "삭제 중입니다. 완료될 때까지 기다려 주세요.",
+      "editTitle": "집계 수정",
+      "summarySubtitle": "합계 기록 · 공간별 상세 내역 없음",
+      "summaryHelp": "공간별 내역이 없는 과거 기록입니다. 예배별 합계와 특이사항을 수정할 수 있습니다.",
+      "back": "집계 기록으로",
+      "waitForSave": "저장 중입니다. 완료될 때까지 기다려 주세요.",
+      "unsupported": "상세 집계 기록입니다.",
+      "unsupportedHelp": "이 합계 편집기에서는 상세 집계를 수정할 수 없습니다. 집계 기록으로 돌아가 주세요.",
+      "countHelp": "공란은 미집계 · 0은 집계됨",
+      "invalidCount": "0~2,147,483,647 범위의 정수만 입력해 주세요. 공란은 미집계입니다.",
+      "invalidDate": "유효한 예배 날짜를 선택해 주세요.",
+      "invalidNotes": "특이사항을 확인해 주세요.",
+      "preview": "계 · 자동 계산 (미리보기)",
+      "previousFailed": "전주 기록을 불러오지 못해 증감을 표시할 수 없습니다. 저장 시 서버에서 다시 계산합니다.",
+      "saveHelp": "수정 중 · 변경사항은 저장 후 반영됩니다.",
+      "saveButton": "변경사항 저장",
+      "save": "저장하지 못했습니다. 입력값을 확인하고 다시 시도해 주세요.",
+      "conflict": "다른 사용자가 기록을 변경했습니다. 입력값은 유지됩니다. 최신 기록을 다시 불러와 확인해 주세요.",
+      "dateConflict": "해당 날짜의 집계 기록이 이미 있습니다. 다른 날짜를 선택해 주세요.",
+      "notFound": "이미 삭제되었거나 존재하지 않는 기록입니다.",
+      "reload": "최신 기록 불러오기",
+      "people": "{{count}}명",
+      "latestTotal": "최근 예배 합계"
+    },
+    "statistics": {
+      "loading": "통계를 불러오는 중…",
+      "loadFailed": "통계를 불러오지 못했습니다.",
+      "title": "통계",
+      "subtitle": "예배 인원 집계 · 기간별 평균 및 전년 비교",
+      "asOf": "기준일",
+      "mean": "평균 출석 인원",
+      "sum": "누적 방문 인원",
+      "complete": "완전 집계 보고서",
+      "incompleteCount": "미완료 {{count}}건",
+      "current": "선택 연도 기준일까지",
+      "previousSamePeriod": "전년 동일 기간",
+      "previousFullYear": "전년 전체 연간",
+      "share": "예배별 비율",
+      "sameAbsolute": "전년 동기 대비 증감",
+      "samePercent": "전년 동기 대비 증감률",
+      "fullAbsolute": "전년 연간 평균 대비 증감",
+      "fullPercent": "전년 연간 평균 대비 증감률",
+      "coverage": "집계 범위",
+      "coverageCounts": "완료 {{complete}}건 · 미완료 {{incomplete}}건 / 전체 {{total}}건",
+      "observed": "완전 집계 최초/최근일",
+      "method": "평균과 비율은 1·2·3부가 모두 집계된 보고서만 포함합니다. 실제 0은 포함하며 미집계는 제외합니다.",
+      "comparison": "기간별 비교",
+      "category": "구분",
+      "basis": "기준",
+      "average": "완전 집계 보고서당 평균",
+      "sharePercent": "비율 (%)",
+      "absoluteChange": "평균 인원 증감",
+      "percentChange": "증감률 (%)",
+      "visibleSeries": "표시할 항목",
+      "trend": "날짜별 예배 인원 추이",
+      "means": "예배·기간별 평균 인원",
+      "shares": "선택 기간 예배별 비율",
+      "empty": "해당 기간의 보고서가 없습니다.",
+      "emptyChart": "집계된 값이 없거나 선택된 항목이 없습니다",
+      "emptyShares": "완전 집계가 없거나 전체 인원이 0이므로 비율을 계산할 수 없습니다",
+      "gaps": "미집계 및 누락된 주는 0이 아닌 빈 구간으로 표시합니다. 날짜는 보고서의 예배일입니다.",
+      "timelineTable": "그래프 값을 표로 보기",
+      "keys": {
+        "SERVICE_1": "1부",
+        "SERVICE_2": "2부",
+        "SERVICE_3": "3부",
+        "TOTAL": "계"
+      },
+      "reasons": {
+        "NO_COMPLETE_REPORTS": "완전 집계 없음",
+        "ZERO_TOTAL": "전체 인원 0",
+        "NO_CURRENT_DATA": "현재 기간 완전 집계 없음",
+        "NO_BASELINE_DATA": "비교 기간 완전 집계 없음",
+        "ZERO_BASELINE": "비교 기준값 0"
+      },
+      "visits": "명"
+    },
+    "details": {
+      "title": "참석현황 입력",
+      "editTitle": "참석현황 수정",
+      "subtitle": "예배별로 집계 구역의 인원을 입력합니다.",
+      "snapshotHelp": "저장 당시 집계 구역을 수정합니다. 현재 구역 설정은 이 기록에 영향을 주지 않습니다.",
+      "area": "구역",
+      "dayTotal": "총계",
+      "sum": "합계",
+      "adultCount": "장년",
+      "schoolCount": "교회학교",
+      "youthCount": "청년",
+      "compatibleAdultCount": "장년 합계",
+      "selectService": "예배 선택",
+      "youthRule": "3부 장년 합계 = 장년 + 청년 · 청년을 장년 입력에 중복해서 포함하지 않습니다.",
+      "draftHelp": "합계가 미집계인 상태도 임시로 저장할 수 있습니다. 입력값은 예배 간에 유지됩니다.",
+      "save": "저장하고 돌아가기",
+      "refreshAreas": "구역 설정 새로 불러오기",
+      "configurationChanged": "구역 설정이 변경되었습니다. 기존 입력값은 구역별로 유지됩니다. 새 구역과 합계를 확인해 주세요.",
+      "removedAreas": "입력값이 있는 구역이 현재 설정에서 제외되었습니다. 값은 보존되었으며 그대로 저장할 수 없습니다. 설정을 복구하거나 해당 값의 삭제를 확인해 주세요.",
+      "removeValues": "제외된 구역 입력값 삭제",
+      "removeMessage": "제외된 구역의 모든 예배 입력값을 삭제할까요? 나머지 구역 입력값은 유지됩니다.",
+      "noAreas": "집계 가능한 구역이 없습니다.",
+      "noAreasHelp": "집계 구역 관리에서 활성 구역과 연결된 방을 확인해 주세요.",
+      "configurationError": "입력값 또는 구역 설정을 확인해 주세요. 구역 설정을 새로 불러와도 입력값은 유지됩니다.",
+      "serverValidation": "서버가 입력값을 거부했습니다. 표시된 필드와 합계를 확인해 주세요.",
+      "overflow": "예배별 합계는 2,147,483,647을 넘을 수 없습니다.",
+      "confirmTitle": "입력값 확인",
+      "continue": "계속",
+      "manageMessage": "입력값을 보관하고 집계 구역 관리로 이동할까요? 돌아오면 최신 구역 설정에 맞춰 입력값을 유지합니다.",
+      "backToEntry": "참석현황 입력으로",
+      "standardRule": "장년과 교회학교를 나누어 입력합니다. 빈칸은 미집계, 실제 0명은 0으로 입력하세요."
+    }
+  },
+  "serve": {
+    "eyebrow": "활동",
+    "title": "단기 사역",
+    "subtitle": "예정된 단기 사역을 올리고 신청 현황을 확인하세요.",
+    "add": "사역 올리기",
+    "upcoming": "예정된 사역",
+    "history": "취소된 사역",
+    "historyEmpty": "취소된 사역이 없습니다",
+    "historyHint": "취소된 사역이 여기에 표시됩니다.",
+    "cancelled": "취소됨",
+    "edit": "수정",
+    "editHeader": "사역 수정",
+    "editIntro": "시간은 베를린 시간 기준입니다. 모집 인원은 현재 신청 인원보다 적게 줄일 수 없습니다.",
+    "delete": "사역 취소",
+    "confirmDelete": "‘{{title}}’ 사역을 취소할까요? 신청자 모두에게 알림이 전송되고 사역은 ‘취소된 사역’ 탭으로 이동합니다. 되돌릴 수 없습니다.",
+    "deleteFailed": "사역을 취소하지 못했습니다. 목록을 확인한 후 다시 시도해 주세요.",
+    "empty": "예정된 사역이 없습니다",
+    "emptyHint": "첫 번째 단기 사역을 올려 보세요.",
+    "loadFailed": "목록을 불러오지 못했습니다",
+    "loadFailedHint": "네트워크를 확인한 뒤 다시 시도해 주세요.",
+    "retry": "다시 시도",
+    "forbidden": "단기 사역을 볼 권한이 없습니다",
+    "forbiddenHint": "권한이 필요하면 관리자에게 문의해 주세요.",
+    "registrations": "{{count}}/{{capacity}}명",
+    "detail": {
+      "back": "목록으로 돌아가기",
+      "information": "사역 정보",
+      "participants": "참여자",
+      "remove": "참여자 제외",
+      "removeName": "{{name}} 님 제외",
+      "confirmRemove": "{{name}} 님을 참여자 목록에서 제외할까요? 다시 신청할 수 있습니다.",
+      "removeFailed": "참여자를 제외하지 못했습니다. 다시 시도해 주세요.",
+      "participantsCount": "참여자 {{count}}/{{capacity}}명",
+      "empty": "아직 신청한 사람이 없습니다",
+      "emptyHint": "신청하면 여기에 이름이 표시됩니다.",
+      "loadFailed": "사역을 불러오지 못했습니다",
+      "participantsFailed": "참여자를 불러오지 못했습니다",
+      "notFound": "사역을 찾을 수 없습니다",
+      "notFoundHint": "삭제되었거나 존재하지 않는 사역입니다.",
+      "started": "이미 시작된 사역입니다",
+      "startedHint": "참여자 이름은 더 이상 볼 수 없습니다.",
+      "forbidden": "접근 권한이 없습니다",
+      "forbiddenHint": "관리자에게 권한을 요청해 주세요."
+    },
+    "category": {
+      "CLEANING": "청소·정리",
+      "WORSHIP": "찬양·예배",
+      "SERVICE": "나눔·봉사",
+      "OTHER": "기타"
+    },
+    "eligibility": {
+      "OPEN_TO_ALL": "누구나",
+      "QUALIFICATION_REQUIRED": "자격 필요"
+    },
+    "toast": {
+      "updated": "사역을 수정했습니다.",
+      "created": "단기 사역을 올렸습니다."
+    },
+    "dialog": {
+      "header": "사역 올리기",
+      "intro": "시간은 베를린 시간 기준입니다. 담당자 이름은 청년에게 보입니다.",
+      "title": "제목",
+      "titlePlaceholder": "교회 대청소",
+      "category": "카테고리",
+      "categoryPlaceholder": "카테고리 선택",
+      "capacity": "모집 인원",
+      "capacityPlaceholder": "12",
+      "date": "날짜",
+      "time": "시간",
+      "timePlaceholder": "HH:mm",
+      "location": "장소",
+      "contactPerson": "담당자",
+      "eligibility": "신청 자격",
+      "qualificationText": "자격 요건",
+      "description": "설명 (선택)",
+      "cancel": "취소",
+      "save": "저장",
+      "refreshList": "목록 새로고침",
+      "failure": {
+        "unavailable": "이미 시작되었거나 취소 또는 삭제된 사역입니다.",
+        "unclear": "저장 결과를 확인하지 못했습니다. 목록을 확인한 뒤 다시 저장해 주세요.",
+        "forbidden": "단기 사역을 저장할 권한이 없습니다.",
+        "invalid": "저장하지 못했습니다. 입력한 값을 확인해 주세요."
+      },
+      "errors": {
+        "belowRegistrations": "모집 인원은 현재 신청 인원보다 적을 수 없습니다.",
+        "titleRequired": "제목을 입력해 주세요.",
+        "qualificationTextRequired": "자격 요건을 입력해 주세요.",
+        "required": "필수 항목입니다.",
+        "tooLong": "{{max}}자 이내로 입력해 주세요.",
+        "capacity": "1 이상의 정수를 입력해 주세요.",
+        "server": "입력한 값을 확인해 주세요.",
+        "startsAt": {
+          "dateRequired": "날짜를 선택해 주세요.",
+          "timeRequired": "시간을 입력해 주세요 (예: 10:00).",
+          "format": "시간은 HH:mm 형식으로 입력해 주세요.",
+          "gap": "서머타임 전환으로 존재하지 않는 시간입니다.",
+          "ambiguous": "서머타임 해제로 두 번 있는 시간입니다. 다른 시간을 선택해 주세요.",
+          "past": "지난 시간은 선택할 수 없습니다."
+        }
+      }
+    }
+  }
+}

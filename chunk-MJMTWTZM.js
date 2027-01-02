@@ -1,0 +1,1 @@
+import{f as r}from"./chunk-6KJ24PDB.js";import{Cc as o,U as n}from"./chunk-T3FLUCWV.js";var i="app-lang",e="ko";function p(t){return t==="en"||t==="ko"?t:e}function A(){let t=n(r);return o(()=>p(t.currentLang()))}export{i as a,e as b,p as c,A as d};

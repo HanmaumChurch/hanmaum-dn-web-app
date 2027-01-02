@@ -1,0 +1,1 @@
+var t={ko:"ko-KR",en:"en-US"};function r(e,n){return new Intl.DateTimeFormat(t[n],{year:"numeric",month:"numeric",day:"numeric"}).format(new Date(e))}function m(e,n){return new Intl.DateTimeFormat(t[n],{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"}).format(new Date(e))}export{r as a,m as b};

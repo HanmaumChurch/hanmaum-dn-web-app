@@ -1,0 +1,1 @@
+import{g as c}from"./chunk-KKWXLKT5.js";import{g as o}from"./chunk-TFIMT7EW.js";import{U as t}from"./chunk-T3FLUCWV.js";function f(r,n="read"){return()=>{let e=t(c);return(n==="create"?e.canCreate(r):n==="write"?e.canWrite(r):e.canRead(r))||t(o).createUrlTree(["/forbidden"])}}export{f as a};
