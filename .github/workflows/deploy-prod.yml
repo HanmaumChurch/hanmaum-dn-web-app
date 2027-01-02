@@ -1,0 +1,79 @@
+name: Deploy dashboard to Azure PROD
+run-name: Deploy PROD from ${{ github.ref_name }} by @${{ github.actor }}
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: dn-dashboard-production
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Require main
+        run: |
+          if [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "::error::Select main in Run workflow."
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Build dashboard with Azure SSO
+        env:
+          VERCEL_ENV: production
+          API_DOMAIN: dn-api.prod.hanmaum.de
+          KEYCLOAK_URL: https://auth.hanmaum.de
+          KEYCLOAK_REALM: hanmaum-dn-prod
+          KEYCLOAK_CLIENT_ID: hanmaum-dashboard
+        run: |
+          node scripts/production/prepare-sso.cjs
+          npm run build
+          bash scripts/staging-tree.sh dist/dn-app-dashboard/browser
+          cd dist/dn-app-dashboard/browser
+          zip -qr "$RUNNER_TEMP/browser.zip" .
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: prod-browser
+          path: ${{ runner.temp }}/browser.zip
+          retention-days: 1
+          if-no-files-found: error
+          overwrite: true
+
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: prod-browser
+          path: ${{ runner.temp }}
+      - name: Publish verified bundle
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          digest=$(sha256sum browser.zip | cut -d' ' -f1)
+          token=$(curl -fsSG -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            --data-urlencode "audience=dn-web-prod-$digest" "$ACTIONS_ID_TOKEN_REQUEST_URL" | jq -er .value)
+          echo "::add-mask::$token"
+          curl --fail-with-body --silent --show-error --max-time 240 \
+            -H "Authorization: Bearer $token" -H "X-Bundle-SHA256: $digest" \
+            -H 'Content-Type: application/zip' --data-binary @browser.zip \
+            https://dn-admin-dashboard.prod.hanmaum.de/_dn-publish > result.txt || { cat result.txt; exit 1; }
+          grep -Fx "Published $GITHUB_SHA" result.txt
+          echo "Published \`$GITHUB_SHA\` to [PROD](https://dn-admin-dashboard.prod.hanmaum.de/)" >> "$GITHUB_STEP_SUMMARY"
