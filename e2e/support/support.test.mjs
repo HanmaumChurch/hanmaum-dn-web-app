@@ -2,12 +2,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { SafeError, safeCode } from './safe-error.mjs';
-import { readFlatKey, resolveStConfig } from './st-config.mjs';
+import { loadStConfig, readFlatKey, resolveStConfig } from './st-config.mjs';
 import { FLOWS, flowResults, summarize } from './summary.mjs';
 import { isBlockedWrite } from './write-guard.mjs';
 
 const CONFIG = [
-  'staging_url: https://dn-admin-dashboard.st.graceops.de   # st-Umgebung für st-Tests',
+  'staging_url: https://dn-admin-dashboard.st.hanmaum.de   # st-Umgebung für st-Tests',
   'tester_login: graceops-tester    # Passwort nur in Jins Keychain',
 ].join('\n');
 const MARKER = 'synthetic-pw-7f3a';
@@ -23,15 +23,19 @@ function codeOf(fn) {
   assert.fail('expected a SafeError');
 }
 
+test('the checked-in E2E configuration targets the IONOS dashboard', () => {
+  assert.equal(loadStConfig({ TESTER_PW: MARKER }).baseURL, 'https://dn-admin-dashboard.st.hanmaum.de');
+});
+
 test('flat keys drop inline comments and quotes, like board.sh', () => {
-  assert.equal(readFlatKey(CONFIG, 'staging_url'), 'https://dn-admin-dashboard.st.graceops.de');
+  assert.equal(readFlatKey(CONFIG, 'staging_url'), 'https://dn-admin-dashboard.st.hanmaum.de');
   assert.equal(readFlatKey("tester_login: 'x'  # c", 'tester_login'), 'x');
   assert.equal(readFlatKey(CONFIG, 'missing'), '');
 });
 
 test('the st config resolves to the origin, the login and the runtime password', () => {
   assert.deepEqual(resolveStConfig(CONFIG, { TESTER_PW: MARKER }), {
-    baseURL: 'https://dn-admin-dashboard.st.graceops.de',
+    baseURL: 'https://dn-admin-dashboard.st.hanmaum.de',
     login: 'graceops-tester',
     password: MARKER,
   });
@@ -45,11 +49,11 @@ test('missing values fail before any browser starts', () => {
 
 test('a target other than an HTTPS st origin is refused', () => {
   const target = url => codeOf(() => resolveStConfig(`staging_url: ${url}\ntester_login: t`, { TESTER_PW: MARKER }));
-  assert.equal(target('http://dn.st.graceops.de'), 'E2E_CONFIG_STAGING_URL_NOT_HTTPS');
-  assert.equal(target('https://dn-admin-dashboard.graceops.de'), 'E2E_CONFIG_STAGING_URL_NOT_ST');
+  assert.equal(target('http://dn-api.st.hanmaum.de'), 'E2E_CONFIG_STAGING_URL_NOT_HTTPS');
+  assert.equal(target('https://dn-admin-dashboard.prod.hanmaum.de'), 'E2E_CONFIG_STAGING_URL_NOT_ST');
   assert.equal(target('http://localhost:4200'), 'E2E_CONFIG_STAGING_URL_NOT_HTTPS');
-  assert.equal(target('https://u:p@dn.st.graceops.de'), 'E2E_CONFIG_STAGING_URL_HAS_CREDENTIALS');
-  assert.equal(target('https://dn.st.graceops.de/guide'), 'E2E_CONFIG_STAGING_URL_NOT_ORIGIN');
+  assert.equal(target('https://u:p@dn-api.st.hanmaum.de'), 'E2E_CONFIG_STAGING_URL_HAS_CREDENTIALS');
+  assert.equal(target('https://dn-api.st.hanmaum.de/guide'), 'E2E_CONFIG_STAGING_URL_NOT_ORIGIN');
   assert.equal(target('not a url'), 'E2E_CONFIG_STAGING_URL_INVALID');
 });
 
@@ -59,13 +63,13 @@ test('config errors never carry the password', () => {
 });
 
 test('business API writes are blocked, reads and Keycloak POSTs pass', () => {
-  assert.equal(isBlockedWrite('GET', 'https://api.st.graceops.de/api/v1/newcomers'), false);
-  assert.equal(isBlockedWrite('HEAD', 'https://dn.st.graceops.de/api/v1/ministries'), false);
+  assert.equal(isBlockedWrite('GET', 'https://dn-api.st.hanmaum.de/api/v1/newcomers'), false);
+  assert.equal(isBlockedWrite('HEAD', 'https://dn-api.st.hanmaum.de/api/v1/ministries'), false);
   for (const method of ['POST', 'PUT', 'PATCH', 'DELETE', 'post']) {
-    assert.equal(isBlockedWrite(method, 'https://dn.st.graceops.de/api/v1/newcomers'), true, method);
+    assert.equal(isBlockedWrite(method, 'https://dn-api.st.hanmaum.de/api/v1/newcomers'), true, method);
   }
-  assert.equal(isBlockedWrite('POST', 'https://auth.graceops.de/realms/hanmaum-dn-st/protocol/openid-connect/token'), false);
-  assert.equal(isBlockedWrite('POST', 'https://auth.graceops.de/realms/hanmaum-dn-st/login-actions/authenticate?x=1'), false);
+  assert.equal(isBlockedWrite('POST', 'https://auth.hanmaum.de/realms/hanmaum-dn-st/protocol/openid-connect/token'), false);
+  assert.equal(isBlockedWrite('POST', 'https://auth.hanmaum.de/realms/hanmaum-dn-st/login-actions/authenticate?x=1'), false);
 });
 
 test('safeCode keeps only the fixed code of a message', () => {

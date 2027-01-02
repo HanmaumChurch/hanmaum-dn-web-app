@@ -9,7 +9,7 @@ base_branch: dev                 # Branches abzweigen von und PRs gegen diesen B
 auto_merge: false                # PRs merged nur Jin
 codex_cloud_review: off          # mention = Developer kommentiert "@codex review" | auto = GitHub-Integration reviewt selbst | off
 figma_file: https://www.figma.com/design/KSEMYc00jcgvyQ6qWt1cm4/DN-Web
-staging_url: https://dn-admin-dashboard.st.graceops.de   # st-Umgebung für st-Tests
+staging_url: https://dn-admin-dashboard.st.hanmaum.de   # st-Umgebung für st-Tests
 tester_login: graceops-tester    # Passwort nur in Jins Keychain (graceops-tester), nie im Repo
 
 # Sprache
