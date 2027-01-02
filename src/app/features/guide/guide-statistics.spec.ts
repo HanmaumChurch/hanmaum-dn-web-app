@@ -139,9 +139,10 @@ describe('Guide statistics presentation uses API aggregates', () => {
   }));
   it('settles after rendering a full year with the real date picker and charts', async () => {
     const response = new Subject<GuideStatistics>();
-    const get = spyOn(TestBed.inject(ApiService), 'get').and.returnValue(response.asObservable());
     const fixture = TestBed.createComponent(GuideStatisticsComponent);
     const data = component.state.data()!;
+    const get = spyOn(TestBed.inject(ApiService), 'get').and.returnValue(response.asObservable());
+    fixture.componentInstance.state.load(data.year, '');
     const timeline = Array.from({ length: 52 }, (_, week) => {
       const date = new Date(Date.UTC(2026, 0, 4 + week * 7));
       return point(date.toISOString().slice(0, 10), week === 20 ? null : week * 10);

@@ -40,9 +40,12 @@ jobs:
       - run: npm ci
       - run: npx ng test --watch=false --browsers=ChromeHeadless
       - run: npm run test:scripts
+      - run: bash scripts/staging/test.sh
 
   build:
     name: Build
+    outputs:
+      tree: ${{ steps.browser.outputs.tree }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -51,4 +54,47 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx ng build
+      - name: Build pull request
+        if: github.event_name == 'pull_request'
+        run: npx ng build
+      - name: Build staging dashboard
+        if: github.event_name == 'push'
+        env:
+          VERCEL_ENV: preview
+          STAGING_API_DOMAIN: dn-api.st.hanmaum.de
+          STAGING_KEYCLOAK_URL: https://auth.hanmaum.de
+          STAGING_KEYCLOAK_REALM: hanmaum-dn-st
+          STAGING_KEYCLOAK_CLIENT_ID: hanmaum-dashboard
+        run: npm run build
+      - id: browser
+        if: github.event_name == 'push'
+        run: |
+          tree=$(bash scripts/staging-tree.sh dist/dn-app-dashboard/browser)
+          echo "tree=$tree" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'push'
+        with:
+          name: staging-browser
+          path: dist/dn-app-dashboard/browser/
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+
+  publish:
+    # IONOS matches this tree to the successful dev run before publishing.
+    name: Stage ${{ needs.build.outputs.tree }}
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev' && github.repository == 'HanmaumChurch/hanmaum-dn-web-app'
+    needs: [lint, test, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: staging-browser
+          path: ${{ runner.temp }}/browser
+      - name: Replace staging-dist with the verified browser files
+        env:
+          EXPECTED_TREE: ${{ needs.build.outputs.tree }}
+        run: bash scripts/publish-staging.sh "$RUNNER_TEMP/browser"
